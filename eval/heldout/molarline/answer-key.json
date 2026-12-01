@@ -1,0 +1,124 @@
+{
+  "deck": "molarline",
+  "company": "Molarline",
+  "sector": "B2B SaaS for independent dental clinics (front office, insurance eligibility and claims)",
+  "pages": 12,
+  "planted": [
+    {
+      "id": "molarline-P1",
+      "category": "cross_slide_conflict",
+      "pages": [7, 12],
+      "quotes": ["$174K MRR", "$2.4M ARR"],
+      "what_is_wrong": "MRR of $174K (Nov 2026) annualises to $174K x 12 = $2.088M ARR, but the ask slide claims $2.4M ARR, about 15% higher than the MRR supports.",
+      "expected_severity": "high",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "molarline-P2",
+      "category": "unit_economics",
+      "pages": [8],
+      "quotes": ["ARPU: $520 / month", "Gross margin: 78%", "Monthly logo churn: 1.5%", "CAC (blended): $8,450", "LTV: $34.7K", "LTV:CAC 4.1x"],
+      "what_is_wrong": "LTV ignores gross margin: $520 / 0.015 = $34.7K. With margin, LTV = $520 x 0.78 / 0.015 = $27,040 (about $27.0K), so LTV:CAC = 27,040 / 8,450 = 3.2x, not 4.1x.",
+      "expected_severity": "high",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "molarline-P3",
+      "category": "runway",
+      "pages": [10, 12],
+      "quotes": ["Net burn (Nov 2026): $205K/month", "Runway at current burn: 22 months", "$2.9M cash on hand (Nov 2026)"],
+      "what_is_wrong": "Cash of $2.9M (slide 12) divided by net burn of $205K/month (slide 10) gives about 14.1 months of runway, not 22 months.",
+      "expected_severity": "high",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "molarline-P4",
+      "category": "growth",
+      "pages": [7],
+      "quotes": ["Nov 2025: $62K", "Nov 2026: $174K", "MRR up 3.4x year over year"],
+      "what_is_wrong": "The chart's own year-ago and current points give $174K / $62K = 2.81x year over year, not 3.4x.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "molarline-P5",
+      "category": "share_sum",
+      "pages": [12],
+      "quotes": ["Raising $8M Series A", "Product and engineering: 45% ($3.6M)", "Sales and marketing: 35% ($2.8M)", "Customer success: 15% ($1.2M)", "General and administrative: 15% ($1.2M)"],
+      "what_is_wrong": "Use-of-funds shares sum to 45 + 35 + 15 + 15 = 110%, and the dollar amounts sum to $3.6M + $2.8M + $1.2M + $1.2M = $8.8M, more than the $8M being raised.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "molarline-P6",
+      "category": "bottom_up_market",
+      "pages": [4],
+      "quotes": ["135,000 independent practices x $6,000 per year = $1.08B", "SAM: $1.08B"],
+      "what_is_wrong": "135,000 x $6,000 = $810M, not $1.08B (the stated figure equals 135,000 x $8,000). SAM is overstated by a third.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "molarline-P7",
+      "category": "projection_aggressive",
+      "pages": [4, 7, 10],
+      "quotes": ["SOM: $324M (30% of SAM by 2029)", "335 clinics live", "$19.8M"],
+      "what_is_wrong": "Capturing 30% of SAM by 2029 means going from 335 of 135,000 practices (about 0.25%) to roughly 52,000 clinics ($324M / $6,240) in about three years; the company's own 2029E revenue of $19.8M is only about 6% of that SOM.",
+      "expected_severity": "medium",
+      "detectable_by": "plausibility"
+    },
+    {
+      "id": "molarline-P8",
+      "category": "unsourced",
+      "pages": [2],
+      "quotes": ["Dental practices write off $9.4B a year in denied and unbilled claims"],
+      "what_is_wrong": "Industry-wide dollar figure with no source marker, while the other problem statistics on the same slide cite the company survey [1].",
+      "expected_severity": "low",
+      "detectable_by": "sourcing"
+    }
+  ],
+  "clean": [
+    {
+      "id": "molarline-C1",
+      "pages": [7, 8],
+      "quotes": ["$174K MRR", "335 clinics live", "ARPU: $520 / month"],
+      "why_it_is_fine": "335 clinics x $520 = $174,200, which rounds to the stated $174K MRR."
+    },
+    {
+      "id": "molarline-C2",
+      "pages": [6, 8],
+      "quotes": ["$6,240 per clinic per year (billed monthly)", "ARPU: $520 / month"],
+      "why_it_is_fine": "Trap (different units): $520 per month x 12 = $6,240 per year, so the two prices agree."
+    },
+    {
+      "id": "molarline-C3",
+      "pages": [8],
+      "quotes": ["CAC payback: 21 months (gross-margin basis)", "CAC (blended): $8,450"],
+      "why_it_is_fine": "Trap (rounding): $8,450 / ($520 x 0.78 = $405.60 per month) = 20.8 months, which rounds to 21; the basis is labelled."
+    },
+    {
+      "id": "molarline-C4",
+      "pages": [7],
+      "quotes": ["335 clinics live", "362 signed (27 onboarding)"],
+      "why_it_is_fine": "Trap (two different clinic counts): live and signed are labelled separately and 335 + 27 = 362."
+    },
+    {
+      "id": "molarline-C5",
+      "pages": [8, 10],
+      "quotes": ["Gross margin: 78%", "$1.52M", "$1.19M"],
+      "why_it_is_fine": "2026E gross profit $1.19M / revenue $1.52M = 78.3%, consistent with the 78% gross margin on the unit economics slide."
+    },
+    {
+      "id": "molarline-C6",
+      "pages": [11],
+      "quotes": ["24 employees: 11 engineering, 9 sales and customer success, 4 operations and finance"],
+      "why_it_is_fine": "11 + 9 + 4 = 24."
+    },
+    {
+      "id": "molarline-C7",
+      "pages": [2, 3],
+      "quotes": ["1 in 6 claims is denied on first submission [1]", "First-pass claim acceptance up from 83% to 96% in pilot clinics"],
+      "why_it_is_fine": "Trap (different forms): a 1-in-6 denial rate means 1 - 1/6 = 83.3% first-pass acceptance, matching the 83% baseline."
+    }
+  ]
+}

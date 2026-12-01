@@ -1,0 +1,85 @@
+{
+  "deck": "plinkery",
+  "company": "Plinkery",
+  "sector": "Consumer marketplace for used musical instruments with inspection hubs",
+  "pages": 11,
+  "planted": [
+    {
+      "id": "plinkery-P1",
+      "category": "growth",
+      "pages": [6],
+      "quotes": ["GMV up 64% year over year", "$11.9M", "$18.4M"],
+      "what_is_wrong": "TTM GMV went from $11.9M to $18.4M: 18.4 / 11.9 = 1.546, i.e. +55% year over year, not +64%.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "plinkery-P2",
+      "category": "cross_slide_conflict",
+      "pages": [6, 11],
+      "quotes": ["31,000", "Today: 34,500 active buyers, 6 verification hubs, $18.4M GMV (TTM)"],
+      "what_is_wrong": "The traction table shows 31,000 active buyers for TTM Oct 2026 (consistent with 52,600 orders / 1.7 orders per buyer), but the ask slide claims 34,500 active buyers for the same TTM period, about 11% higher.",
+      "expected_severity": "medium",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "plinkery-P3",
+      "category": "bottom_up_market",
+      "pages": [4],
+      "quotes": ["3.8M households x $410 average annual spend = $1.72B", "$1.72B"],
+      "what_is_wrong": "3.8M x $410 = $1.558B (about $1.56B), not $1.72B; SAM is overstated by about 10% (the stated figure equals 4.2M x $410).",
+      "expected_severity": "low",
+      "detectable_by": "arithmetic"
+    }
+  ],
+  "clean": [
+    {
+      "id": "plinkery-C1",
+      "pages": [5, 6],
+      "quotes": ["Blended take rate: 11%", "$18.4M", "$2.02M"],
+      "why_it_is_fine": "$18.4M GMV x 11% = $2.024M, matching net revenue of $2.02M (and $11.9M x 11% = $1.31M, $6.2M x 11% = $0.68M)."
+    },
+    {
+      "id": "plinkery-C2",
+      "pages": [6],
+      "quotes": ["Orders up 52% year over year", "34,600", "52,600"],
+      "why_it_is_fine": "52,600 / 34,600 = 1.520, i.e. +52%."
+    },
+    {
+      "id": "plinkery-C3",
+      "pages": [6],
+      "quotes": ["October 2026 GMV: $2.1M (run-rate $25.2M)", "$18.4M"],
+      "why_it_is_fine": "Trap (different basis): the run-rate is the latest month x 12 = $2.1M x 12 = $25.2M, as the slide defines; it is not meant to equal TTM GMV of $18.4M."
+    },
+    {
+      "id": "plinkery-C4",
+      "pages": [6, 9],
+      "quotes": ["$11.9M", "$13.1M", "Figures on this slide are calendar years; the traction slide uses trailing twelve months to October."],
+      "why_it_is_fine": "Trap (different period): 2025A GMV of $13.1M is a calendar year while $11.9M is TTM to October 2025; the difference is labelled and plausible for a growing business."
+    },
+    {
+      "id": "plinkery-C5",
+      "pages": [7],
+      "quotes": ["$350.00", "$38.50", "($10.15)", "($9.40)", "$18.95"],
+      "why_it_is_fine": "$350 x 11% = $38.50; $350 x 2.9% = $10.15; $38.50 - $10.15 - $9.40 = $18.95."
+    },
+    {
+      "id": "plinkery-C6",
+      "pages": [7],
+      "quotes": ["$24", "$32.22", "~9 months (on contribution)", "$55 (2.9 orders)", "2.3x"],
+      "why_it_is_fine": "Trap (looks long for a $24 CAC): contribution per buyer per year is $18.95 x 1.7 = $32.22, so payback = $24 / ($32.22 / 12) = 8.9 months; 24-month contribution $18.95 x 2.9 = $54.96, about $55, and $55 / $24 = 2.3x."
+    },
+    {
+      "id": "plinkery-C7",
+      "pages": [9, 11],
+      "quotes": ["($3.48M)", "Cash: $5.8M (Oct 31, 2026)", "Runway at current burn of $290K/month: 20 months"],
+      "why_it_is_fine": "Trap (different units): $3.48M per year / 12 = $290K per month, and $5.8M / $290K = 20 months."
+    },
+    {
+      "id": "plinkery-C8",
+      "pages": [11],
+      "quotes": ["Raising $9M Series A", "$3.6M", "$2.25M", "$0.9M", "$9.0M"],
+      "why_it_is_fine": "40% + 25% + 25% + 10% = 100%, and $3.6M + $2.25M + $2.25M + $0.9M = $9.0M, matching the $9M raise."
+    }
+  ]
+}

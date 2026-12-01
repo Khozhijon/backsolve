@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Molarline - Series A deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #ffffff; }
+body { font-family: Arial, Helvetica, sans-serif; color: #202124; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide { width: 1280px; height: 720px; position: relative; overflow: hidden; padding: 56px 80px; background: #ffffff; page-break-after: always; break-after: page; }
+.slide:last-child { page-break-after: auto; break-after: auto; }
+h1 { font-size: 40px; font-weight: normal; margin: 0 0 10px 0; }
+.rule { width: 96px; height: 4px; background: #1a73e8; margin-bottom: 36px; }
+ul { font-size: 26px; line-height: 1.45; margin: 0; padding-left: 30px; }
+li { margin-bottom: 14px; }
+.foot { position: absolute; left: 80px; bottom: 26px; font-size: 14px; color: #5f6368; max-width: 1080px; }
+.pg { position: absolute; right: 40px; bottom: 26px; font-size: 14px; color: #9aa0a6; }
+.cols { display: flex; gap: 36px; }
+.col { flex: 1; }
+.card { border: 1px solid #dadce0; border-radius: 8px; padding: 24px; }
+.card h2 { font-size: 26px; margin: 0 0 10px 0; color: #1a73e8; }
+.card p { font-size: 20px; margin: 0; line-height: 1.4; }
+.callout { font-size: 28px; margin-top: 40px; padding: 20px 24px; background: #e8f0fe; border-radius: 8px; }
+.small { font-size: 16px; color: #5f6368; margin-top: 8px; }
+.funnel div.tier { margin: 0 auto 14px auto; padding: 18px 24px; border-radius: 6px; color: #ffffff; }
+.tier .big { font-size: 30px; font-weight: bold; }
+.tier .desc { font-size: 19px; margin-top: 4px; }
+.kpi { font-size: 44px; font-weight: bold; color: #1a73e8; }
+.kpi-sub { font-size: 18px; color: #5f6368; margin-bottom: 26px; }
+.chart { display: flex; align-items: flex-end; gap: 22px; height: 330px; border-bottom: 2px solid #9aa0a6; padding: 0 10px; }
+.bcol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 104px; }
+.bar { width: 64px; background: #4285f4; }
+.blabel { font-size: 15px; color: #202124; margin-bottom: 6px; text-align: center; }
+table { border-collapse: collapse; width: 100%; font-size: 20px; }
+th, td { border-bottom: 1px solid #dadce0; padding: 12px 14px; text-align: left; }
+th { color: #5f6368; font-weight: normal; }
+td.r, th.r { text-align: right; }
+.list2 { font-size: 26px; line-height: 1.5; list-style: none; padding: 0; }
+.list2 li { padding: 10px 0; border-bottom: 1px solid #e8eaed; margin: 0; }
+.person { font-size: 22px; font-weight: bold; margin-bottom: 6px; }
+.uof { margin-bottom: 18px; }
+.uof .t { font-size: 20px; margin-bottom: 6px; }
+.uof .b { height: 18px; background: #34a853; }
+</style>
+</head>
+<body>
+
+<!-- 1 Title -->
+<section class="slide" style="padding:0;">
+  <div style="position:absolute;left:0;top:0;width:24px;height:720px;background:#1a73e8;"></div>
+  <div style="position:absolute;left:120px;top:230px;">
+    <div style="font-size:72px;font-weight:bold;">Molarline</div>
+    <div style="font-size:30px;color:#5f6368;margin-top:16px;">The front-office platform for independent dental clinics</div>
+    <div style="font-size:20px;color:#5f6368;margin-top:48px;">Series A | December 2026 | Confidential</div>
+  </div>
+  <div class="pg">1</div>
+</section>
+
+<!-- 2 Problem -->
+<section class="slide">
+  <h1>Front desks are drowning in insurance paperwork</h1>
+  <div class="rule"></div>
+  <ul>
+    <li>Front-desk staff spend 11 hours a week on claims and eligibility checks [1]</li>
+    <li>1 in 6 claims is denied on first submission [1]</li>
+    <li>Dental practices write off $9.4B a year in denied and unbilled claims</li>
+    <li>Most independent clinics juggle 3 to 5 disconnected tools for booking, billing and reminders [1]</li>
+  </ul>
+  <div class="foot">[1] Molarline survey of 212 US independent dental clinics, May 2026.</div>
+  <div class="pg">2</div>
+</section>
+
+<!-- 3 Solution -->
+<section class="slide">
+  <h1>Molarline: one inbox for the whole front office</h1>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col card"><h2>Eligibility</h2><p>Real-time insurance checks against 900+ payers before the patient arrives.</p></div>
+    <div class="col card"><h2>Claims</h2><p>Claims built from the chart and scrubbed for errors before submission.</p></div>
+    <div class="col card"><h2>Patients</h2><p>Online booking, reminders and text-to-pay in the same inbox.</p></div>
+  </div>
+  <div class="callout">First-pass claim acceptance up from 83% to 96% in pilot clinics</div>
+  <div class="small">Pilot: 14 clinics, January to June 2026, measured on Molarline submission logs.</div>
+  <div class="pg">3</div>
+</section>
+
+<!-- 4 Market -->
+<section class="slide">
+  <h1>A large market, underserved at the independent end</h1>
+  <div class="rule"></div>
+  <div class="funnel">
+    <div class="tier" style="width:1000px;background:#1a73e8;">
+      <div class="big">TAM: $4.2B</div>
+      <div class="desc">US dental practice-management and revenue-cycle software spend, 2026 [1]</div>
+    </div>
+    <div class="tier" style="width:820px;background:#4285f4;">
+      <div class="big">SAM: $1.08B</div>
+      <div class="desc">135,000 independent practices x $6,000 per year = $1.08B [2]</div>
+    </div>
+    <div class="tier" style="width:640px;background:#8ab4f8;color:#202124;">
+      <div class="big">SOM: $324M (30% of SAM by 2029)</div>
+      <div class="desc">Independent practices with 1 to 5 chairs in our first 12 states</div>
+    </div>
+  </div>
+  <div class="foot">[1] Molarline analysis of public vendor filings, 2026. [2] Practice count: state dental board licensing registries, 2026; price: Molarline list price, rounded.</div>
+  <div class="pg">4</div>
+</section>
+
+<!-- 5 Product -->
+<section class="slide">
+  <h1>Product</h1>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:1.3;">
+      <div style="border:1px solid #dadce0;border-radius:8px;overflow:hidden;">
+        <div style="background:#f1f3f4;padding:10px 16px;font-size:16px;color:#5f6368;">Molarline - Today</div>
+        <div style="padding:18px 20px;font-size:19px;line-height:1.9;">
+          <div>Today's schedule: 41 patients</div>
+          <div>Eligibility verified: 38 of 41</div>
+          <div>Claims ready to send: 12</div>
+          <div>Denials to work: 3</div>
+          <div>Unread patient messages: 7</div>
+        </div>
+      </div>
+      <div class="small">Product screen, sample clinic data.</div>
+    </div>
+    <div class="col">
+      <ul style="font-size:24px;">
+        <li>Integrates with 7 practice-management systems</li>
+        <li>Go-live in under 10 days</li>
+        <li>HIPAA-compliant; SOC 2 Type II report issued 2026</li>
+        <li>Works on any browser at the front desk</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">5</div>
+</section>
+
+<!-- 6 Business model -->
+<section class="slide">
+  <h1>Business model: a simple per-clinic subscription</h1>
+  <div class="rule"></div>
+  <ul>
+    <li>$6,240 per clinic per year (billed monthly)</li>
+    <li>One price per location: unlimited users, all modules</li>
+    <li>Optional payments add-on: 0.4% of patient payments processed (not yet in MRR)</li>
+    <li>12-month contracts, auto-renewing</li>
+    <li>Inside sales team; average sales cycle 34 days</li>
+  </ul>
+  <div class="pg">6</div>
+</section>
+
+<!-- 7 Traction -->
+<section class="slide">
+  <h1>Traction</h1>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:0.8;">
+      <div class="kpi">$174K MRR</div>
+      <div class="kpi-sub">November 2026</div>
+      <div class="kpi">335 clinics live</div>
+      <div class="kpi-sub">in 9 states</div>
+      <div class="kpi" style="font-size:32px;">362 signed (27 onboarding)</div>
+      <div class="kpi-sub">as of November 30, 2026</div>
+    </div>
+    <div class="col" style="flex:1.2;">
+      <div style="font-size:18px;color:#5f6368;margin-bottom:10px;">MRR, selected months</div>
+      <div class="chart">
+        <div class="bcol"><div class="blabel">Nov 2025: $62K</div><div class="bar" style="height:107px;"></div></div>
+        <div class="bcol"><div class="blabel">Feb 2026: $96K</div><div class="bar" style="height:166px;"></div></div>
+        <div class="bcol"><div class="blabel">May 2026: $121K</div><div class="bar" style="height:209px;"></div></div>
+        <div class="bcol"><div class="blabel">Aug 2026: $148K</div><div class="bar" style="height:255px;"></div></div>
+        <div class="bcol"><div class="blabel">Nov 2026: $174K</div><div class="bar" style="height:300px;"></div></div>
+      </div>
+      <div style="font-size:26px;margin-top:22px;font-weight:bold;">MRR up 3.4x year over year</div>
+    </div>
+  </div>
+  <div class="pg">7</div>
+</section>
+
+<!-- 8 Unit economics -->
+<section class="slide">
+  <h1>Unit economics (trailing 6 months)</h1>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col">
+      <ul class="list2">
+        <li>ARPU: $520 / month</li>
+        <li>Gross margin: 78%</li>
+        <li>Monthly logo churn: 1.5%</li>
+        <li>CAC (blended): $8,450</li>
+      </ul>
+    </div>
+    <div class="col">
+      <ul class="list2">
+        <li>LTV: $34.7K</li>
+        <li>LTV:CAC 4.1x</li>
+        <li>CAC payback: 21 months (gross-margin basis)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pg">8</div>
+</section>
+
+<!-- 9 Competition -->
+<section class="slide">
+  <h1>Competition</h1>
+  <div class="rule"></div>
+  <table>
+    <tr><th></th><th>Molarline</th><th>Legacy PM suites</th><th>Claims clearinghouses</th><th>Booking-only tools</th></tr>
+    <tr><td>Real-time eligibility</td><td>Yes</td><td>Add-on</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Claim scrubbing</td><td>Yes</td><td>Partial</td><td>Yes</td><td>No</td></tr>
+    <tr><td>Online booking and reminders</td><td>Yes</td><td>Add-on</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Built for 1 to 5 chair clinics</td><td>Yes</td><td>No</td><td>No</td><td>Yes</td></tr>
+    <tr><td>Typical setup time</td><td>Under 10 days</td><td>2 to 4 months</td><td>2 to 6 weeks</td><td>1 day</td></tr>
+  </table>
+  <div class="pg">9</div>
+</section>
+
+<!-- 10 Financials -->
+<section class="slide">
+  <h1>Financial plan</h1>
+  <div class="rule"></div>
+  <table>
+    <tr><th></th><th class="r">2025A</th><th class="r">2026E</th><th class="r">2027E</th><th class="r">2028E</th><th class="r">2029E</th></tr>
+    <tr><td>Revenue</td><td class="r">$0.48M</td><td class="r">$1.52M</td><td class="r">$4.6M</td><td class="r">$10.4M</td><td class="r">$19.8M</td></tr>
+    <tr><td>Gross profit</td><td class="r">$0.36M</td><td class="r">$1.19M</td><td class="r">$3.63M</td><td class="r">$8.32M</td><td class="r">$16.04M</td></tr>
+    <tr><td>Gross margin</td><td class="r">74%</td><td class="r">78%</td><td class="r">79%</td><td class="r">80%</td><td class="r">81%</td></tr>
+    <tr><td>Net income (loss)</td><td class="r">($1.9M)</td><td class="r">($2.3M)</td><td class="r">($3.9M)</td><td class="r">($2.2M)</td><td class="r">$1.4M</td></tr>
+  </table>
+  <div class="cols" style="margin-top:36px;">
+    <div class="col callout" style="margin-top:0;">Net burn (Nov 2026): $205K/month</div>
+    <div class="col callout" style="margin-top:0;">Runway at current burn: 22 months</div>
+  </div>
+  <div class="foot">2026E includes January to November actuals and a December forecast.</div>
+  <div class="pg">10</div>
+</section>
+
+<!-- 11 Team -->
+<section class="slide">
+  <h1>Team</h1>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col card"><div class="person">Dana Velikova, CEO</div><p>Ran the front office of a 4-location dental group for 9 years.</p></div>
+    <div class="col card"><div class="person">Tomas Reyburn, CTO</div><p>Led claims-processing engineering at a health-insurance software company.</p></div>
+    <div class="col card"><div class="person">Ifeoma Castellan, VP Sales</div><p>Built a 20-person inside sales team selling to medical practices.</p></div>
+  </div>
+  <div style="font-size:24px;margin-top:40px;">24 employees: 11 engineering, 9 sales and customer success, 4 operations and finance</div>
+  <div style="font-size:20px;color:#5f6368;margin-top:16px;">Advisor: Dr. Halvard Mence, DDS, owner of 3 independent clinics</div>
+  <div class="pg">11</div>
+</section>
+
+<!-- 12 Ask -->
+<section class="slide">
+  <h1>Raising $8M Series A</h1>
+  <div class="rule"></div>
+  <div class="cols">
+    <div class="col" style="flex:0.8;">
+      <div class="kpi">$2.4M ARR</div>
+      <div class="kpi-sub">current</div>
+      <div class="kpi" style="font-size:32px;">$2.9M cash on hand (Nov 2026)</div>
+      <div class="kpi-sub">before this round</div>
+      <div style="font-size:22px;">Goal: 1,100 clinics live by end of 2027</div>
+    </div>
+    <div class="col" style="flex:1.2;">
+      <div style="font-size:22px;font-weight:bold;margin-bottom:18px;">Use of funds</div>
+      <div class="uof"><div class="t">Product and engineering: 45% ($3.6M)</div><div class="b" style="width:450px;"></div></div>
+      <div class="uof"><div class="t">Sales and marketing: 35% ($2.8M)</div><div class="b" style="width:350px;"></div></div>
+      <div class="uof"><div class="t">Customer success: 15% ($1.2M)</div><div class="b" style="width:150px;"></div></div>
+      <div class="uof"><div class="t">General and administrative: 15% ($1.2M)</div><div class="b" style="width:150px;"></div></div>
+    </div>
+  </div>
+  <div class="pg">12</div>
+</section>
+
+</body>
+</html>
