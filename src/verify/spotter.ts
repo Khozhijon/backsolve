@@ -1,0 +1,169 @@
+/**
+ * Number spotter (code, no model): finds every numeric span on a page with
+ * its character range. Reader claims are mapped onto these spans; spans with
+ * no claim give the coverage line "N of M numbers read".
+ */
+
+export type SpanKind =
+  | 'currency' // $1.2M, €40K
+  | 'percent' // 42%, ~4.5 %
+  | 'multiple' // 3x, 9.1×
+  | 'count' // 1,200 customers, 12 months
+  | 'year' // 2026 (not a metric; excluded from coverage)
+  | 'period'; // FY25, Q3, H2 (not a metric; excluded from coverage)
+
+export interface NumberSpan {
+  page: number;
+  start: number;
+  end: number;
+  raw: string;
+  kind: SpanKind;
+  /** Value in base units: $1.2M → 1_200_000; 42% → 42; 3x → 3. FY25 → 2025, Q3 → 3. */
+  value: number;
+  currency?: '$' | '€' | '£';
+  /** "~", "≈", "about", "approx." before the number. */
+  approx: boolean;
+  /** "+" after the number ("10K+ users"). */
+  plus: boolean;
+  /** Set on both ends of a range "$10–20M": the other end's index in the page's span list. */
+  rangeWith?: number;
+}
+
+const SCALE: Record<string, number> = {
+  k: 1e3,
+  thousand: 1e3,
+  m: 1e6,
+  mm: 1e6,
+  mn: 1e6,
+  million: 1e6,
+  b: 1e9,
+  bn: 1e9,
+  billion: 1e9,
+  t: 1e12,
+  tn: 1e12,
+  trillion: 1e12,
+};
+
+// One numeric token with optional prefix/suffix. Kept as one regex so offsets are exact.
+const NUMBER_RE =
+  /(?<approx>~\s?|≈\s?|\babout\s+|\bapprox\.?\s*|\baround\s+)?(?<sign>[-−])?(?<cur>[$€£])?\s?(?<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?<scale>\s?(?:thousand|million|billion|trillion)\b|(?:[KkMmBbTt]|MM|mm|bn|Bn|mn|tn)(?![A-Za-z]))?(?<plus>\+)?(?<suffix>\s?%|\s?(?:x|X)(?![A-Za-z])|\s?×)?/g;
+
+const PERIOD_RE = /\b(?:FY|CY)\s?'?(\d{2}|\d{4})\b|\b([QH])([1-4])\b/g;
+
+export function spotNumbers(page: number, text: string): NumberSpan[] {
+  const spans: NumberSpan[] = [];
+  const taken: Array<[number, number]> = [];
+
+  // Periods first, so "FY25" or "Q3" is never read as a number.
+  for (const m of text.matchAll(PERIOD_RE)) {
+    const start = m.index;
+    const end = start + m[0].length;
+    const year = m[1];
+    const value = year !== undefined ? (year.length === 2 ? 2000 + Number(year) : Number(year)) : Number(m[3]);
+    spans.push({ page, start, end, raw: m[0], kind: 'period', value, approx: false, plus: false });
+    taken.push([start, end]);
+  }
+
+  for (const m of text.matchAll(NUMBER_RE)) {
+    const g = m.groups ?? {};
+    const numStr = g.num!;
+    let start = m.index;
+    let end = start + m[0].length;
+    // Trim trailing whitespace that an optional group may have eaten.
+    while (end > start && /\s/.test(text[end - 1]!)) end--;
+    // Leading approx words are part of the span; plain leading spaces are not.
+    while (start < end && /\s/.test(text[start]!)) start++;
+
+    // A dash glued to a word or number ("60-70%", "COVID-19"), or after a number
+    // across a space ("60 - 70%"), is a separator. "burn -$120K" is a minus.
+    let negative = g.sign !== undefined;
+    if (negative && !g.approx) {
+      const glued = text[start - 1] ?? '';
+      const prevNonSpace = text.slice(0, start).trimEnd().slice(-1);
+      if (/[\dA-Za-z%)]/.test(glued) || /[\d%)]/.test(prevNonSpace)) {
+        negative = false;
+        start += text.slice(start).indexOf(g.sign!) + 1;
+        while (start < end && /\s/.test(text[start]!)) start++;
+      }
+    }
+    if (taken.some(([a, b]) => start < b && end > a)) continue;
+    // Glued to a letter on the left ("B2B", "COVID-19" is fine, "H100" not a metric): skip.
+    const numStart = text.indexOf(numStr, m.index);
+    const before = text[numStart - 1 - (g.cur ? 1 : 0)];
+    if (before && /[A-Za-z]/.test(before) && !g.cur) continue;
+    // Glued to a letter on the right without a known scale/suffix ("3D", "5G"): skip.
+    const after = text[end];
+    if (after && /[A-Za-z]/.test(after) && !g.scale && !g.suffix) continue;
+
+    const base = Number(numStr.replace(/,/g, ''));
+    const scaleKey = (g.scale ?? '').trim().toLowerCase();
+    const scale = scaleKey ? (SCALE[scaleKey] ?? 1) : 1;
+
+    const suffix = (g.suffix ?? '').trim();
+
+    let kind: SpanKind;
+    if (g.cur) kind = 'currency';
+    else if (suffix === '%') kind = 'percent';
+    else if (suffix) kind = 'multiple';
+    else if (!scaleKey && /^(19|20)\d{2}$/.test(numStr)) kind = 'year';
+    else kind = 'count';
+
+    const span: NumberSpan = {
+      page,
+      start,
+      end,
+      raw: text.slice(start, end),
+      kind,
+      value: (negative ? -1 : 1) * base * scale,
+      approx: g.approx !== undefined,
+      plus: g.plus !== undefined,
+    };
+    if (g.cur) span.currency = g.cur as NonNullable<NumberSpan['currency']>;
+    spans.push(span);
+    taken.push([start, end]);
+  }
+
+  spans.sort((a, b) => a.start - b.start);
+  linkRanges(text, spans);
+  return spans;
+}
+
+/** "$10–20M", "10-20%", "5 to 8x": link the two ends and share scale, currency and unit. */
+function linkRanges(text: string, spans: NumberSpan[]): void {
+  for (let i = 0; i + 1 < spans.length; i++) {
+    const a = spans[i]!;
+    const b = spans[i + 1]!;
+    if (a.kind === 'year' || a.kind === 'period' || b.kind === 'period') continue;
+    const between = text.slice(a.end, b.start);
+    if (!/^\s?(?:[–—-]|to)\s?$/.test(between)) continue;
+    // A dash between two plain years is a date range, not a value range.
+    if (a.kind === 'count' && b.kind === 'year') continue;
+    a.rangeWith = i + 1;
+    b.rangeWith = i;
+    // The first end inherits what is written only once, after the second end.
+    const aRaw = a.raw.replace(/[^\d.,]+$/, '');
+    if (a.raw === aRaw || /\d$/.test(a.raw)) {
+      const aBase = Number(aRaw.replace(/^[^\d]+/, '').replace(/,/g, ''));
+      const bScale = scaleOf(b.raw);
+      if (bScale !== 1 && scaleOf(a.raw) === 1) a.value = aBase * bScale * Math.sign(a.value || 1);
+      if (a.kind === 'count' && b.kind !== 'count' && b.kind !== 'year') a.kind = b.kind;
+      if (!a.currency && b.currency) a.currency = b.currency;
+    }
+    if (!b.currency && a.currency) {
+      b.currency = a.currency;
+      if (b.kind === 'count') b.kind = 'currency';
+    }
+    i++; // a range consumes both spans
+  }
+}
+
+function scaleOf(raw: string): number {
+  const m = /(thousand|million|billion|trillion|MM|mm|bn|Bn|mn|tn|[KkMmBbTt])\+?\s?(?:%|x|X|×)?$/.exec(raw.trim());
+  if (!m) return 1;
+  return SCALE[m[1]!.toLowerCase()] ?? 1;
+}
+
+/** Spans that count towards the coverage line (metrics, not years or period labels). */
+export function isMetricSpan(s: NumberSpan): boolean {
+  return s.kind !== 'year' && s.kind !== 'period';
+}
