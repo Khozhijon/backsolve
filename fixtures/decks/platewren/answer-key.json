@@ -1,0 +1,109 @@
+{
+  "deck": "platewren",
+  "company": "Platewren",
+  "sector": "Fintech for small independent restaurants (payments, next-morning payouts, cash forecasting, advances)",
+  "pages": 12,
+  "planted": [
+    {
+      "id": "platewren-P1",
+      "category": "cross_slide_conflict",
+      "pages": [1, 7],
+      "quotes": ["$2.1M ARR", "MRR $142K (Oct 2026)"],
+      "what_is_wrong": "Title slide claims $2.1M ARR, but the traction slide shows MRR of $142K in Oct 2026. $142K x 12 = $1.704M, so ARR is about $1.7M. The same follows from 768 restaurants x $185 ARPU x 12 = $1.705M. The title overstates ARR by about $0.4M (about 23%).",
+      "expected_severity": "high",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "platewren-P2",
+      "category": "unit_economics",
+      "pages": [8],
+      "quotes": ["LTV = ARPU / churn", "$7,400", "6.4x"],
+      "what_is_wrong": "LTV is computed on revenue, ignoring the 62% gross margin shown on the same slide: $185 / 2.5% = $7,400. Margin-adjusted LTV = $185 x 0.62 / 0.025 = $4,588. LTV:CAC is therefore $4,588 / $1,150 = 3.99, about 4.0x, not 6.4x ($7,400 / $1,150 = 6.43).",
+      "expected_severity": "high",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "platewren-P3",
+      "category": "runway",
+      "pages": [10],
+      "quotes": ["Cash on hand (Oct 31, 2026): $1.9M", "Net burn: $210K / month", "Runway: 14 months"],
+      "what_is_wrong": "Runway = cash / net burn = $1.9M / $210K = 9.0 months, not 14 months. The deck overstates runway by about 5 months.",
+      "expected_severity": "high",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "platewren-P4",
+      "category": "share_sum",
+      "pages": [12],
+      "quotes": ["Raising $4.0M seed", "Product and engineering 45% ($1.8M)", "Go-to-market 30% ($1.2M)", "Advance capital reserve 15% ($600K)", "G&A and compliance 15% ($600K)"],
+      "what_is_wrong": "Use of funds sums to 45% + 30% + 15% + 15% = 105%, and the dollar amounts sum to $1.8M + $1.2M + $0.6M + $0.6M = $4.2M, which is $0.2M more than the $4.0M being raised.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "platewren-P5",
+      "category": "growth",
+      "pages": [7],
+      "quotes": ["25% month-over-month growth"],
+      "what_is_wrong": "The chart is quarterly: $58K -> $74K -> $93K -> $118K -> $142K is +27.6%, +25.7%, +26.9%, +20.3% per quarter (average 25.1%). That is quarter-over-quarter growth, not month-over-month. Implied monthly growth is (142 / 58)^(1/12) - 1 = 7.7%. Real 25% MoM for 12 months would be 1.25^12 = 14.6x, not the 2.45x shown.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "platewren-P6",
+      "category": "bottom_up_market",
+      "pages": [4],
+      "quotes": ["214,000 independent restaurants in our 12 metros × $2,220 annual ARPU = $575M", "$575M"],
+      "what_is_wrong": "Bottom-up SAM math is wrong: 214,000 x $2,220 = $475.08M, about $475M, not $575M. SAM is overstated by $100M (21%). ($2,220 = $185 x 12 is itself correct.)",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "platewren-P7",
+      "category": "unsourced",
+      "pages": [2],
+      "quotes": ["Independent restaurants lose an average of $18,400 a year to card fees, chargebacks and late-payout overdrafts."],
+      "what_is_wrong": "Headline problem statistic has no source, unlike the other figures on the same slide (Hearthline Research benchmark, Platewren owner survey). It cannot be checked and is not derived anywhere in the deck.",
+      "expected_severity": "low",
+      "detectable_by": "sourcing"
+    }
+  ],
+  "clean": [
+    {
+      "id": "platewren-C1",
+      "pages": [6],
+      "quotes": ["0.35% on card volume (avg $27,400 / month)", "$89 + $96 = $185"],
+      "why_it_is_fine": "0.35% x $27,400 = $95.90, shown as $96; $89 + $96 = $185 blended ARPU, consistent with the $185 used on the unit economics slide."
+    },
+    {
+      "id": "platewren-C2",
+      "pages": [8],
+      "quotes": ["CAC payback", "10 months"],
+      "why_it_is_fine": "TRAP: sits next to the wrong LTV, but payback is computed correctly with gross margin: $1,150 / ($185 x 0.62) = $1,150 / $114.70 = 10.03 months."
+    },
+    {
+      "id": "platewren-C3",
+      "pages": [7],
+      "quotes": ["+145% year over year"],
+      "why_it_is_fine": "TRAP: looks like it may conflict with the MoM claim beside it, but it is correct: $142K / $58K = 2.448, i.e. +144.8%, rounded to +145%, matching the Oct 2025 and Oct 2026 bars."
+    },
+    {
+      "id": "platewren-C4",
+      "pages": [4],
+      "quotes": ["10,700 restaurants (5% of metro independents) × $2,220 = $24M by 2030"],
+      "why_it_is_fine": "TRAP (rounding): 10,700 x $2,220 = $23.754M, shown as $24M (1.0% rounding). 10,700 = 5% of 214,000. SOM of $24M is about 5% of the correct SAM ($475M), a modest share; TAM $4.2B >= SAM >= SOM holds."
+    },
+    {
+      "id": "platewren-C5",
+      "pages": [10],
+      "quotes": ["$2.38M", "$5.53M"],
+      "why_it_is_fine": "Gross profit row matches revenue x margin: $0.49M x 58% = $0.284M ($0.28M), $1.4M x 62% = $0.868M ($0.87M), $3.6M x 66% = $2.376M ($2.38M), $7.9M x 70% = $5.53M. Forecast growth (2.6x, 2.2x) is in line with the current 2.45x YoY."
+    },
+    {
+      "id": "platewren-C6",
+      "pages": [7, 8],
+      "quotes": ["768 restaurants live", "$185 / month"],
+      "why_it_is_fine": "768 restaurants x $185 ARPU = $142,080 MRR, matching the $142K MRR on the traction slide (the MRR itself is right; only the title ARR is wrong)."
+    }
+  ]
+}

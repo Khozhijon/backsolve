@@ -1,0 +1,69 @@
+{
+  "deck": "lessonmoor",
+  "company": "Lessonmoor",
+  "sector": "Edtech: online 1:1 tutoring marketplace for grades 6-12 math and science",
+  "pages": 12,
+  "planted": [],
+  "clean": [
+    {
+      "id": "lessonmoor-C1",
+      "pages": [1, 7],
+      "quotes": ["$17.3M GMV run-rate (Oct 2026 × 12)", "$318K"],
+      "why_it_is_fine": "TRAP (different units): looks like an ARR vs MRR x 12 conflict ($318K x 12 = $3.8M, not $17.3M), but $17.3M is GMV and $318K is net revenue. Oct 2026 GMV $1,443,840 x 12 = $17,326,080 = $17.3M GMV run-rate; net revenue run-rate is shown separately as $3.8M."
+    },
+    {
+      "id": "lessonmoor-C2",
+      "pages": [7, 10],
+      "quotes": ["Net revenue run-rate: $3.8M (Oct 2026 × 12)", "FY2026E net revenue (Jan-Dec): $3.0M"],
+      "why_it_is_fine": "TRAP (labelled different period): $3.8M is October net revenue annualised ($317,645 x 12 = $3.81M); $3.0M is calendar-year 2026 recognised revenue, the sum of quarters $0.53M + $0.66M + $0.83M + $0.98M = $3.00M. Both periods are labelled; revenue grew through the year, so the full-year figure is lower."
+    },
+    {
+      "id": "lessonmoor-C3",
+      "pages": [7],
+      "quotes": ["$1.44M", "$318K", "Monthly net revenue (22%)"],
+      "why_it_is_fine": "TRAP (rounding within 2%): recomputing from the rounded $1.44M gives $1.44M x 22% = $316.8K, not $318K. Exact GMV is 30,080 sessions x $48 = $1,443,840; x 22% = $317,645, shown as $318K. The gap from rounded inputs is 0.4%."
+    },
+    {
+      "id": "lessonmoor-C4",
+      "pages": [7],
+      "quotes": ["9,400", "30,080", "14,880"],
+      "why_it_is_fine": "Sessions = students x sessions per student: 9,400 x 3.2 = 30,080 (Oct 2026); 4,800 x 3.1 = 14,880 (Oct 2025). GMV: 30,080 x $48.00 = $1,443,840 ($1.44M); 14,880 x $47.70 = $709,776 ($0.71M); 22% net revenue $156,151 ($156K)."
+    },
+    {
+      "id": "lessonmoor-C5",
+      "pages": [7],
+      "quotes": ["GMV growth Oct 2025 to Oct 2026: +103% YoY"],
+      "why_it_is_fine": "$1,443,840 / $709,776 = 2.034, i.e. +103.4%, shown as +103%; matches the first and last bars of the GMV chart ($0.71M and $1.44M)."
+    },
+    {
+      "id": "lessonmoor-C6",
+      "pages": [8],
+      "quotes": ["$33.79", "$394", "4.3x", "3.9 months"],
+      "why_it_is_fine": "Net revenue per student = $317,645 / 9,400 = $33.79. LTV = $33.79 x 70% / 6.0% = $394.22 ($394), with contribution margin included. LTV:CAC = $394 / $92 = 4.28 (4.3x). Payback = $92 / ($33.79 x 0.70 = $23.65) = 3.89 months (3.9)."
+    },
+    {
+      "id": "lessonmoor-C7",
+      "pages": [4],
+      "quotes": ["$11.6B", "4.1M students in grades 6-12 using paid online tutoring × $708 average annual spend = $2.9B", "3% of SAM by 2030 = $87M GMV"],
+      "why_it_is_fine": "Every market figure is cited (Brightwell Education Survey 2025, Corvane Market Monitor 2026). 4.1M x $708 = $2.903B ($2.9B); 3% x $2.903B = $87.1M ($87M). TAM $11.6B >= SAM $2.9B >= SOM $87M, all on the same GMV basis. A 3% share by 2030 is modest, and the plan's FY2029E GMV of $56.8M stays below the SOM."
+    },
+    {
+      "id": "lessonmoor-C8",
+      "pages": [10],
+      "quotes": ["Cash (Oct 31, 2026): $3.4M", "Net burn: $170K / month", "Runway: 20 months"],
+      "why_it_is_fine": "$3.4M / $170K = 20.0 months. Net burn is consistent with FY2026E EBITDA of -$2.1M (about $175K a month)."
+    },
+    {
+      "id": "lessonmoor-C9",
+      "pages": [10],
+      "quotes": ["$13.6M", "$24.5M", "$39.1M", "$56.8M", "$12.5M"],
+      "why_it_is_fine": "Net revenue = GMV x 22% each year: $13.6M -> $2.99M ($3.0M), $24.5M -> $5.39M ($5.4M), $39.1M -> $8.60M ($8.6M), $56.8M -> $12.50M ($12.5M). GMV growth decelerates 1.80x, 1.60x, 1.45x, below the current 2.03x YoY, so the forecast is not a hockey stick. FY2026E GMV $13.6M matches the 2026 quarters ($3.0M / 22%)."
+    },
+    {
+      "id": "lessonmoor-C10",
+      "pages": [12],
+      "quotes": ["The ask: raising $6.0M Series A", "Product and AI tooling", "Tutor supply and quality", "Growth marketing"],
+      "why_it_is_fine": "Use of funds: 35% + 30% + 25% + 10% = 100%; $2.1M + $1.8M + $1.5M + $0.6M = $6.0M; each amount equals its share of $6.0M."
+    }
+  ]
+}

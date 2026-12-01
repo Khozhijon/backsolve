@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Platewren - Seed Deck</title>
+<style>
+@page { size: 1280px 720px; margin: 0 }
+html, body { margin: 0; padding: 0; background: #e8eaed; }
+body { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; color: #202124; }
+.slide { width: 1280px; height: 720px; position: relative; overflow: hidden; box-sizing: border-box; background: #ffffff; padding: 56px 72px; page-break-after: always; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide:last-child { page-break-after: auto; }
+h1 { font-size: 40px; font-weight: 400; margin: 0 0 28px 0; color: #202124; }
+h2 { font-size: 22px; font-weight: 700; margin: 0 0 10px 0; color: #1a73e8; }
+p, li { font-size: 22px; line-height: 1.45; }
+ul { margin: 0; padding-left: 28px; }
+li { margin-bottom: 14px; }
+.accent { color: #1a73e8; }
+.footer { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 13px; color: #80868b; display: flex; justify-content: space-between; }
+.rule { position: absolute; top: 0; left: 0; width: 100%; height: 8px; background: #1a73e8; }
+.title-wrap { position: absolute; top: 210px; left: 96px; right: 96px; }
+.title-wrap .name { font-size: 76px; font-weight: 700; color: #202124; letter-spacing: -1px; }
+.title-wrap .tag { font-size: 30px; color: #5f6368; margin-top: 12px; }
+.kpis { display: flex; gap: 18px; margin-top: 46px; }
+.kpi { border: 1px solid #dadce0; border-radius: 8px; padding: 14px 22px; font-size: 22px; color: #202124; }
+.cols { display: flex; gap: 36px; }
+.col { flex: 1; }
+.card { border: 1px solid #dadce0; border-radius: 10px; padding: 24px 26px; height: 100%; box-sizing: border-box; }
+.card p { font-size: 19px; margin: 0; }
+.big { font-size: 48px; font-weight: 700; color: #1a73e8; margin: 6px 0 10px 0; }
+.small { font-size: 16px; color: #5f6368; line-height: 1.4; }
+.src { font-size: 14px; color: #80868b; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 12px 14px; font-size: 20px; border-bottom: 1px solid #dadce0; }
+th { color: #5f6368; font-weight: 700; font-size: 17px; }
+td.num, th.num { text-align: right; }
+.chart { display: flex; align-items: flex-end; gap: 34px; height: 330px; border-bottom: 2px solid #5f6368; padding: 0 20px; }
+.bar-wrap { width: 92px; text-align: center; }
+.bar { background: #1a73e8; width: 92px; border-radius: 4px 4px 0 0; }
+.bar-val { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.bar-lbl { font-size: 15px; color: #5f6368; margin-top: 8px; }
+.mock { border: 1px solid #dadce0; border-radius: 12px; background: #f8f9fa; padding: 22px; }
+.mock .row { display: flex; justify-content: space-between; font-size: 18px; padding: 10px 0; border-bottom: 1px solid #e8eaed; }
+.hbar { height: 30px; background: #1a73e8; border-radius: 4px; }
+.hrow { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+.hrow .lbl { width: 470px; font-size: 20px; }
+.person { text-align: left; }
+.avatar { width: 96px; height: 96px; border-radius: 50%; background: #d2e3fc; color: #1a73e8; font-size: 34px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide">
+  <div class="rule"></div>
+  <div class="title-wrap">
+    <div class="name">Platewren</div>
+    <div class="tag">Cash flow that keeps up with the dinner rush</div>
+    <div class="kpis">
+      <div class="kpi">$2.1M ARR</div>
+      <div class="kpi">768 independent restaurants</div>
+      <div class="kpi">Live in 12 metros</div>
+    </div>
+  </div>
+  <div class="footer"><span>Seed round, December 2026</span><span>Confidential</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <h1>Independent restaurants run on thin margins and slow money</h1>
+  <ul>
+    <li>Card settlements take 2-3 business days, so Saturday's sales often land on Wednesday, after payroll and the produce invoice are due.</li>
+    <li>Median full-service restaurant pre-tax margin is 4.8% <span class="src">(Hearthline Research, Restaurant Operator Benchmarks 2025)</span>.</li>
+    <li>Independent restaurants lose an average of $18,400 a year to card fees, chargebacks and late-payout overdrafts.</li>
+    <li>Owners spend 6+ hours a week matching deposits to sales by hand <span class="src">(Platewren survey of 212 owners, March 2026)</span>.</li>
+  </ul>
+  <div class="footer"><span>Platewren</span><span>2</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide">
+  <h1>One account for payments, payouts and cash planning</h1>
+  <div class="cols" style="height:420px">
+    <div class="col"><div class="card">
+      <h2>Next-morning payouts</h2>
+      <p>Card sales from any day, weekends included, arrive by 7:00 am the next morning. No extra fee.</p>
+    </div></div>
+    <div class="col"><div class="card">
+      <h2>Daily cash forecast</h2>
+      <p>We read POS, payroll and supplier invoices and show what the bank balance will be every day for the next 3 weeks.</p>
+    </div></div>
+    <div class="col"><div class="card">
+      <h2>Payroll-day advances</h2>
+      <p>If the forecast shows a shortfall, owners can draw an advance repaid automatically from card sales.</p>
+    </div></div>
+  </div>
+  <div class="footer"><span>Platewren</span><span>3</span></div>
+</section>
+
+<!-- 4. Market -->
+<section class="slide">
+  <h1>Market</h1>
+  <div class="cols" style="height:440px">
+    <div class="col"><div class="card">
+      <h2>TAM</h2>
+      <div class="big">$4.2B</div>
+      <p>US restaurant payments and back-office software spend</p>
+      <p class="src" style="margin-top:14px">Hearthline Research, Restaurant Tech Spend 2025</p>
+    </div></div>
+    <div class="col"><div class="card">
+      <h2>SAM</h2>
+      <div class="big">$575M</div>
+      <p>214,000 independent restaurants in our 12 metros × $2,220 annual ARPU = $575M</p>
+      <p class="src" style="margin-top:14px">Restaurant count: county business-license data, 2026</p>
+    </div></div>
+    <div class="col"><div class="card">
+      <h2>SOM</h2>
+      <div class="big">$24M</div>
+      <p>10,700 restaurants (5% of metro independents) × $2,220 = $24M by 2030</p>
+    </div></div>
+  </div>
+  <div class="footer"><span>Platewren</span><span>4</span></div>
+</section>
+
+<!-- 5. Product -->
+<section class="slide">
+  <h1>Product</h1>
+  <div class="cols">
+    <div class="col" style="flex:1.2">
+      <div class="mock">
+        <div style="font-size:16px;color:#5f6368;margin-bottom:8px">Platewren dashboard (illustrative)</div>
+        <div class="row"><span>Payout tomorrow, 7:00 am</span><b>$3,412.80</b></div>
+        <div class="row"><span>Payroll due Friday</span><b>$9,870.00</b></div>
+        <div class="row"><span>Forecast balance Friday</span><b>$11,240.00</b></div>
+        <div class="row" style="border-bottom:none"><span>Status</span><b style="color:#188038">Covered</b></div>
+      </div>
+    </div>
+    <div class="col">
+      <ul>
+        <li>Works with the 9 most common POS systems in independent restaurants</li>
+        <li>Setup in one visit; owners keep their existing bank</li>
+        <li>Mobile app built for owners who close at midnight</li>
+        <li>Bank-grade reconciliation: every payout matched to tickets</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Platewren</span><span>5</span></div>
+</section>
+
+<!-- 6. Business model -->
+<section class="slide">
+  <h1>Business model</h1>
+  <table style="width:900px">
+    <tr><th>Revenue line</th><th>Pricing</th><th class="num">Per restaurant / month</th></tr>
+    <tr><td>Platewren subscription</td><td>$89 / month per location</td><td class="num">$89</td></tr>
+    <tr><td>Payments</td><td>0.35% on card volume (avg $27,400 / month)</td><td class="num">$96</td></tr>
+    <tr><td><b>Blended ARPU</b></td><td>$89 + $96 = $185</td><td class="num"><b>$185</b></td></tr>
+  </table>
+  <p style="margin-top:34px">Advances: flat 4% fee, repaid from card sales. Advance fees are reported separately and are not included in ARPU.</p>
+  <div class="footer"><span>Platewren</span><span>6</span></div>
+</section>
+
+<!-- 7. Traction -->
+<section class="slide">
+  <h1>Traction</h1>
+  <div class="cols">
+    <div class="col" style="flex:1.6">
+      <div style="font-size:18px;color:#5f6368;margin-bottom:16px">Monthly recurring revenue, by quarter</div>
+      <div class="chart">
+        <div class="bar-wrap"><div class="bar-val">$58K</div><div class="bar" style="height:123px"></div></div>
+        <div class="bar-wrap"><div class="bar-val">$74K</div><div class="bar" style="height:156px"></div></div>
+        <div class="bar-wrap"><div class="bar-val">$93K</div><div class="bar" style="height:196px"></div></div>
+        <div class="bar-wrap"><div class="bar-val">$118K</div><div class="bar" style="height:249px"></div></div>
+        <div class="bar-wrap"><div class="bar-val">$142K</div><div class="bar" style="height:300px"></div></div>
+      </div>
+      <div style="display:flex;gap:34px;padding:0 20px">
+        <div class="bar-lbl" style="width:92px;text-align:center">Oct 2025</div>
+        <div class="bar-lbl" style="width:92px;text-align:center">Jan 2026</div>
+        <div class="bar-lbl" style="width:92px;text-align:center">Apr 2026</div>
+        <div class="bar-lbl" style="width:92px;text-align:center">Jul 2026</div>
+        <div class="bar-lbl" style="width:92px;text-align:center">Oct 2026</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="height:auto">
+        <div class="big" style="font-size:40px">MRR $142K (Oct 2026)</div>
+        <p style="margin-bottom:12px">+145% year over year</p>
+        <p style="margin-bottom:12px">25% month-over-month growth</p>
+        <p>768 restaurants live</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Platewren</span><span>7</span></div>
+</section>
+
+<!-- 8. Unit economics -->
+<section class="slide">
+  <h1>Unit economics</h1>
+  <table style="width:860px">
+    <tr><th>Metric</th><th class="num">Value</th></tr>
+    <tr><td>Blended ARPU</td><td class="num">$185 / month</td></tr>
+    <tr><td>Gross margin</td><td class="num">62%</td></tr>
+    <tr><td>Monthly logo churn</td><td class="num">2.5%</td></tr>
+    <tr><td>CAC (paid + field sales, blended)</td><td class="num">$1,150</td></tr>
+    <tr><td>LTV = ARPU / churn</td><td class="num">$7,400</td></tr>
+    <tr><td>LTV:CAC</td><td class="num">6.4x</td></tr>
+    <tr><td>CAC payback</td><td class="num">10 months</td></tr>
+  </table>
+  <p class="small" style="margin-top:20px">Trailing 6 months, cohorts signed Jan-Jun 2026.</p>
+  <div class="footer"><span>Platewren</span><span>8</span></div>
+</section>
+
+<!-- 9. Competition -->
+<section class="slide">
+  <h1>Competition</h1>
+  <table>
+    <tr><th></th><th>Payout speed</th><th>Cash forecast</th><th>Advances</th><th>Built for independents</th></tr>
+    <tr><td><b>Platewren</b></td><td>Next morning, 7 days</td><td>Daily, 3 weeks ahead</td><td>Built in</td><td>Yes</td></tr>
+    <tr><td>Legacy POS processors</td><td>2-3 business days</td><td>No</td><td>Third party</td><td>Partly</td></tr>
+    <tr><td>Bank merchant accounts</td><td>2-3 business days</td><td>No</td><td>Loan application</td><td>No</td></tr>
+    <tr><td>Standalone advance lenders</td><td>n/a</td><td>No</td><td>Yes, high fees</td><td>Partly</td></tr>
+    <tr><td>Spreadsheets + accountant</td><td>n/a</td><td>Monthly, by hand</td><td>No</td><td>Yes</td></tr>
+  </table>
+  <div class="footer"><span>Platewren</span><span>9</span></div>
+</section>
+
+<!-- 10. Financials -->
+<section class="slide">
+  <h1>Financials</h1>
+  <div class="cols">
+    <div class="col" style="flex:1.7">
+      <table>
+        <tr><th></th><th class="num">2025A</th><th class="num">2026E</th><th class="num">2027E</th><th class="num">2028E</th></tr>
+        <tr><td>Revenue</td><td class="num">$0.49M</td><td class="num">$1.4M</td><td class="num">$3.6M</td><td class="num">$7.9M</td></tr>
+        <tr><td>Gross margin</td><td class="num">58%</td><td class="num">62%</td><td class="num">66%</td><td class="num">70%</td></tr>
+        <tr><td>Gross profit</td><td class="num">$0.28M</td><td class="num">$0.87M</td><td class="num">$2.38M</td><td class="num">$5.53M</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <div class="card" style="height:auto">
+        <p style="margin-bottom:12px">Cash on hand (Oct 31, 2026): $1.9M</p>
+        <p style="margin-bottom:12px">Net burn: $210K / month</p>
+        <p><b>Runway: 14 months</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Platewren</span><span>10</span></div>
+</section>
+
+<!-- 11. Team -->
+<section class="slide">
+  <h1>Team</h1>
+  <div class="cols">
+    <div class="col person">
+      <div class="avatar">MO</div>
+      <h2>Marisol Okafor-Reyes, CEO</h2>
+      <p class="small">Ran finance and operations for a 40-location regional restaurant group; started as a line cook.</p>
+    </div>
+    <div class="col person">
+      <div class="avatar">TL</div>
+      <h2>Tobias Lindqvist-Amari, CTO</h2>
+      <p class="small">9 years building card settlement and ledger systems at a top-5 US merchant acquirer.</p>
+    </div>
+    <div class="col person">
+      <div class="avatar">DK</div>
+      <h2>Deshawn Kettleby, Head of Risk</h2>
+      <p class="small">Built underwriting models for small-business lending; 3 years in community banking.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Platewren</span><span>11</span></div>
+</section>
+
+<!-- 12. Ask -->
+<section class="slide">
+  <h1>Raising $4.0M seed</h1>
+  <div style="font-size:18px;color:#5f6368;margin-bottom:22px">Use of funds</div>
+  <div class="hrow"><div class="lbl">Product and engineering 45% ($1.8M)</div><div class="hbar" style="width:405px"></div></div>
+  <div class="hrow"><div class="lbl">Go-to-market 30% ($1.2M)</div><div class="hbar" style="width:270px"></div></div>
+  <div class="hrow"><div class="lbl">Advance capital reserve 15% ($600K)</div><div class="hbar" style="width:135px"></div></div>
+  <div class="hrow"><div class="lbl">G&amp;A and compliance 15% ($600K)</div><div class="hbar" style="width:135px"></div></div>
+  <p style="margin-top:26px">18-month milestones: 3,000 restaurants live, 20 metros, next-morning payouts in every state we operate in.</p>
+  <div class="footer"><span>Platewren</span><span>12</span></div>
+</section>
+
+</body>
+</html>

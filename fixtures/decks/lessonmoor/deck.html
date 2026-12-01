@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lessonmoor - Series A Presentation</title>
+<style>
+@page { size: 1280px 720px; margin: 0 }
+html, body { margin: 0; padding: 0; background: #d0d0d0; }
+body { font-family: Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #262626; }
+.slide { width: 1280px; height: 720px; position: relative; overflow: hidden; box-sizing: border-box; background: #ffffff; page-break-after: always; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide:last-child { page-break-after: auto; }
+.hdr { background: #1f3864; color: #ffffff; height: 92px; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; }
+.hdr h1 { font-size: 34px; font-weight: 700; margin: 0; }
+.hdr .sec { font-size: 16px; color: #b4c7e7; }
+.strip { height: 6px; background: #c55a11; }
+.body { padding: 24px 48px 0 48px; }
+.ftr { position: absolute; bottom: 0; left: 0; right: 0; height: 34px; border-top: 1px solid #bfbfbf; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; font-size: 13px; color: #7f7f7f; }
+p { font-size: 18px; line-height: 1.35; margin: 0 0 10px 0; }
+ul { margin: 0; padding-left: 22px; }
+li { font-size: 18px; line-height: 1.35; margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th { background: #1f3864; color: #fff; font-size: 16px; padding: 8px 10px; text-align: left; border: 1px solid #1f3864; }
+td { font-size: 16px; padding: 7px 10px; border: 1px solid #bfbfbf; }
+tr:nth-child(even) td { background: #f2f2f2; }
+td.r, th.r { text-align: right; }
+.cols { display: flex; gap: 28px; }
+.col { flex: 1; }
+.box { border: 1px solid #bfbfbf; border-top: 4px solid #2e75b6; padding: 14px 16px; background: #fafafa; }
+.box h3 { font-size: 19px; margin: 0 0 8px 0; color: #1f3864; }
+.kpi { font-size: 34px; font-weight: 700; color: #2e75b6; margin: 2px 0 6px 0; }
+.src { font-size: 13px; color: #7f7f7f; font-style: italic; }
+.note { font-size: 13px; color: #595959; margin-top: 8px; }
+.chart { display: flex; align-items: flex-end; gap: 22px; height: 260px; border-bottom: 2px solid #404040; border-left: 2px solid #404040; padding: 0 16px; }
+.bw { width: 76px; text-align: center; }
+.bar { width: 76px; background: #2e75b6; }
+.bv { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.bl { width: 76px; text-align: center; font-size: 13px; color: #595959; margin-top: 6px; }
+.title-slide { background: #1f3864; color: #fff; }
+.title-slide .t { position: absolute; top: 210px; left: 80px; font-size: 72px; font-weight: 700; }
+.title-slide .s { position: absolute; top: 310px; left: 80px; font-size: 28px; color: #dae3f3; width: 1000px; }
+.title-slide .m { position: absolute; top: 420px; left: 80px; font-size: 22px; color: #f4b183; }
+.title-slide .d { position: absolute; bottom: 60px; left: 80px; font-size: 18px; color: #b4c7e7; }
+.title-slide .band { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: #c55a11; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title-slide">
+  <div class="t">Lessonmoor</div>
+  <div class="s">The tutoring marketplace parents trust for grades 6-12 math and science</div>
+  <div class="m">$17.3M GMV run-rate (Oct 2026 × 12)</div>
+  <div class="d">Series A | December 2026 | Confidential</div>
+  <div class="band"></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="hdr"><h1>Problem: good tutors are hard to find and hard to judge</h1><span class="sec">Problem</span></div><div class="strip"></div>
+  <div class="body">
+    <div class="cols">
+      <div class="col box">
+        <h3>Parents</h3>
+        <ul>
+          <li>62% of parents say finding a vetted tutor took more than 2 weeks <span class="src">(Brightwell Education Survey, 2025)</span></li>
+          <li>Only 1 in 4 parents could name a way to tell whether tutoring was working <span class="src">(Brightwell Education Survey, 2025)</span></li>
+        </ul>
+      </div>
+      <div class="col box">
+        <h3>Students</h3>
+        <ul>
+          <li>Math proficiency for grade 8 fell 7 points between 2019 and 2024 <span class="src">(Harlow Center for Learning Data, 2025)</span></li>
+          <li>Students who miss a unit in grades 6-8 are far less likely to take algebra II on time <span class="src">(Harlow Center for Learning Data, 2025)</span></li>
+        </ul>
+      </div>
+      <div class="col box">
+        <h3>Tutors</h3>
+        <ul>
+          <li>Independent tutors spend about a third of their working week finding and scheduling students <span class="src">(Corvane Market Monitor, 2026)</span></li>
+          <li>Large marketplaces keep 30-40% of each lesson <span class="src">(Corvane Market Monitor, 2026)</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>2</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide">
+  <div class="hdr"><h1>Solution: vetted tutors, matched and measured</h1><span class="sec">Solution</span></div><div class="strip"></div>
+  <div class="body">
+    <table>
+      <tr><th style="width:22%">Step</th><th>What Lessonmoor does</th><th style="width:30%">Why it matters</th></tr>
+      <tr><td>1. Vetting</td><td>Subject test, recorded mock lesson and background check before a tutor can list</td><td>Parents start from a short, trusted list</td></tr>
+      <tr><td>2. Matching</td><td>Matches on course, school curriculum, schedule and learning notes from the first session</td><td>Fewer re-matches, faster start</td></tr>
+      <tr><td>3. Sessions</td><td>Online whiteboard with recording, homework upload and shared notes</td><td>Everything in one place</td></tr>
+      <tr><td>4. Progress</td><td>Short skill checks every 4 sessions, reported to parents in plain language</td><td>Parents can see whether it is working</td></tr>
+      <tr><td>5. Payments</td><td>Prepaid session packs; tutors paid weekly</td><td>No chasing invoices</td></tr>
+    </table>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>3</span></div>
+</section>
+
+<!-- 4. Market -->
+<section class="slide">
+  <div class="hdr"><h1>Market sizing</h1><span class="sec">Market</span></div><div class="strip"></div>
+  <div class="body">
+    <table>
+      <tr><th style="width:12%">Level</th><th style="width:16%" class="r">Size</th><th>Definition and calculation</th><th style="width:28%">Source</th></tr>
+      <tr><td><b>TAM</b></td><td class="r">$11.6B</td><td>US K-12 private tutoring spend, all subjects, in person and online</td><td>Brightwell Education Survey, 2025</td></tr>
+      <tr><td><b>SAM</b></td><td class="r">$2.9B</td><td>4.1M students in grades 6-12 using paid online tutoring × $708 average annual spend = $2.9B</td><td>Corvane Market Monitor, 2026</td></tr>
+      <tr><td><b>SOM</b></td><td class="r">$87M</td><td>3% of SAM by 2030 = $87M GMV</td><td>Lessonmoor plan; base from Corvane Market Monitor, 2026</td></tr>
+    </table>
+    <p class="note">All market figures are annual gross spend (GMV), the same basis as Lessonmoor GMV. Lessonmoor net revenue is 22% of GMV.</p>
+    <div class="cols" style="margin-top:18px">
+      <div class="col box"><h3>Why online 1:1 is growing</h3><p>Online share of paid K-12 tutoring rose from 24% to 33% between 2022 and 2025 <span class="src">(Brightwell Education Survey, 2025)</span>.</p></div>
+      <div class="col box"><h3>Why grades 6-12 math and science</h3><p>Highest willingness to pay and most repeat sessions per student <span class="src">(Corvane Market Monitor, 2026)</span>.</p></div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>4</span></div>
+</section>
+
+<!-- 5. Product -->
+<section class="slide">
+  <div class="hdr"><h1>Product</h1><span class="sec">Product</span></div><div class="strip"></div>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <table>
+          <tr><th>Feature</th><th>Parent view</th><th>Tutor view</th></tr>
+          <tr><td>Match list</td><td>3 vetted tutors within 24 hours</td><td>Requests that fit subjects and hours</td></tr>
+          <tr><td>Session room</td><td>Recording available after class</td><td>Whiteboard, graphing, file upload</td></tr>
+          <tr><td>Skill checks</td><td>Progress report every 4 sessions</td><td>Auto-graded, 10 minutes</td></tr>
+          <tr><td>Billing</td><td>Prepaid packs of 4, 8 or 12</td><td>Weekly payout</td></tr>
+          <tr><td>Messaging</td><td>All in one thread with the tutor</td><td>Templates for session notes</td></tr>
+        </table>
+      </div>
+      <div class="col" style="flex:0.7">
+        <div class="box">
+          <h3>Built with tutors</h3>
+          <ul>
+            <li>Session notes drafted from the whiteboard recording; tutor edits and sends</li>
+            <li>Skill checks mapped to the student's school curriculum</li>
+            <li>Works in any browser; no install for students</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>5</span></div>
+</section>
+
+<!-- 6. Business model -->
+<section class="slide">
+  <div class="hdr"><h1>Business model</h1><span class="sec">Business model</span></div><div class="strip"></div>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <table>
+          <tr><th>Item</th><th class="r">Value</th></tr>
+          <tr><td>Take rate</td><td class="r">22% of GMV</td></tr>
+          <tr><td>Tutor share</td><td class="r">78% of GMV</td></tr>
+          <tr><td>Average session price (60 min)</td><td class="r">$48 / hour</td></tr>
+          <tr><td>Lessonmoor revenue per session</td><td class="r">$10.56</td></tr>
+          <tr><td>Tutor earnings per session</td><td class="r">$37.44</td></tr>
+        </table>
+        <p class="note">Example: $48 session = $10.56 to Lessonmoor (22%) + $37.44 to the tutor (78%).</p>
+      </div>
+      <div class="col box">
+        <h3>How we make money</h3>
+        <ul>
+          <li>Families buy prepaid packs; GMV is the full amount families pay</li>
+          <li>Net revenue = 22% take rate on GMV; we report both</li>
+          <li>Payment processing and tutor background checks are in cost of revenue</li>
+          <li>Take rate is below the 30-40% charged by large marketplaces, which is why top tutors move to us</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>6</span></div>
+</section>
+
+<!-- 7. Traction -->
+<section class="slide">
+  <div class="hdr"><h1>Traction: GMV doubled in 12 months</h1><span class="sec">Traction</span></div><div class="strip"></div>
+  <div class="body">
+    <div class="cols">
+      <div class="col" style="flex:1.1">
+        <table>
+          <tr><th>Metric (month)</th><th class="r">Oct 2025</th><th class="r">Oct 2026</th></tr>
+          <tr><td>Active students</td><td class="r">4,800</td><td class="r">9,400</td></tr>
+          <tr><td>Sessions per active student</td><td class="r">3.1</td><td class="r">3.2</td></tr>
+          <tr><td>Sessions</td><td class="r">14,880</td><td class="r">30,080</td></tr>
+          <tr><td>Average session price</td><td class="r">$47.70</td><td class="r">$48.00</td></tr>
+          <tr><td>Monthly GMV</td><td class="r">$0.71M</td><td class="r">$1.44M</td></tr>
+          <tr><td>Monthly net revenue (22%)</td><td class="r">$156K</td><td class="r">$318K</td></tr>
+          <tr><td>Active tutors</td><td class="r">1,020</td><td class="r">1,850</td></tr>
+        </table>
+        <p class="note">GMV growth Oct 2025 to Oct 2026: +103% YoY</p>
+        <p class="note">Net revenue run-rate: $3.8M (Oct 2026 × 12)</p>
+        <p class="note">Average tutor earnings: $609 / month</p>
+      </div>
+      <div class="col">
+        <p style="font-size:15px;color:#595959;margin-bottom:8px">Monthly GMV ($M)</p>
+        <div class="chart">
+          <div class="bw"><div class="bv">$0.71M</div><div class="bar" style="height:118px"></div></div>
+          <div class="bw"><div class="bv">$0.76M</div><div class="bar" style="height:127px"></div></div>
+          <div class="bw"><div class="bv">$0.93M</div><div class="bar" style="height:155px"></div></div>
+          <div class="bw"><div class="bv">$1.17M</div><div class="bar" style="height:195px"></div></div>
+          <div class="bw"><div class="bv">$1.44M</div><div class="bar" style="height:240px"></div></div>
+        </div>
+        <div style="display:flex;gap:22px;padding:0 18px">
+          <div class="bl">Oct 2025</div><div class="bl">Jan 2026</div><div class="bl">Apr 2026</div><div class="bl">Jul 2026</div><div class="bl">Oct 2026</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>7</span></div>
+</section>
+
+<!-- 8. Unit economics -->
+<section class="slide">
+  <div class="hdr"><h1>Unit economics (per active student)</h1><span class="sec">Unit economics</span></div><div class="strip"></div>
+  <div class="body">
+    <div class="cols">
+      <div class="col" style="flex:1.2">
+        <table>
+          <tr><th>Metric</th><th class="r">Oct 2026</th><th>Calculation</th></tr>
+          <tr><td>Net revenue per active student / month</td><td class="r">$33.79</td><td>$317,645 / 9,400 students</td></tr>
+          <tr><td>Contribution margin</td><td class="r">70%</td><td>After payments, checks, support</td></tr>
+          <tr><td>Monthly student churn</td><td class="r">6.0%</td><td>Trailing 6 months</td></tr>
+          <tr><td>LTV</td><td class="r">$394</td><td>$33.79 × 70% / 6.0%</td></tr>
+          <tr><td>CAC (blended)</td><td class="r">$92</td><td>All marketing / new students</td></tr>
+          <tr><td>LTV:CAC</td><td class="r">4.3x</td><td>$394 / $92</td></tr>
+          <tr><td>CAC payback</td><td class="r">3.9 months</td><td>$92 / ($33.79 × 70%)</td></tr>
+        </table>
+      </div>
+      <div class="col box" style="flex:0.8">
+        <h3>What drives it</h3>
+        <ul>
+          <li>Most new families come from school counselor and parent referrals</li>
+          <li>Students who complete the first skill check stay about twice as long</li>
+          <li>Contribution margin rises as background checks are spread over more sessions</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>8</span></div>
+</section>
+
+<!-- 9. Competition -->
+<section class="slide">
+  <div class="hdr"><h1>Competitive landscape</h1><span class="sec">Competition</span></div><div class="strip"></div>
+  <div class="body">
+    <table>
+      <tr><th style="width:22%">Option</th><th>Take rate / price</th><th>Vetting</th><th>Progress reporting</th><th>Curriculum match</th></tr>
+      <tr><td><b>Lessonmoor</b></td><td>22% take rate</td><td>Test + mock lesson + check</td><td>Every 4 sessions</td><td>Yes</td></tr>
+      <tr><td>Large online marketplaces</td><td>30-40% take rate <span class="src">(Corvane Market Monitor, 2026)</span></td><td>ID check</td><td>No</td><td>No</td></tr>
+      <tr><td>Local learning centers</td><td>$70-95 / hour <span class="src">(Brightwell Education Survey, 2025)</span></td><td>Center hires</td><td>Monthly</td><td>Partly</td></tr>
+      <tr><td>Homework-help apps</td><td>Subscription</td><td>Varies</td><td>No</td><td>No</td></tr>
+      <tr><td>Word of mouth / classifieds</td><td>Negotiated</td><td>None</td><td>No</td><td>Depends on tutor</td></tr>
+    </table>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>9</span></div>
+</section>
+
+<!-- 10. Financials -->
+<section class="slide">
+  <div class="hdr"><h1>Financial plan</h1><span class="sec">Financials</span></div><div class="strip"></div>
+  <div class="body">
+    <table>
+      <tr><th>Fiscal year (Jan-Dec)</th><th class="r">FY2026E</th><th class="r">FY2027E</th><th class="r">FY2028E</th><th class="r">FY2029E</th></tr>
+      <tr><td>GMV</td><td class="r">$13.6M</td><td class="r">$24.5M</td><td class="r">$39.1M</td><td class="r">$56.8M</td></tr>
+      <tr><td>Take rate</td><td class="r">22%</td><td class="r">22%</td><td class="r">22%</td><td class="r">22%</td></tr>
+      <tr><td>Net revenue</td><td class="r">$3.0M</td><td class="r">$5.4M</td><td class="r">$8.6M</td><td class="r">$12.5M</td></tr>
+      <tr><td>Contribution margin</td><td class="r">70%</td><td class="r">70%</td><td class="r">70%</td><td class="r">70%</td></tr>
+      <tr><td>EBITDA</td><td class="r">-$2.1M</td><td class="r">-$1.5M</td><td class="r">-$0.3M</td><td class="r">$1.2M</td></tr>
+    </table>
+    <div class="cols" style="margin-top:16px">
+      <div class="col">
+        <table>
+          <tr><th>2026 net revenue by quarter</th><th class="r">Q1</th><th class="r">Q2</th><th class="r">Q3</th><th class="r">Q4E</th></tr>
+          <tr><td>Net revenue</td><td class="r">$0.53M</td><td class="r">$0.66M</td><td class="r">$0.83M</td><td class="r">$0.98M</td></tr>
+        </table>
+        <p class="note">FY2026E net revenue (Jan-Dec): $3.0M</p>
+      </div>
+      <div class="col box" style="flex:0.7">
+        <p>Cash (Oct 31, 2026): $3.4M</p>
+        <p>Net burn: $170K / month</p>
+        <p><b>Runway: 20 months</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>10</span></div>
+</section>
+
+<!-- 11. Team -->
+<section class="slide">
+  <div class="hdr"><h1>Team</h1><span class="sec">Team</span></div><div class="strip"></div>
+  <div class="body">
+    <table>
+      <tr><th style="width:28%">Name</th><th style="width:22%">Role</th><th>Background</th></tr>
+      <tr><td>Adaeze Wrenfield</td><td>CEO, co-founder</td><td>Former high-school math department head; ran a 60-tutor after-school program</td></tr>
+      <tr><td>Callum Oduya-Brandt</td><td>CTO, co-founder</td><td>Built real-time video and whiteboard products for 8 years</td></tr>
+      <tr><td>Sofia Marchetti-Lowe</td><td>Head of Tutor Quality</td><td>Designed teacher certification assessments for a state education agency</td></tr>
+      <tr><td>Tomasz Kielbrook</td><td>VP Growth</td><td>Led parent acquisition for a K-12 learning app from launch to 1M families</td></tr>
+    </table>
+    <p class="note" style="margin-top:14px">Advisors: two former district superintendents and a learning-science researcher.</p>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>11</span></div>
+</section>
+
+<!-- 12. Ask -->
+<section class="slide">
+  <div class="hdr"><h1>The ask: raising $6.0M Series A</h1><span class="sec">Ask</span></div><div class="strip"></div>
+  <div class="body">
+    <div class="cols">
+      <div class="col">
+        <table>
+          <tr><th>Use of funds</th><th class="r">Share</th><th class="r">Amount</th></tr>
+          <tr><td>Product and AI tooling</td><td class="r">35%</td><td class="r">$2.1M</td></tr>
+          <tr><td>Tutor supply and quality</td><td class="r">30%</td><td class="r">$1.8M</td></tr>
+          <tr><td>Growth marketing</td><td class="r">25%</td><td class="r">$1.5M</td></tr>
+          <tr><td>G&amp;A</td><td class="r">10%</td><td class="r">$0.6M</td></tr>
+          <tr><td><b>Total</b></td><td class="r"><b>100%</b></td><td class="r"><b>$6.0M</b></td></tr>
+        </table>
+      </div>
+      <div class="col box">
+        <h3>Milestones for this round</h3>
+        <ul>
+          <li>Expand from 6 to 15 states with curriculum-mapped skill checks</li>
+          <li>Reach EBITDA breakeven in FY2029</li>
+          <li>Add chemistry and physics AP tracks</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Lessonmoor | Series A</span><span>12</span></div>
+</section>
+
+</body>
+</html>
