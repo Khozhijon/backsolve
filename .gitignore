@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.local
+.DS_Store
+# App Check debug tokens and any local secrets never go in git
+appcheck-debug-token*

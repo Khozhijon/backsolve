@@ -1,0 +1,17 @@
+:root {
+  --paper: #fbfaf7;
+  --ink: #1d1f22;
+  --muted: #5d636b;
+  --accent: #0f6b6b;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--paper);
+}
+body { margin: 0; }
+.page { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.brand { font-weight: 700; color: var(--accent); }
+.hero h1 { font-size: 2rem; margin: 48px 0 8px; }
+.hero p { color: var(--muted); margin: 0; }
+.foot { margin-top: 64px; color: var(--muted); font-size: 0.8rem; }
