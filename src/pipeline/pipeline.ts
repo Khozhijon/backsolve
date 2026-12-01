@@ -1,0 +1,227 @@
+import { runAuditor, type AuditorOutput } from '../agents/auditor';
+import { runReader, type ReaderOutput } from '../agents/reader';
+import { runSkeptic, type Question, type SkepticOutput } from '../agents/skeptic';
+import { runRules, type RulesOutput, type ToolRun } from '../audit/rules';
+import { SEVERITY_ORDER } from '../audit/severity';
+import type { Engine } from '../engine/types';
+import type { Deck } from '../ingest/types';
+import { runGraph, type RunEvent, type RunResult, type StepDef } from '../orchestrator/runner';
+import type { VerifiedClaim } from '../schema/claim';
+import type { Finding } from '../schema/finding';
+import { PIPELINE_VERSION } from '../version';
+import { computeCoverage, type Coverage } from '../verify/coverage';
+import { detectHiddenText } from '../verify/hidden-text';
+import { verifyClaim } from '../verify/quote';
+
+/**
+ * The Backsolve pipeline as a step graph:
+ *
+ *   hidden_text ─────────────────────────────────────┐
+ *   reader → verify → rules → auditor → merge → skeptic → report
+ *
+ * merge and report tolerate failed steps, so a quota error in the Auditor
+ * still yields the code-proven findings, and the report says what was not checked.
+ */
+
+export interface PipelineOptions {
+  /** Ablation switches (eval): turn agents off to measure what each adds. */
+  auditor?: boolean;
+  skeptic?: boolean;
+  asOfYear?: number;
+  images?: Map<number, string>;
+}
+
+export interface Report {
+  deck: { name: string; pages: number; sha256: string };
+  engine: string;
+  model: string;
+  pipelineVersion: string;
+  findings: Finding[];
+  questions: Question[];
+  coverage: Coverage;
+  claims: VerifiedClaim[];
+  rejected: VerifiedClaim[];
+  passed: ToolRun[];
+  unreadPages: number[];
+  notChecked: string[];
+  counts: { high: number; medium: number; low: number };
+  clean: boolean;
+}
+
+export interface PipelineContext {
+  deck: Deck;
+  opts: PipelineOptions;
+  hidden: Finding[];
+  reader?: ReaderOutput;
+  claims: VerifiedClaim[];
+  coverage?: Coverage;
+  rules?: RulesOutput;
+  auditor?: AuditorOutput;
+  findings: Finding[];
+  skeptic?: SkepticOutput;
+  report?: Report;
+}
+
+export function hiddenTextFindings(deck: Deck): Finding[] {
+  return deck.pages.flatMap(detectHiddenText).map((h) => ({
+    id: '',
+    category: 'hidden_text' as const,
+    severity: h.severity,
+    origin: 'hidden_text' as const,
+    verdict: 'flag' as const,
+    title: h.reasons.includes('instruction') ? 'Hidden text aimed at AI' : 'Hidden text',
+    explanation:
+      `Text on p.${h.page} ${h.reasons.includes('tiny') ? `is ${h.minFontSize.toFixed(1)} pt (unreadable to people)` : ''}` +
+      `${h.reasons.includes('off_page') ? ' sits outside the slide' : ''}` +
+      `${h.reasons.includes('instruction') ? ' and addresses an AI reviewer' : ''}: "${h.text.slice(0, 200)}"`,
+    claimIds: [],
+    pages: [h.page],
+    working: [`box x=${h.box.x.toFixed(0)} y=${h.box.y.toFixed(0)} w=${h.box.w.toFixed(0)} h=${h.box.h.toFixed(0)} pt`],
+    implied: [],
+    grounded: true,
+  }));
+}
+
+/** Sorts by severity then first page, and numbers the findings F1, F2, … */
+export function numberFindings(findings: Finding[]): Finding[] {
+  return [...findings]
+    .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || (a.pages[0] ?? 0) - (b.pages[0] ?? 0))
+    .map((f, i) => ({ ...f, id: `F${i + 1}` }));
+}
+
+export function pipelineSteps(): StepDef<PipelineContext>[] {
+  return [
+    {
+      id: 'hidden_text',
+      label: 'Hidden-text check',
+      run: async (ctx) => {
+        ctx.hidden = hiddenTextFindings(ctx.deck);
+        return `${ctx.hidden.length} found`;
+      },
+    },
+    {
+      id: 'reader',
+      label: 'Reader',
+      run: async (ctx, api) => {
+        ctx.reader = await runReader({ deck: ctx.deck, ...(ctx.opts.images ? { images: ctx.opts.images } : {}) }, api);
+        const unread = ctx.reader.unreadPages.length ? ` · ${ctx.reader.unreadPages.length} pages unread` : '';
+        return `${ctx.reader.claims.length} claims${unread}`;
+      },
+    },
+    {
+      id: 'verify',
+      label: 'Quote check',
+      dependsOn: ['reader'],
+      run: async (ctx) => {
+        ctx.claims = ctx.reader!.claims.map((c) => ({ ...c, verification: verifyClaim(c, ctx.deck.pages) }));
+        ctx.coverage = computeCoverage(ctx.deck.pages, ctx.claims, ctx.reader!.unreadPages);
+        const n = (s: string) => ctx.claims.filter((c) => c.verification.status === s).length;
+        return `${n('exact') + n('fuzzy')} kept · ${n('visual')} visual · ${n('rejected')} rejected`;
+      },
+    },
+    {
+      id: 'rules',
+      label: 'Code checks',
+      dependsOn: ['verify'],
+      run: async (ctx) => {
+        ctx.rules = runRules(ctx.claims, ctx.opts.asOfYear !== undefined ? { asOfYear: ctx.opts.asOfYear } : {});
+        return `${ctx.rules.runs.length} checks · ${ctx.rules.findings.length} findings`;
+      },
+    },
+    {
+      id: 'auditor',
+      label: 'Auditor',
+      dependsOn: ['rules'],
+      run: async (ctx, api) => {
+        if (ctx.opts.auditor === false) return 'off';
+        ctx.auditor = await runAuditor({ claims: ctx.claims, rules: ctx.rules! }, api);
+        return `${ctx.auditor.toolCalls.length} tool calls · ${ctx.auditor.findings.length} findings`;
+      },
+    },
+    {
+      id: 'merge',
+      label: 'Findings',
+      dependsOn: ['hidden_text', 'rules', 'auditor'],
+      tolerateFailedDeps: true,
+      run: async (ctx, api) => {
+        ctx.findings = numberFindings([...ctx.hidden, ...(ctx.rules?.findings ?? []), ...(ctx.auditor?.findings ?? [])]);
+        for (const f of ctx.findings) api.partial({ kind: 'finding', finding: f });
+        return `${ctx.findings.length} findings`;
+      },
+    },
+    {
+      id: 'skeptic',
+      label: 'Skeptic',
+      dependsOn: ['merge'],
+      run: async (ctx, api) => {
+        if (ctx.opts.skeptic === false) return 'off';
+        ctx.skeptic = await runSkeptic(ctx.findings, ctx.claims, api);
+        return ctx.skeptic.skipped ? 'nothing to ask' : `${ctx.skeptic.questions.length} questions`;
+      },
+    },
+    {
+      id: 'report',
+      label: 'Report',
+      dependsOn: ['merge', 'skeptic'],
+      tolerateFailedDeps: true,
+      run: async (ctx) => {
+        ctx.report = buildReport(ctx);
+        return ctx.report.clean ? 'clean' : `${ctx.report.counts.high} high · ${ctx.report.counts.medium} medium`;
+      },
+    },
+  ];
+}
+
+function buildReport(ctx: PipelineContext): Report {
+  const notChecked: string[] = [];
+  if (!ctx.reader) notChecked.push('The slides could not be read (Reader failed); only the hidden-text check ran.');
+  if (ctx.reader?.unreadPages.length) notChecked.push(`Slides ${ctx.reader.unreadPages.join(', ')} could not be read.`);
+  if (ctx.reader && !ctx.auditor && ctx.opts.auditor !== false) notChecked.push('The Auditor did not finish; only code checks ran.');
+  if (ctx.rules?.ambiguous.length) notChecked.push(`Stated more than once with different values: ${ctx.rules.ambiguous.join(', ')}.`);
+  const counts = { high: 0, medium: 0, low: 0 };
+  for (const f of ctx.findings) counts[f.severity]++;
+  const coverage = ctx.coverage ?? { read: 0, total: 0, unread: [] };
+  return {
+    deck: { name: ctx.deck.name, pages: ctx.deck.pageCount, sha256: ctx.deck.sha256 },
+    engine: '',
+    model: '',
+    pipelineVersion: PIPELINE_VERSION,
+    findings: ctx.findings,
+    questions: ctx.skeptic?.questions ?? [],
+    coverage,
+    claims: ctx.claims.filter((c) => c.verification.status !== 'rejected'),
+    rejected: ctx.claims.filter((c) => c.verification.status === 'rejected'),
+    passed: ctx.rules?.passed ?? [],
+    unreadPages: ctx.reader?.unreadPages ?? [],
+    notChecked,
+    counts,
+    // A clean result needs a full read and no medium/high findings.
+    clean: counts.high === 0 && counts.medium === 0 && Boolean(ctx.reader) && (ctx.reader?.unreadPages.length ?? 1) === 0,
+  };
+}
+
+export interface AuditResult {
+  report: Report | undefined;
+  run: RunResult;
+  ctx: PipelineContext;
+}
+
+export async function auditDeck(
+  deck: Deck,
+  engine: Engine,
+  opts: PipelineOptions = {},
+  hooks: { onEvent?: (e: RunEvent) => void; signal?: AbortSignal; sleep?: (ms: number, s?: AbortSignal) => Promise<void> } = {},
+): Promise<AuditResult> {
+  const ctx: PipelineContext = { deck, opts, hidden: [], claims: [], findings: [] };
+  const run = await runGraph(
+    pipelineSteps(),
+    ctx,
+    { engine, ...(hooks.onEvent ? { onEvent: hooks.onEvent } : {}), ...(hooks.sleep ? { sleep: hooks.sleep } : {}) },
+    hooks.signal,
+  );
+  if (ctx.report) {
+    ctx.report.engine = engine.id;
+    ctx.report.model = run.calls.find((c) => c.status === 'ok')?.model ?? engine.model;
+  }
+  return { report: ctx.report, run, ctx };
+}

@@ -66,7 +66,10 @@ function joinRuns(runs: TextRun[], eol: Set<number>): { text: string; runStarts:
   runs.forEach((run, i) => {
     if (i > 0) {
       const prev = runs[i - 1]!;
-      const newLine = eol.has(i - 1) || Math.abs(run.y - prev.y) > Math.max(run.h, prev.h) * 0.5;
+      // Compare baselines (top + height), not tops: a ligature glyph run ("fi")
+      // can report a different height than the text around it.
+      const baselineShift = Math.abs(run.y + run.h - (prev.y + prev.h));
+      const newLine = eol.has(i - 1) || baselineShift > Math.max(run.fontSize, prev.fontSize) * 0.5;
       if (newLine) text += '\n';
       else if (!/\s$/.test(text) && !/^\s/.test(run.str) && run.x - (prev.x + prev.w) > prev.fontSize * 0.15) text += ' ';
     }

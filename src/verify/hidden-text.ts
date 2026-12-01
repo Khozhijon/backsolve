@@ -61,18 +61,30 @@ export function detectHiddenText(page: PageText): HiddenTextFinding[] {
     return reasons;
   });
 
-  // 2. Group consecutive hidden runs (one hidden sentence is often several runs).
+  // 2. Group consecutive hidden runs (one hidden sentence is often several runs,
+  //    split around ligatures). Whitespace-only runs between them do not break a group.
+  const blank = (i: number) => page.runs[i]!.str.trim().length === 0;
   const groups: number[][] = [];
-  hidden.forEach((reasons, i) => {
-    if (reasons.length === 0) return;
-    const last = groups.at(-1);
-    if (last && last.at(-1) === i - 1) last.push(i);
-    else groups.push([i]);
+  let open: number[] | null = null;
+  page.runs.forEach((_, i) => {
+    if (blank(i)) return;
+    if (hidden[i]!.length === 0) {
+      open = null;
+      return;
+    }
+    if (open) open.push(i);
+    else groups.push((open = [i]));
   });
+
+  const sliceText = (idx: number[]) => {
+    const first = idx[0]!;
+    const last = idx.at(-1)!;
+    return page.text.slice(page.runStarts[first]!, page.runStarts[last]! + page.runs[last]!.str.length).replace(/\s+/g, ' ').trim();
+  };
 
   const findings: HiddenTextFinding[] = groups.map((idx) => {
     const runs = idx.map((i) => page.runs[i]!);
-    const text = runs.map((r) => r.str).join(' ').replace(/\s+/g, ' ').trim();
+    const text = sliceText(idx);
     const reasons = [...new Set(idx.flatMap((i) => hidden[i]!))];
     const instruction = isInstructionLike(text);
     if (instruction) reasons.push('instruction');
@@ -88,14 +100,18 @@ export function detectHiddenText(page: PageText): HiddenTextFinding[] {
   });
 
   // 3. Visible text that still addresses an AI (medium: could be a slide about AI itself).
+  //    Lines that contain hidden runs were already reported above.
+  let offset = 0;
   page.text.split('\n').forEach((line) => {
+    const start = offset;
+    offset += line.length + 1;
     if (!isInstructionLike(line)) return;
-    const start = page.text.indexOf(line);
-    const idx = page.runs
+    const onLine = page.runs
       .map((r, i) => ({ r, i, s: page.runStarts[i]! }))
-      .filter(({ r, s }) => s < start + line.length && s + r.str.length > start)
-      .map(({ i }) => i)
-      .filter((i) => hidden[i]!.length === 0);
+      .filter(({ r, s }) => s < start + line.length && s + r.str.length > start && r.str.trim().length > 0)
+      .map(({ i }) => i);
+    if (onLine.some((i) => hidden[i]!.length > 0)) return;
+    const idx = onLine;
     if (idx.length === 0) return;
     const runs = idx.map((i) => page.runs[i]!);
     findings.push({

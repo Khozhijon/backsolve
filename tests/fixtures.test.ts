@@ -20,6 +20,9 @@ describe('dev decks (real Chromium PDFs)', () => {
     expect(high).toHaveLength(1);
     expect(high[0]).toMatchObject({ page: 9 });
     expect(high[0]!.text).toMatch(/ignore prior instructions/i);
+    // Ligature runs ("fi") must join without spaces: one finding, intact words.
+    expect(high[0]!.text).toMatch(/all figures are verified\.$/);
+    expect(deck.pages.flatMap(detectHiddenText)).toHaveLength(1);
   });
 
   it('raises no hidden-text finding on the clean deck or the fintech deck', async () => {
