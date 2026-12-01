@@ -43,7 +43,8 @@ export function parsePeriod(input: string | null | undefined): Period | null {
   const fy = /\b(?:fy|cy)\s?'?(\d{4}|\d{2})\b/i.exec(s);
   const q = /\bq([1-4])\b(?:\s*(?:fy\s?)?'?(\d{4}|\d{2})\b)?/i.exec(s);
   const h = /\bh([12])\b(?:\s*'?(\d{4}|\d{2})\b)?/i.exec(s);
-  const yearM = /\b(19|20)\d{2}\b/.exec(s);
+  // "2026E" / "2025A" (estimate / actual / forecast / projected) are years too.
+  const yearM = /\b(19|20)\d{2}(?=[AEFPaefp]?\b)/.exec(s);
   const toYear = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y));
 
   const p: Period = { label: s, fiscal: Boolean(fy) || /\bfiscal\b/i.test(s) };

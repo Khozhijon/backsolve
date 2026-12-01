@@ -1,0 +1,283 @@
+import type { VerifiedClaim } from '../schema/claim';
+import type { Finding, FindingCategory } from '../schema/finding';
+import {
+  CONSISTENCY_BAND,
+  marketFunnel,
+  projectionShape,
+  revenueMath,
+  runway,
+  shareSum,
+  unitEconomics,
+  type ToolResult,
+} from '../tools/calculators';
+import { canonicalMetric, findConflicts } from '../verify/consistency';
+import { normaliseClaim, type TypedValue } from '../verify/normalise';
+import { assignSeverity } from './severity';
+
+/**
+ * Rules pass (deterministic, before the Auditor): runs every calculator whose
+ * inputs can be picked by metric key without judgement. If a metric has two
+ * different values, it is ambiguous: the rules pass skips it (the consistency
+ * check reports the conflict) and leaves the pairing to the Auditor.
+ */
+
+export interface TypedClaim {
+  claim: VerifiedClaim;
+  t: TypedValue;
+  metric: string;
+}
+
+export interface ToolRun {
+  result: ToolResult;
+  claimIds: string[];
+  pages: number[];
+  category: FindingCategory;
+}
+
+export interface RulesOutput {
+  findings: Finding[];
+  /** Checks that ran and passed (feed the clean-deck card and "what was checked"). */
+  passed: ToolRun[];
+  /** Metrics skipped because the deck gives more than one value. */
+  ambiguous: string[];
+  runs: ToolRun[];
+}
+
+const STATUS_RANK = { exact: 0, fuzzy: 1, visual: 2, rejected: 3 } as const;
+
+export function typedClaims(claims: VerifiedClaim[]): TypedClaim[] {
+  return claims
+    .filter((c) => c.verification.status !== 'rejected')
+    .map((claim) => ({ claim, t: normaliseClaim(claim), metric: canonicalMetric(claim.metric) }))
+    .filter((x): x is TypedClaim => x.t !== null)
+    .sort((a, b) => STATUS_RANK[a.claim.verification.status] - STATUS_RANK[b.claim.verification.status]);
+}
+
+class Picker {
+  readonly ambiguous = new Set<string>();
+  private readonly byMetric = new Map<string, TypedClaim[]>();
+
+  constructor(tcs: TypedClaim[]) {
+    for (const tc of tcs) {
+      const list = this.byMetric.get(tc.metric) ?? [];
+      list.push(tc);
+      this.byMetric.set(tc.metric, list);
+    }
+  }
+
+  all(metric: string): TypedClaim[] {
+    return this.byMetric.get(metric) ?? [];
+  }
+
+  /**
+   * The single value for a metric, or undefined if absent or ambiguous.
+   * When a metric repeats (gross margin per forecast year on another slide),
+   * values on `nearPages` win, then values with no year attached.
+   */
+  one(metric: string, unit?: TypedValue['unit'], nearPages: number[] = []): TypedClaim | undefined {
+    let list = this.all(metric).filter((tc) => !unit || tc.t.unit === unit);
+    if (list.length === 0) return undefined;
+    const near = list.filter((tc) => nearPages.includes(tc.claim.verification.page));
+    if (near.length) list = near;
+    else {
+      const undated = list.filter((tc) => !tc.t.period?.year);
+      if (undated.length) list = undated;
+    }
+    const first = list[0]!;
+    const agree = list.every((tc) => {
+      const d = Math.max(Math.abs(tc.t.value), Math.abs(first.t.value));
+      return d === 0 || Math.abs(tc.t.value - first.t.value) / d <= CONSISTENCY_BAND;
+    });
+    if (!agree) {
+      this.ambiguous.add(metric);
+      return undefined;
+    }
+    return first;
+  }
+}
+
+const MONEY = new Set(['usd', 'eur', 'gbp']);
+const isMoney = (tc?: TypedClaim) => tc !== undefined && MONEY.has(tc.t.unit);
+const sameCurrency = (...tcs: Array<TypedClaim | undefined>) => {
+  const units = new Set(tcs.filter((x): x is TypedClaim => !!x && MONEY.has(x.t.unit)).map((x) => x.t.unit));
+  return units.size <= 1;
+};
+
+function run(result: ToolResult, used: Array<TypedClaim | undefined>, category: FindingCategory): ToolRun {
+  const tcs = used.filter((x): x is TypedClaim => x !== undefined);
+  return { result, claimIds: tcs.map((x) => x.claim.id), pages: [...new Set(tcs.map((x) => x.claim.verification.page))].sort((a, b) => a - b), category };
+}
+
+export interface RulesOptions {
+  /** Year the deck speaks from (for "SOM by 2030" horizons). Defaults to the current year. */
+  asOfYear?: number;
+}
+
+export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): RulesOutput {
+  const asOfYear = opts.asOfYear ?? new Date().getFullYear();
+  const tcs = typedClaims(claims);
+  const pick = new Picker(tcs);
+  const runs: ToolRun[] = [];
+
+  // ARR vs MRR × 12.
+  const arr = pick.one('arr');
+  const mrr = pick.one('mrr');
+  if (isMoney(arr) && isMoney(mrr) && sameCurrency(arr, mrr)) {
+    const r = revenueMath({ mrr: mrr!.t.value, arr: arr!.t.value });
+    const pages = new Set([arr!.claim.verification.page, mrr!.claim.verification.page]);
+    runs.push(run(r, [arr, mrr], pages.size > 1 ? 'cross_slide_conflict' : 'arithmetic'));
+  }
+
+  // LTV, LTV:CAC, payback.
+  const arpu = pick.one('arpu_monthly');
+  const churn = pick.one('churn_monthly', 'ratio');
+  if (isMoney(arpu) && churn) {
+    const near = [arpu!.claim.verification.page, churn.claim.verification.page];
+    const gm = pick.one('gross_margin', 'ratio', near);
+    const cac = pick.one('cac', undefined, near);
+    const ltv = pick.one('ltv', undefined, near);
+    const ltvCac = pick.one('ltv_cac', 'multiple', near);
+    const payback = pick.one('payback_months', undefined, near);
+    if (sameCurrency(arpu, cac, ltv)) {
+      const r = unitEconomics({
+        arpuMonthly: arpu!.t.value,
+        grossMargin: gm?.t.value ?? null,
+        churnMonthly: churn.t.value,
+        cac: isMoney(cac) ? cac!.t.value : null,
+        claimedLtv: isMoney(ltv) ? ltv!.t.value : null,
+        claimedLtvCac: ltvCac?.t.value ?? null,
+        claimedPaybackMonths: payback?.t.value ?? null,
+      });
+      runs.push(run(r, [arpu, gm, churn, cac, ltv, ltvCac, payback], 'unit_economics'));
+    }
+  }
+
+  // Runway.
+  const cash = pick.one('cash');
+  const burn = pick.one('burn_monthly');
+  const runwayMonths = pick.one('runway_months');
+  if (isMoney(cash) && isMoney(burn) && runwayMonths && sameCurrency(cash, burn)) {
+    runs.push(run(runway({ cash: cash!.t.value, monthlyNetBurn: burn!.t.value, claimedMonths: runwayMonths.t.value }), [cash, burn, runwayMonths], 'runway'));
+  }
+
+  // TAM ≥ SAM ≥ SOM.
+  const tam = pick.one('tam');
+  const sam = pick.one('sam');
+  const som = pick.one('som');
+  if ([tam, sam, som].filter(isMoney).length >= 2 && sameCurrency(tam, sam, som)) {
+    const years = som?.t.period?.year && som.t.period.year > 2000 ? som.t.period.year - asOfYear : null;
+    const r = marketFunnel({
+      tam: isMoney(tam) ? tam!.t.value : null,
+      sam: isMoney(sam) ? sam!.t.value : null,
+      som: isMoney(som) ? som!.t.value : null,
+      years: years !== null && years > 0 ? years : null,
+    });
+    runs.push(run(r, [tam, sam, som], 'market_funnel'));
+  }
+
+  // Use of funds: shares sum to 100%; amounts sum to the raise.
+  const shares = pick.all('use_of_funds_share').filter((tc) => tc.t.unit === 'ratio');
+  if (shares.length >= 2) {
+    runs.push(run(shareSum({ label: 'Use of funds', parts: shares.map((s) => s.t.value) }), shares, 'share_sum'));
+  }
+  const amounts = pick.all('use_of_funds_amount').filter(isMoney);
+  const raise = pick.one('raise_amount');
+  if (amounts.length >= 2 && isMoney(raise) && sameCurrency(raise, ...amounts) && !raise!.t.range) {
+    const r = shareSum({ label: `Use-of-funds amounts against the ${raise!.claim.quote} raise`, parts: amounts.map((a) => a.t.value / raise!.t.value) });
+    runs.push(run(r, [raise, ...amounts], 'share_sum'));
+  }
+
+  // Forecast shape: one value per year, at least three years.
+  const forecast = [...pick.all('forecast_revenue'), ...pick.all('revenue')].filter((tc) => isMoney(tc) && tc.t.period?.year);
+  const byYear = new Map<number, TypedClaim>();
+  for (const tc of forecast) if (!byYear.has(tc.t.period!.year!)) byYear.set(tc.t.period!.year!, tc);
+  if (byYear.size >= 3) {
+    const years = [...byYear.keys()].sort((a, b) => a - b);
+    const used = years.map((y) => byYear.get(y)!);
+    runs.push(run(projectionShape({ values: used.map((u) => u.t.value), labels: years.map(String) }), used, 'projection_aggressive'));
+  }
+
+  const findings: Finding[] = [];
+  const passed: ToolRun[] = [];
+  for (const r of runs) {
+    const v = r.result.verdict;
+    if (v === 'inconsistent' || v === 'aggressive') {
+      findings.push({
+        id: '',
+        category: r.category,
+        severity: assignSeverity({ origin: 'rules', category: r.category, verdict: v, grounded: true }),
+        origin: 'rules',
+        verdict: v,
+        title: titleFor(r),
+        explanation: r.result.explanation,
+        claimIds: r.claimIds,
+        pages: r.pages,
+        tool: r.result.tool,
+        working: r.result.working,
+        implied: r.result.implied,
+        grounded: true,
+      });
+    } else if (v === 'consistent') {
+      passed.push(r);
+    }
+  }
+
+  // Cross-slide conflicts.
+  const byId = new Map(claims.map((c) => [c.id, c]));
+  for (const c of findConflicts(claims)) {
+    findings.push({
+      id: '',
+      category: 'cross_slide_conflict',
+      severity: 'high',
+      origin: 'consistency',
+      verdict: 'inconsistent',
+      title: `${c.metric.toUpperCase()} differs across slides`,
+      explanation: c.explanation,
+      claimIds: c.claimIds,
+      pages: c.pages,
+      working: c.claimIds.map((id) => `p.${byId.get(id)?.verification.page}: "${byId.get(id)?.quote}"`),
+      implied: [],
+      grounded: true,
+    });
+  }
+
+  // Unsourced market sizes.
+  const unsourced = tcs.filter((tc) => ['tam', 'sam', 'som'].includes(tc.metric) && !tc.claim.source);
+  if (unsourced.length) {
+    findings.push({
+      id: '',
+      category: 'unsourced',
+      severity: 'low',
+      origin: 'rules',
+      verdict: 'flag',
+      title: 'Market size cites no source',
+      explanation: `${unsourced.map((u) => `"${u.claim.quote}" (p.${u.claim.verification.page})`).join(', ')} ${unsourced.length > 1 ? 'have' : 'has'} no source on the slide.`,
+      claimIds: unsourced.map((u) => u.claim.id),
+      pages: [...new Set(unsourced.map((u) => u.claim.verification.page))],
+      working: [],
+      implied: [],
+      grounded: true,
+    });
+  }
+
+  return { findings, passed, ambiguous: [...pick.ambiguous], runs };
+}
+
+function titleFor(r: ToolRun): string {
+  switch (r.result.tool) {
+    case 'revenue_math':
+      return 'ARR does not match MRR × 12';
+    case 'unit_economics':
+      return 'Unit economics do not follow from their inputs';
+    case 'runway':
+      return 'Runway does not match cash ÷ burn';
+    case 'market_funnel':
+      return r.result.verdict === 'aggressive' ? 'SOM is a large share of SAM' : 'Market funnel is inverted';
+    case 'share_sum':
+      return 'Use of funds does not add up';
+    case 'projection_shape':
+      return 'Forecast is a hockey stick';
+    default:
+      return r.result.explanation.slice(0, 80);
+  }
+}
