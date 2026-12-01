@@ -1,0 +1,130 @@
+import type { Claim } from '../schema/claim';
+import { valuesClose } from './quote';
+import { spotNumbers } from './spotter';
+
+/**
+ * Normaliser (deterministic): turns a verified claim into a typed value the
+ * calculator tools and the consistency check can use. Percent becomes a
+ * fraction; cadence (monthly / annual) and period ("Q3 2026", "FY25") are
+ * parsed; ranges, "~" and "+" are kept as flags, never silently dropped.
+ */
+
+export type TypedUnit = 'usd' | 'eur' | 'gbp' | 'ratio' | 'multiple' | 'count' | 'months' | 'years' | 'none';
+export type Cadence = 'monthly' | 'quarterly' | 'annual';
+
+export interface Period {
+  label: string;
+  year?: number;
+  quarter?: 1 | 2 | 3 | 4;
+  half?: 1 | 2;
+  month?: number; // 1–12
+  fiscal: boolean;
+}
+
+export interface TypedValue {
+  value: number;
+  unit: TypedUnit;
+  approx: boolean;
+  /** "10K+": the value is a lower bound. */
+  atLeast: boolean;
+  range?: { low: number; high: number };
+  cadence: Cadence | null;
+  period: Period | null;
+  /** "run-rate" or "annualised": an extrapolation, not booked revenue. */
+  runRate: boolean;
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+export function parsePeriod(input: string | null | undefined): Period | null {
+  if (!input) return null;
+  const s = input.trim();
+  const lower = s.toLowerCase();
+  const fy = /\b(?:fy|cy)\s?'?(\d{4}|\d{2})\b/i.exec(s);
+  const q = /\bq([1-4])\b(?:\s*(?:fy\s?)?'?(\d{4}|\d{2})\b)?/i.exec(s);
+  const h = /\bh([12])\b(?:\s*'?(\d{4}|\d{2})\b)?/i.exec(s);
+  const yearM = /\b(19|20)\d{2}\b/.exec(s);
+  const toYear = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y));
+
+  const p: Period = { label: s, fiscal: Boolean(fy) || /\bfiscal\b/i.test(s) };
+  if (fy) p.year = toYear(fy[1]!);
+  else if (q?.[2]) p.year = toYear(q[2]);
+  else if (h?.[2]) p.year = toYear(h[2]);
+  else if (yearM) p.year = Number(yearM[0]);
+  if (q) p.quarter = Number(q[1]) as Period['quarter'];
+  if (h) p.half = Number(h[1]) as Period['half'];
+  const mi = MONTHS.findIndex((m) => new RegExp(`\\b${m}[a-z]*\\b`).test(lower));
+  if (mi >= 0 && !q && !h) p.month = mi + 1;
+  if (p.year === undefined && p.quarter === undefined && p.half === undefined && p.month === undefined && !p.fiscal) return null;
+  return p;
+}
+
+export function detectCadence(...texts: Array<string | null | undefined>): Cadence | null {
+  const t = texts.filter(Boolean).join(' ').toLowerCase();
+  if (/\b(per month|a month|monthly|mom|m\/m|mrr)\b|\/\s?mo\b|\/\s?month\b|\bchurn_monthly\b|_monthly\b/.test(t)) return 'monthly';
+  if (/\b(per quarter|quarterly|qoq)\b|_quarterly\b/.test(t)) return 'quarterly';
+  if (/\b(per year|a year|annual|annually|yearly|yoy|y\/y|arr|p\.a\.)\b|\/\s?(yr|year)\b|_annual\b/.test(t)) return 'annual';
+  return null;
+}
+
+const UNIT_MAP: Record<Claim['unit'], TypedUnit> = {
+  usd: 'usd',
+  eur: 'eur',
+  gbp: 'gbp',
+  percent: 'ratio',
+  multiple: 'multiple',
+  count: 'count',
+  months: 'months',
+  years: 'years',
+  none: 'none',
+};
+
+/** Returns null for claims with no numeric value (they stay text-only, no calculations). */
+export function normaliseClaim(claim: Claim): TypedValue | null {
+  if (claim.value === null || !Number.isFinite(claim.value)) return null;
+  const unit = UNIT_MAP[claim.unit];
+
+  const spans = spotNumbers(0, claim.quote);
+  const raw = claim.value;
+  // Percent: the Reader may give 4 or 0.04 for "4%"; the number written in the quote decides.
+  let value = raw;
+  let idx = spans.findIndex((s) => valuesClose(s.value, raw));
+  if (unit === 'ratio') {
+    const asWritten = idx >= 0 && spans[idx]!.kind === 'percent';
+    const asFractionIdx = spans.findIndex((s) => s.kind === 'percent' && valuesClose(s.value, raw * 100));
+    if (asWritten) value = pct(raw);
+    else if (asFractionIdx >= 0) idx = asFractionIdx;
+    else if (Math.abs(raw) > 1) value = pct(raw);
+  }
+  const span = idx >= 0 ? spans[idx] : undefined;
+
+  const typed: TypedValue = {
+    value,
+    unit,
+    approx: span?.approx ?? false,
+    atLeast: span?.plus ?? false,
+    cadence: detectCadence(claim.quote, claim.period, claim.metric, claim.statement),
+    period: parsePeriod(claim.period) ?? parsePeriod(claim.quote),
+    runRate: /\brun[\s-]?rate\b|\bannuali[sz]ed\b/i.test(`${claim.quote} ${claim.statement}`),
+  };
+  if (span?.rangeWith !== undefined) {
+    const other = spans[span.rangeWith]!;
+    const a = unit === 'ratio' ? pct(span.value) : span.value;
+    const b = unit === 'ratio' ? pct(other.value) : other.value;
+    typed.range = { low: Math.min(a, b), high: Math.max(a, b) };
+  }
+  return typed;
+}
+
+/** Percent → fraction without float tails (70 → 0.7, not 0.7000000000000001). */
+function pct(x: number): number {
+  return Number((x / 100).toPrecision(12));
+}
+
+/** Converts a money amount to an annual figure when its cadence is known. */
+export function annualise(v: TypedValue): number | null {
+  if (v.cadence === 'annual') return v.value;
+  if (v.cadence === 'monthly') return v.value * 12;
+  if (v.cadence === 'quarterly') return v.value * 4;
+  return null;
+}
