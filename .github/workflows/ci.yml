@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Typecheck, lint and the unit tests (all on the mock and scripted engines; no API key needed).
+      - run: npm run ci
+      # The production build must not contain the eval runner or the scripted demo engine
+      # ('__eval/' is the runner's route, 'p7-c1' a claim id only the scripted replies use).
+      - run: npm run build
+      - name: No dev-only code in dist
+        run: |
+          if grep -rlE '__eval/|p7-c1' dist; then
+            echo "dev-only code leaked into the production build" >&2
+            exit 1
+          fi

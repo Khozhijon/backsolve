@@ -4,8 +4,8 @@ import { IngestError, type Deck } from '../ingest/types';
 
 /** Bigger files are almost always image-heavy exports; ask for a smaller copy. */
 export const MAX_FILE_MB = 25;
-/** Longest side of a slide thumbnail in the report. */
-export const THUMB_MAX_PX = 480;
+/** Longest side of a slide image in the report: sharp enough for the enlarged view, ~25 KB per slide on the dev decks. */
+export const THUMB_MAX_PX = 800;
 
 /** Slide thumbnails as JPEG data URLs, by 1-based page number. */
 export type Thumbs = Map<number, string>;
