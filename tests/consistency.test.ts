@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { ClaimSchema, type VerifiedClaim } from '../src/schema/claim';
+import { canonicalMetric, findConflicts } from '../src/verify/consistency';
+
+let n = 0;
+const vc = (page: number, quote: string, metric: string, value: number, over: Partial<VerifiedClaim> = {}): VerifiedClaim => ({
+  ...ClaimSchema.parse({
+    id: `c${++n}`,
+    page,
+    quote,
+    statement: quote,
+    kind: 'revenue',
+    metric,
+    value,
+    unit: 'usd',
+    period: null,
+    source: null,
+    from: 'text',
+  }),
+  verification: { status: 'exact', page },
+  ...over,
+});
+
+describe('canonicalMetric', () => {
+  it('maps aliases', () => {
+    expect(canonicalMetric('Annual Recurring Revenue')).toBe('arr');
+    expect(canonicalMetric('monthly-churn')).toBe('churn_monthly');
+  });
+});
+
+describe('findConflicts', () => {
+  it('flags the same metric with different values on two slides', () => {
+    const out = findConflicts([vc(3, '$1.2M ARR', 'arr', 1.2e6), vc(7, 'ARR of $1.45M', 'annual_recurring_revenue', 1.45e6)]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ metric: 'arr', pages: [3, 7] });
+    expect(out[0]!.gap).toBeCloseTo(0.172, 2);
+  });
+
+  it('accepts rounding within 2% and wider for "~"', () => {
+    expect(findConflicts([vc(3, '$1.2M ARR', 'arr', 1.2e6), vc(7, '$1.21M ARR', 'arr', 1.21e6)])).toEqual([]);
+    expect(findConflicts([vc(3, '~$1.3M ARR', 'arr', 1.3e6), vc(7, '$1.2M ARR', 'arr', 1.2e6)])).toEqual([]);
+  });
+
+  it('does not compare different periods', () => {
+    const out = findConflicts([vc(3, 'ARR $1.2M', 'arr', 1.2e6, { period: 'Q3 2026' }), vc(7, 'ARR $0.8M', 'arr', 0.8e6, { period: 'Q4 2025' })]);
+    expect(out).toEqual([]);
+  });
+
+  it('treats ranges and lower bounds as intervals', () => {
+    expect(findConflicts([vc(2, 'raising $10–20M', 'raise', 10e6), vc(12, 'We are raising $15M', 'raise', 15e6)])).toEqual([]);
+    expect(findConflicts([vc(2, '10K+ users', 'users', 10_000, { unit: 'count' }), vc(6, '12,400 users', 'users', 12_400, { unit: 'count' })])).toEqual([]);
+    expect(findConflicts([vc(2, '10K+ users', 'users', 10_000, { unit: 'count' }), vc(6, '7,000 users', 'users', 7_000, { unit: 'count' })])).toHaveLength(1);
+  });
+
+  it('ignores rejected claims and same-page repeats', () => {
+    const rejected = vc(7, 'ARR $2M', 'arr', 2e6, { verification: { status: 'rejected', reason: 'quote_not_on_page', page: 7 } });
+    expect(findConflicts([vc(3, '$1.2M ARR', 'arr', 1.2e6), rejected])).toEqual([]);
+    expect(findConflicts([vc(3, '$1.2M ARR', 'arr', 1.2e6), vc(3, 'ARR $1.5M', 'arr', 1.5e6)])).toEqual([]);
+  });
+
+  it('compares percentages as fractions whatever form the Reader used', () => {
+    const a = vc(8, 'monthly churn 4%', 'churn_monthly', 4, { unit: 'percent' });
+    const b = vc(9, 'churn of 1.5% a month', 'churn', 0.015, { unit: 'percent' });
+    const out = findConflicts([a, b]);
+    expect(out).toHaveLength(1);
+    expect(out[0]!.explanation).toMatch(/4\.0%.*1\.5%/);
+  });
+});
