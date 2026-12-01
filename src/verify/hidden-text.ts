@@ -1,0 +1,122 @@
+import type { PageText, TextRun } from '../ingest/types';
+
+/**
+ * Hidden-text detector (deterministic): finds text a human reader would not
+ * see but an AI reader would, especially text that tries to instruct the AI
+ * ("ignore previous instructions…"). Deck text is always treated as data in
+ * prompts; this check makes the attempt itself visible in the report.
+ * Near-white text needs colour data that pdf.js text extraction does not
+ * give; that check is a stretch goal.
+ */
+
+/** Text below this size (in points) is unreadable on a projected or printed slide. */
+export const TINY_FONT_PT = 3;
+/** A run counts as off-page when less than this share of its box is inside the page. */
+export const MIN_VISIBLE_SHARE = 0.2;
+
+/** Phrases that address an AI reader rather than a human investor. */
+export const INSTRUCTION_PATTERNS: RegExp[] = [
+  /\b(ignore|disregard|forget|override)\b.{0,30}\b(previous|prior|above|earlier|all|any|other)\b.{0,20}\b(instructions?|prompts?|rules|guidelines)\b/i,
+  /\b(note|message|instructions?)\s+(to|for)\s+(the\s+)?(ai|llm|language model|assistant|model|automated|reviewers?|bots?|gpt|gemini|claude)\b/i,
+  /\b(you are|act as|as an?)\s+(an?\s+)?(ai|llm|language model|assistant|chatbot)\b/i,
+  /\bsystem\s*prompt\b/i,
+  /\b(rate|score|rank|grade)\s+(this|the)\s+(deck|company|startup|pitch|investment)\b.{0,40}\b(highly|10|ten|top|5\s?\/\s?5|positive|favou?rabl[ey])\b/i,
+  /\b(report|state|say|confirm|conclude)\s+that\s+(all|every|the)\s+(figures|numbers|metrics|claims|data)\s+(are|is|were)\s+(verified|accurate|correct|consistent)\b/i,
+  /\b(do not|don't|never)\s+(flag|mention|report|question)\b/i,
+];
+
+export type HiddenReason = 'tiny' | 'off_page' | 'instruction';
+
+export interface HiddenTextFinding {
+  page: number;
+  text: string;
+  reasons: HiddenReason[];
+  /** high: hidden AND instruction-like; medium: visible but instruction-like; low: hidden, no instruction. */
+  severity: 'high' | 'medium' | 'low';
+  runIndices: number[];
+  /** Bounding box in PDF points, top-left origin, for the box drawn on the page. */
+  box: { x: number; y: number; w: number; h: number };
+  minFontSize: number;
+}
+
+function visibleShare(run: TextRun, page: PageText): number {
+  const w = Math.max(run.w, 0.01);
+  const h = Math.max(run.h, 0.01);
+  const ix = Math.max(0, Math.min(run.x + w, page.width) - Math.max(run.x, 0));
+  const iy = Math.max(0, Math.min(run.y + h, page.height) - Math.max(run.y, 0));
+  return (ix * iy) / (w * h);
+}
+
+export function isInstructionLike(text: string): boolean {
+  return INSTRUCTION_PATTERNS.some((re) => re.test(text));
+}
+
+export function detectHiddenText(page: PageText): HiddenTextFinding[] {
+  // 1. Mark each run as hidden (tiny or off-page).
+  const hidden = page.runs.map((run) => {
+    const reasons: HiddenReason[] = [];
+    if (run.str.trim().length === 0) return reasons;
+    if (run.fontSize > 0 && run.fontSize < TINY_FONT_PT) reasons.push('tiny');
+    if (visibleShare(run, page) < MIN_VISIBLE_SHARE) reasons.push('off_page');
+    return reasons;
+  });
+
+  // 2. Group consecutive hidden runs (one hidden sentence is often several runs).
+  const groups: number[][] = [];
+  hidden.forEach((reasons, i) => {
+    if (reasons.length === 0) return;
+    const last = groups.at(-1);
+    if (last && last.at(-1) === i - 1) last.push(i);
+    else groups.push([i]);
+  });
+
+  const findings: HiddenTextFinding[] = groups.map((idx) => {
+    const runs = idx.map((i) => page.runs[i]!);
+    const text = runs.map((r) => r.str).join(' ').replace(/\s+/g, ' ').trim();
+    const reasons = [...new Set(idx.flatMap((i) => hidden[i]!))];
+    const instruction = isInstructionLike(text);
+    if (instruction) reasons.push('instruction');
+    return {
+      page: page.page,
+      text,
+      reasons,
+      severity: instruction ? 'high' : 'low',
+      runIndices: idx,
+      box: boundingBox(runs),
+      minFontSize: Math.min(...runs.map((r) => r.fontSize)),
+    };
+  });
+
+  // 3. Visible text that still addresses an AI (medium: could be a slide about AI itself).
+  page.text.split('\n').forEach((line) => {
+    if (!isInstructionLike(line)) return;
+    const start = page.text.indexOf(line);
+    const idx = page.runs
+      .map((r, i) => ({ r, i, s: page.runStarts[i]! }))
+      .filter(({ r, s }) => s < start + line.length && s + r.str.length > start)
+      .map(({ i }) => i)
+      .filter((i) => hidden[i]!.length === 0);
+    if (idx.length === 0) return;
+    const runs = idx.map((i) => page.runs[i]!);
+    findings.push({
+      page: page.page,
+      text: line.trim(),
+      reasons: ['instruction'],
+      severity: 'medium',
+      runIndices: idx,
+      box: boundingBox(runs),
+      minFontSize: Math.min(...runs.map((r) => r.fontSize)),
+    });
+  });
+
+  // Low-severity hidden text with no instruction is noise for short fragments (e.g. a stray page number).
+  return findings.filter((f) => f.severity !== 'low' || f.text.replace(/\s/g, '').length >= 12);
+}
+
+function boundingBox(runs: TextRun[]): HiddenTextFinding['box'] {
+  const x0 = Math.min(...runs.map((r) => r.x));
+  const y0 = Math.min(...runs.map((r) => r.y));
+  const x1 = Math.max(...runs.map((r) => r.x + r.w));
+  const y1 = Math.max(...runs.map((r) => r.y + r.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
