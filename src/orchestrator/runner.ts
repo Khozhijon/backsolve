@@ -80,6 +80,8 @@ export interface RunnerDeps {
   random?: () => number;
   /** Hook for the shared rate limiter; resolves when a call may start. */
   acquire?: (signal: AbortSignal) => Promise<void>;
+  /** Told when a call is retried after a rate-limit error (e.g. to pause the shared limiter). */
+  onRateLimited?: (waitMs: number) => void;
   onEvent?: (ev: RunEvent) => void;
 }
 
@@ -167,7 +169,10 @@ export async function runGraph<C>(steps: StepDef<C>[], ctx: C, deps: RunnerDeps,
           {
             sleep: sleepFn,
             random,
-            onRetry: (rec) => emit({ type: 'retry', at: now(), step: step.id, record: rec }),
+            onRetry: (rec) => {
+              if (rec.kind === 'rate_limit') deps.onRateLimited?.(rec.waitMs);
+              emit({ type: 'retry', at: now(), step: step.id, record: rec });
+            },
           },
           runSignal,
         );

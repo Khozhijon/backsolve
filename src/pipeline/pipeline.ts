@@ -5,6 +5,7 @@ import { runRules, type RulesOutput, type ToolRun } from '../audit/rules';
 import { SEVERITY_ORDER } from '../audit/severity';
 import type { Engine } from '../engine/types';
 import type { Deck } from '../ingest/types';
+import type { TokenBucket } from '../orchestrator/rate-limit';
 import { runGraph, type RunEvent, type RunResult, type StepDef } from '../orchestrator/runner';
 import type { VerifiedClaim } from '../schema/claim';
 import type { Finding } from '../schema/finding';
@@ -94,8 +95,9 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
     {
       id: 'hidden_text',
       label: 'Hidden-text check',
-      run: async (ctx) => {
+      run: async (ctx, api) => {
         ctx.hidden = hiddenTextFindings(ctx.deck);
+        for (const f of ctx.hidden) api.partial({ kind: 'finding', finding: f });
         return `${ctx.hidden.length} found`;
       },
     },
@@ -123,8 +125,10 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       id: 'rules',
       label: 'Code checks',
       dependsOn: ['verify'],
-      run: async (ctx) => {
+      run: async (ctx, api) => {
         ctx.rules = runRules(ctx.claims, ctx.opts.asOfYear !== undefined ? { asOfYear: ctx.opts.asOfYear } : {});
+        // Code-proven findings appear in the run view before the Auditor finishes.
+        for (const f of ctx.rules.findings) api.partial({ kind: 'finding', finding: f });
         return `${ctx.rules.runs.length} checks · ${ctx.rules.findings.length} findings`;
       },
     },
@@ -178,6 +182,12 @@ function buildReport(ctx: PipelineContext): Report {
   if (ctx.reader?.unreadPages.length) notChecked.push(`Slides ${ctx.reader.unreadPages.join(', ')} could not be read.`);
   if (ctx.reader && !ctx.auditor && ctx.opts.auditor !== false) notChecked.push('The Auditor did not finish; only code checks ran.');
   if (ctx.rules?.ambiguous.length) notChecked.push(`Stated more than once with different values: ${ctx.rules.ambiguous.join(', ')}.`);
+  const kept = ctx.claims.filter((c) => c.verification.status !== 'rejected').length;
+  const rejectedCount = ctx.claims.length - kept;
+  // The Reader "worked" only if most of what it quoted is really on the slides.
+  const readerWorked = Boolean(ctx.reader) && kept > 0 && kept >= rejectedCount;
+  if (ctx.reader && kept === 0) notChecked.push('The model returned no figures that could be found on the slides, so no number was checked.');
+  else if (ctx.reader && !readerWorked) notChecked.push(`Most quotes the model returned (${rejectedCount} of ${ctx.claims.length}) were not found on the slides; this run cannot vouch for the deck.`);
   const counts = { high: 0, medium: 0, low: 0 };
   for (const f of ctx.findings) counts[f.severity]++;
   const coverage = ctx.coverage ?? { read: 0, total: 0, unread: [] };
@@ -195,8 +205,8 @@ function buildReport(ctx: PipelineContext): Report {
     unreadPages: ctx.reader?.unreadPages ?? [],
     notChecked,
     counts,
-    // A clean result needs a full read and no medium/high findings.
-    clean: counts.high === 0 && counts.medium === 0 && Boolean(ctx.reader) && (ctx.reader?.unreadPages.length ?? 1) === 0,
+    // A clean result needs a full read, a Reader whose quotes check out, and no medium/high findings.
+    clean: counts.high === 0 && counts.medium === 0 && readerWorked && (ctx.reader?.unreadPages.length ?? 1) === 0,
   };
 }
 
@@ -210,13 +220,25 @@ export async function auditDeck(
   deck: Deck,
   engine: Engine,
   opts: PipelineOptions = {},
-  hooks: { onEvent?: (e: RunEvent) => void; signal?: AbortSignal; sleep?: (ms: number, s?: AbortSignal) => Promise<void> } = {},
+  hooks: {
+    onEvent?: (e: RunEvent) => void;
+    signal?: AbortSignal;
+    sleep?: (ms: number, s?: AbortSignal) => Promise<void>;
+    /** Shared rate limiter for every model call of this run (and of other runs that share it). */
+    limiter?: TokenBucket;
+  } = {},
 ): Promise<AuditResult> {
   const ctx: PipelineContext = { deck, opts, hidden: [], claims: [], findings: [] };
+  const { limiter } = hooks;
   const run = await runGraph(
     pipelineSteps(),
     ctx,
-    { engine, ...(hooks.onEvent ? { onEvent: hooks.onEvent } : {}), ...(hooks.sleep ? { sleep: hooks.sleep } : {}) },
+    {
+      engine,
+      ...(hooks.onEvent ? { onEvent: hooks.onEvent } : {}),
+      ...(hooks.sleep ? { sleep: hooks.sleep } : {}),
+      ...(limiter ? { acquire: (s: AbortSignal) => limiter.acquire(s), onRateLimited: (ms: number) => limiter.pause(ms) } : {}),
+    },
     hooks.signal,
   );
   if (ctx.report) {
