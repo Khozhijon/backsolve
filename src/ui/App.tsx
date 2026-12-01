@@ -3,15 +3,15 @@ import lessonmoorUrl from '../../fixtures/decks/lessonmoor/deck.pdf?url';
 import platewrenUrl from '../../fixtures/decks/platewren/deck.pdf?url';
 import siltbeaconUrl from '../../fixtures/decks/siltbeacon/deck.pdf?url';
 import { browserCache, type CachedAudit, type CacheKeyParts } from '../cache/report-cache';
-import type { Deck } from '../ingest/types';
 import { TokenBucket } from '../orchestrator/rate-limit';
 import type { RunResult } from '../orchestrator/runner';
 import { auditDeck, type Report } from '../pipeline/pipeline';
 import { PIPELINE_VERSION } from '../version';
 import { engineChoices, type EngineChoice } from './engines';
-import { loadDeckFile, loadSample } from './load-deck';
+import { loadDeckFile, loadSample, type LoadedDeck } from './load-deck';
 import { ReportView } from './ReportView';
 import { initialRunState, reduceRun, RunView, type RunState } from './RunView';
+import type { Slides } from './SlideThumbs';
 
 type Phase =
   | { kind: 'idle' }
@@ -38,6 +38,8 @@ export function App() {
   const [recent, setRecent] = useState<CachedAudit[]>([]);
   const [now, setNow] = useState(Date.now());
   const abort = useRef<AbortController | null>(null);
+  /** Thumbnails of the deck read last; shown only on a report for the same file (same SHA-256). */
+  const [slides, setSlides] = useState<Slides | undefined>();
 
   useEffect(() => {
     void cache.recent().then(setRecent);
@@ -49,11 +51,13 @@ export function App() {
     return () => clearInterval(t);
   }, [phase.kind]);
 
-  async function start(load: () => Promise<{ deck: Deck; images: Map<number, string> }>, name: string) {
+  async function start(load: () => Promise<LoadedDeck>, name: string) {
     if (!engine) return;
     setPhase({ kind: 'loading', name });
     try {
-      const { deck, images } = await load();
+      const { deck, images, thumbs } = await load();
+      setSlides(undefined);
+      void thumbs.then((t) => setSlides({ deck, thumbs: t }));
       const eng = await engine.create();
       const opts = { asOfYear: new Date().getFullYear(), ...(images.size ? { images } : {}) };
       const parts: CacheKeyParts = { sha256: deck.sha256, engine: eng.id, model: eng.model, pipelineVersion: PIPELINE_VERSION, opts };
@@ -168,7 +172,13 @@ export function App() {
       {phase.kind === 'running' && <RunView state={phase.state} now={now} pacingMs={limiter.waitMs()} onStop={() => abort.current?.abort(new Error('Stopped by you'))} />}
 
       {phase.kind === 'report' && (
-        <ReportView report={phase.report} run={phase.run} fromCache={phase.fromCache} {...(phase.engineNote ? { engineNote: phase.engineNote } : {})} onBack={() => setPhase({ kind: 'idle' })} />
+        <ReportView
+          report={phase.report}
+          run={phase.run}
+          fromCache={phase.fromCache}
+          {...(phase.engineNote ? { engineNote: phase.engineNote } : {})}
+          {...(slides && slides.deck.sha256 === phase.report.deck.sha256 ? { slides } : {})}
+          onBack={() => setPhase({ kind: 'idle' })} />
       )}
 
       <footer class="foot">

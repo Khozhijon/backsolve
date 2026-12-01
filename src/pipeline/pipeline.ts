@@ -25,7 +25,8 @@ import { verifyClaim } from '../verify/quote';
  */
 
 export interface PipelineOptions {
-  /** Ablation switches (eval): turn agents off to measure what each adds. */
+  /** Ablation switches (eval): turn agents off to measure what each adds. With the Reader off, only code checks run. */
+  reader?: boolean;
   auditor?: boolean;
   skeptic?: boolean;
   asOfYear?: number;
@@ -105,6 +106,7 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       id: 'reader',
       label: 'Reader',
       run: async (ctx, api) => {
+        if (ctx.opts.reader === false) return 'off';
         ctx.reader = await runReader({ deck: ctx.deck, ...(ctx.opts.images ? { images: ctx.opts.images } : {}) }, api);
         const unread = ctx.reader.unreadPages.length ? ` · ${ctx.reader.unreadPages.length} pages unread` : '';
         return `${ctx.reader.claims.length} claims${unread}`;
@@ -115,8 +117,9 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       label: 'Quote check',
       dependsOn: ['reader'],
       run: async (ctx) => {
-        ctx.claims = ctx.reader!.claims.map((c) => ({ ...c, verification: verifyClaim(c, ctx.deck.pages) }));
-        ctx.coverage = computeCoverage(ctx.deck.pages, ctx.claims, ctx.reader!.unreadPages);
+        if (!ctx.reader) return 'off';
+        ctx.claims = ctx.reader.claims.map((c) => ({ ...c, verification: verifyClaim(c, ctx.deck.pages) }));
+        ctx.coverage = computeCoverage(ctx.deck.pages, ctx.claims, ctx.reader.unreadPages);
         const n = (s: string) => ctx.claims.filter((c) => c.verification.status === s).length;
         return `${n('exact') + n('fuzzy')} kept · ${n('visual')} visual · ${n('rejected')} rejected`;
       },
@@ -137,7 +140,7 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       label: 'Auditor',
       dependsOn: ['rules'],
       run: async (ctx, api) => {
-        if (ctx.opts.auditor === false) return 'off';
+        if (ctx.opts.auditor === false || !ctx.reader) return 'off';
         ctx.auditor = await runAuditor({ claims: ctx.claims, rules: ctx.rules! }, api);
         return `${ctx.auditor.toolCalls.length} tool calls · ${ctx.auditor.findings.length} findings`;
       },
@@ -178,7 +181,8 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
 
 function buildReport(ctx: PipelineContext): Report {
   const notChecked: string[] = [];
-  if (!ctx.reader) notChecked.push('The slides could not be read (Reader failed); only the hidden-text check ran.');
+  if (ctx.opts.reader === false) notChecked.push('Model agents were switched off for this run; only the hidden-text check ran.');
+  else if (!ctx.reader) notChecked.push('The slides could not be read (Reader failed); only the hidden-text check ran.');
   if (ctx.reader?.unreadPages.length) notChecked.push(`Slides ${ctx.reader.unreadPages.join(', ')} could not be read.`);
   if (ctx.reader && !ctx.auditor && ctx.opts.auditor !== false) notChecked.push('The Auditor did not finish; only code checks ran.');
   if (ctx.rules?.ambiguous.length) notChecked.push(`Stated more than once with different values: ${ctx.rules.ambiguous.join(', ')}.`);
@@ -247,3 +251,12 @@ export async function auditDeck(
   }
   return { report: ctx.report, run, ctx };
 }
+
+/** The pre-registered ablation (eval/PREREGISTRATION.md, rule 5): each config adds one agent. */
+export const ABLATION: Record<'rules' | 'reader' | 'auditor' | 'full', Pick<PipelineOptions, 'reader' | 'auditor' | 'skeptic'>> = {
+  rules: { reader: false, auditor: false, skeptic: false },
+  reader: { auditor: false, skeptic: false },
+  auditor: { skeptic: false },
+  full: {},
+};
+export type AblationConfig = keyof typeof ABLATION;

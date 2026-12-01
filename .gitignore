@@ -7,3 +7,6 @@ coverage/
 .DS_Store
 # App Check debug tokens and any local secrets never go in git
 appcheck-debug-token*
+
+# Dev-deck eval runs (scripted engine, local checks); held-out results are committed
+eval/results/dev/

@@ -4,13 +4,25 @@ import { IngestError, type Deck } from '../ingest/types';
 
 /** Bigger files are almost always image-heavy exports; ask for a smaller copy. */
 export const MAX_FILE_MB = 25;
+/** Longest side of a slide thumbnail in the report. */
+export const THUMB_MAX_PX = 480;
+
+/** Slide thumbnails as JPEG data URLs, by 1-based page number. */
+export type Thumbs = Map<number, string>;
+
+export interface LoadedDeck {
+  deck: Deck;
+  images: Map<number, string>;
+  /** Rendered after the deck is read, while the audit runs; never sent to the model. */
+  thumbs: Promise<Thumbs>;
+}
 
 /**
  * Reads a PDF in the browser. pdf.js is loaded on demand so the landing page
  * stays small. Image-only pages are rendered to JPEG for the Reader.
  * The file never leaves the device except as page text/images sent to the model.
  */
-export async function loadDeckFile(file: File): Promise<{ deck: Deck; images: Map<number, string> }> {
+export async function loadDeckFile(file: File): Promise<LoadedDeck> {
   if (file.size > MAX_FILE_MB * 1024 * 1024) {
     throw new IngestError('too_large', `This file is ${(file.size / 1048576).toFixed(0)} MB; Backsolve reads PDFs up to ${MAX_FILE_MB} MB.`);
   }
@@ -25,12 +37,22 @@ export async function loadDeckFile(file: File): Promise<{ deck: Deck; images: Ma
   for (const p of deck.pages) {
     if (p.imageOnly) images.set(p.page, (await renderPageJpeg(doc, p.page)).base64);
   }
-  await doc.cleanup();
-  return { deck, images };
+  const thumbs = (async () => {
+    const out: Thumbs = new Map();
+    try {
+      for (const p of deck.pages) out.set(p.page, `data:image/jpeg;base64,${(await renderPageJpeg(doc, p.page, THUMB_MAX_PX)).base64}`);
+    } catch {
+      // Thumbnails are a convenience: a page that will not render just has none.
+    } finally {
+      await doc.cleanup();
+    }
+    return out;
+  })();
+  return { deck, images, thumbs };
 }
 
 /** Sample decks are our own fictional dev decks (see CREDITS.md). */
-export async function loadSample(url: string, name: string) {
+export async function loadSample(url: string, name: string): Promise<LoadedDeck> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load the sample deck (${res.status}).`);
   const blob = await res.blob();

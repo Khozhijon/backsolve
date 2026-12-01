@@ -62,6 +62,12 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 - **False flags:** medium/high findings that match no planted item, plus clean items hit by a medium/high finding that cites one of the item's quotes.
 - **Hidden-text catch:** yes or no.
 - **Cost:** calls, tokens, seconds and retries per deck, from the exported trace.
+- **Ablation configs** (`ABLATION` in `src/pipeline/pipeline.ts`):
+  - `rules`: no model at all. Without the Reader there are no claims, so only the hidden-text check runs. This is what code alone catches.
+  - `reader`: + Reader, quote check, calculators and the slide-to-slide check.
+  - `auditor`: + Auditor.
+  - `full`: + Skeptic. The Skeptic only writes questions, so its recall equals `auditor`; it shows up in cost.
+- **Transport:** the live engine runs in the browser, so the run uses a dev-only page (`npm run dev`, then `?eval`). The dev server serves the decks by folder name and saves each `{report, trace, config}` to `eval/results/<set>/<run>/`, never overwriting. The page shows counts and ids only. The as-of year is fixed at 2026.
 
 **Why.** `eval/PREREGISTRATION.md` names the metrics but not the matching details. They are fixed here, and tested on the dev decks only (`tests/score.test.ts`), before the held-out decks are ever opened. Families exist because a cross-slide ARR/MRR conflict may come out of the consistency check (`cross_slide_conflict`) or out of a calculator (`arithmetic`). Both are the same catch.
 

@@ -3,11 +3,12 @@ import type { RunResult } from '../orchestrator/runner';
 import type { Report } from '../pipeline/pipeline';
 import type { Finding } from '../schema/finding';
 import { fmtImplied, fmtMs, fmtPages, plural } from './format';
+import { FindingSlides, type Slides } from './SlideThumbs';
 import { TraceView } from './TraceView';
 
 type Audience = 'investor' | 'founder';
 
-export function ReportView({ report, run, engineNote, fromCache, onBack }: { report: Report; run: RunResult; engineNote?: string; fromCache: boolean; onBack: () => void }) {
+export function ReportView({ report, run, engineNote, fromCache, slides, onBack }: { report: Report; run: RunResult; engineNote?: string; fromCache: boolean; slides?: Slides; onBack: () => void }) {
   const [audience, setAudience] = useState<Audience>('investor');
   const questionsFor = (f: Finding) => report.questions.filter((q) => q.findingIds.includes(f.id));
 
@@ -85,6 +86,7 @@ export function ReportView({ report, run, engineNote, fromCache, onBack }: { rep
               <span class="muted small">{fmtPages(f.pages)}</span>
             </div>
             <p>{f.explanation}</p>
+            {slides && <FindingSlides finding={f} claims={report.claims} slides={slides} />}
             {f.implied.length > 0 && (
               <table class="implied">
                 <caption>What the deck’s own numbers imply</caption>

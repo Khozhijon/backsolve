@@ -97,3 +97,20 @@ details pre { background: var(--paper); padding: 8px 10px; border-radius: 6px; w
 .trace table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
 .trace th, .trace td { text-align: left; padding: 4px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
 .trace tr.error td { color: var(--high, #b42318); }
+
+/* Slide thumbnails with the finding's evidence outlined */
+.thumbs { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 8px 0; }
+.thumb { margin: 0; width: 220px; }
+.thumb-frame { position: relative; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: #fff; }
+.thumb-frame img { display: block; width: 100%; height: auto; }
+.thumb-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hl { fill: none; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.hl.quote { stroke: #d97706; fill: rgba(217, 119, 6, 0.12); }
+.hl.hidden { stroke: var(--high); fill: rgba(180, 35, 24, 0.12); }
+.hl.off { stroke-dasharray: 4 3; }
+.thumb figcaption { margin-top: 4px; }
+
+/* Dev-only eval runner */
+.eval-form { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 12px 0; }
+.eval-form fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; display: flex; gap: 12px; }
+.eval-form .warn { color: var(--high); flex-basis: 100%; }

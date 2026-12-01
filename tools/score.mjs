@@ -6,7 +6,8 @@
 // set it to "rules", "reader", "auditor", "full"). Output: counts and ids only,
 // never quote text or finding titles, so it is safe to run on the held-out set.
 //
-// Usage: node tools/score.mjs --keys eval/heldout --results eval/results/heldout
+// Usage: node tools/score.mjs --keys eval/heldout --results eval/results/heldout/run1
+// (the eval page, `npm run dev` then `?eval`, writes one file per deck × config there)
 //
 // Matching rules, fixed before the held-out run (see DECISIONS.md):
 // - A finding matches a planted item when they share a page and their categories
