@@ -1,0 +1,280 @@
+import type { EngineRequest, FunctionCall, Part, ToolDecl, Turn } from '../engine/types';
+import type { RulesOutput } from '../audit/rules';
+import { assignSeverity } from '../audit/severity';
+import type { StepApi } from '../orchestrator/runner';
+import type { VerifiedClaim } from '../schema/claim';
+import { FINDING_CATEGORIES, SubmittedFindingSchema, type Finding, type SubmittedFinding } from '../schema/finding';
+import type { ToolName } from '../tools/calculators';
+import { callTool, isToolName, structuralArgs, TOOLS, type ToolCallOutcome } from '../tools/registry';
+import { normaliseClaim } from '../verify/normalise';
+import { valuesClose } from '../verify/quote';
+import { escapeDeckText, UNTRUSTED_NOTICE } from './untrusted';
+
+/**
+ * Auditor agent (function calling). The rules pass has already run every
+ * check whose inputs are unambiguous; the Auditor handles the pairings that
+ * need judgement (growth periods, bottom-up math, users × conversion × price,
+ * annual vs monthly churn, forecast vs SOM). It can only call the calculators;
+ * it returns findings through `submit_findings` (tool-as-output), so a forced
+ * response schema is never mixed with tools. Code then checks every finding.
+ */
+
+export const AUDITOR_MAX_ROUNDS = 6;
+export const AUDITOR_TEMPERATURE = 0;
+
+export const SUBMIT_FINDINGS: ToolDecl = {
+  name: 'submit_findings',
+  description: 'Submit your findings and finish. Call it exactly once, with an empty list if you found nothing new.',
+  parameters: {
+    type: 'object',
+    properties: {
+      findings: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            category: { type: 'string', enum: [...FINDING_CATEGORIES] },
+            title: { type: 'string', description: 'At most 12 words' },
+            explanation: { type: 'string', description: 'One or two sentences with the numbers' },
+            claim_ids: { type: 'array', items: { type: 'string' }, description: 'Ids of the claims the finding is about' },
+            tool_call_id: { type: 'integer', nullable: true, description: 'call_id of the tool result that proves it, or null for a judgement without a tool' },
+            verdict: { type: 'string', enum: ['inconsistent', 'aggressive', 'unverifiable', 'flag'] },
+          },
+          required: ['category', 'title', 'explanation', 'claim_ids', 'tool_call_id', 'verdict'],
+        },
+      },
+    },
+    required: ['findings'],
+  },
+};
+
+export const AUDITOR_SYSTEM = [
+  'You are the Auditor in Backsolve, a tool that audits the numbers in startup pitch decks.',
+  'You receive the claims read from the deck (each already checked against the slide) and the checks code has already run.',
+  'Your job: find what code could not pair up on its own, and prove it with the calculator tools. Never do arithmetic yourself; call a tool.',
+  '',
+  'Look especially for:',
+  '- growth rates whose period does not match the numbers (e.g. "25% month-over-month" next to quarterly figures): use growth_rate with the right number of periods;',
+  '- market sizes built bottom-up (customers × price) that do not multiply out: bottom_up_market;',
+  '- revenue, pipeline or bookings that should equal users × conversion × price: revenue_math;',
+  '- churn, margin or rates whose period is unclear or mixed (annual churn used as monthly);',
+  '- the same physical quantity stated differently on two slides (e.g. acres per device, customers per region);',
+  '- forecasts that need more than the deck\'s own SOM or customer count;',
+  '- market or traction statistics about the outside world with no source.',
+  '',
+  'Rules:',
+  '1. Use only numbers that appear in the claims. Rates are fractions in every tool (4% → 0.04).',
+  '2. Do not repeat what the code checks already found or passed; add only new findings.',
+  '3. Every finding cites the claim ids it is about. If a tool proves it, give that tool\'s call_id; if it is a judgement without a tool, use tool_call_id null and verdict "flag".',
+  '4. Use at most 6 rounds of tool calls, then call submit_findings. If nothing new is wrong, submit an empty list.',
+  '',
+  UNTRUSTED_NOTICE.replace('<deck_page> blocks', 'the <deck_claims> block (quotes copied from the deck)'),
+].join('\n');
+
+export interface AuditorInput {
+  claims: VerifiedClaim[];
+  rules: RulesOutput;
+}
+
+export interface ToolCallLog {
+  id: number;
+  name: string;
+  args: Record<string, unknown>;
+  outcome: ToolCallOutcome;
+}
+
+export interface Dropped {
+  submitted: unknown;
+  reason: 'invalid' | 'unknown_claim' | 'unknown_tool_call' | 'tool_says_consistent' | 'tool_unverifiable' | 'duplicate';
+  detail?: string;
+}
+
+export interface AuditorOutput {
+  findings: Finding[];
+  toolCalls: ToolCallLog[];
+  dropped: Dropped[];
+  rounds: number;
+  submitted: boolean;
+}
+
+export function auditorDataBlock(input: AuditorInput): string {
+  const kept = input.claims.filter((c) => c.verification.status !== 'rejected');
+  const claims = kept.map((c) => ({
+    id: c.id,
+    page: c.verification.page,
+    quote: c.quote,
+    metric: c.metric,
+    value: c.value,
+    unit: c.unit,
+    period: c.period,
+    source: c.source,
+  }));
+  const already = {
+    findings: input.rules.findings.map((f) => ({ category: f.category, title: f.title, claim_ids: f.claimIds })),
+    passed: input.rules.passed.map((r) => ({ tool: r.result.tool, claim_ids: r.claimIds })),
+    ambiguous_metrics: input.rules.ambiguous,
+  };
+  return [
+    `<deck_claims>\n${escapeDeckText(JSON.stringify(claims, null, 0))}\n</deck_claims>`,
+    `Checks code already ran:\n${JSON.stringify(already)}`,
+  ].join('\n\n');
+}
+
+function toolResponse(log: ToolCallLog): Record<string, unknown> {
+  if (!log.outcome.ok) return { call_id: log.id, error: log.outcome.error };
+  const r = log.outcome.result;
+  return { call_id: log.id, verdict: r.verdict, explanation: r.explanation, working: r.working, implied: r.implied.map((i) => ({ label: i.label, value: i.value })) };
+}
+
+/** True when every figure passed to the tool equals a value of one of the cited claims. */
+export function isGrounded(log: ToolCallLog, cited: VerifiedClaim[]): boolean {
+  if (!log.outcome.ok || !isToolName(log.name)) return false;
+  const skip = new Set(structuralArgs(log.name as ToolName));
+  const allowed: number[] = [];
+  for (const c of cited) {
+    if (c.value !== null) allowed.push(c.value);
+    const t = normaliseClaim(c);
+    if (t) {
+      allowed.push(t.value);
+      if (t.range) allowed.push(t.range.low, t.range.high);
+    }
+  }
+  const figures: number[] = [];
+  for (const [k, v] of Object.entries(log.outcome.input)) {
+    if (skip.has(k) || v === null || v === undefined) continue;
+    if (typeof v === 'number') figures.push(v);
+    else if (Array.isArray(v)) figures.push(...v.filter((x): x is number => typeof x === 'number'));
+  }
+  return figures.length > 0 && figures.every((x) => allowed.some((a) => valuesClose(a, x)));
+}
+
+export function finaliseFindings(submitted: unknown[], input: AuditorInput, log: ToolCallLog[]): { findings: Finding[]; dropped: Dropped[] } {
+  const byId = new Map(input.claims.filter((c) => c.verification.status !== 'rejected').map((c) => [c.id, c]));
+  const findings: Finding[] = [];
+  const dropped: Dropped[] = [];
+  const usedCalls = new Set<number>();
+
+  for (const raw of submitted) {
+    const parsed = SubmittedFindingSchema.safeParse(raw);
+    if (!parsed.success) {
+      dropped.push({ submitted: raw, reason: 'invalid', detail: parsed.error.issues.map((i) => i.message).join('; ') });
+      continue;
+    }
+    const f: SubmittedFinding = parsed.data;
+    const cited = f.claim_ids.map((id) => byId.get(id));
+    if (cited.some((c) => !c)) {
+      dropped.push({ submitted: raw, reason: 'unknown_claim', detail: f.claim_ids.filter((id) => !byId.has(id)).join(', ') });
+      continue;
+    }
+    const claims = cited as VerifiedClaim[];
+
+    let verdict: Finding['verdict'] = f.verdict;
+    let grounded = false;
+    let tool: ToolName | undefined;
+    let working: string[] = [];
+    let implied: Finding['implied'] = [];
+    let explanation = f.explanation;
+    if (f.tool_call_id !== null) {
+      const call = log[f.tool_call_id];
+      if (!call || !call.outcome.ok) {
+        dropped.push({ submitted: raw, reason: 'unknown_tool_call', detail: String(f.tool_call_id) });
+        continue;
+      }
+      const r = call.outcome.result;
+      // The tool, not the model, decides whether the math holds.
+      if (r.verdict === 'consistent') {
+        dropped.push({ submitted: raw, reason: 'tool_says_consistent' });
+        continue;
+      }
+      if (r.verdict === 'unverifiable') {
+        dropped.push({ submitted: raw, reason: 'tool_unverifiable' });
+        continue;
+      }
+      if (usedCalls.has(call.id)) {
+        dropped.push({ submitted: raw, reason: 'duplicate' });
+        continue;
+      }
+      usedCalls.add(call.id);
+      verdict = r.verdict;
+      grounded = isGrounded(call, claims);
+      tool = r.tool;
+      working = r.working;
+      implied = r.implied;
+      explanation = r.explanation;
+    } else if (verdict !== 'aggressive') {
+      verdict = 'flag';
+    }
+
+    const dupOfRules = input.rules.findings.some((rf) => rf.category === f.category && rf.claimIds.some((id) => f.claim_ids.includes(id)));
+    if (dupOfRules) {
+      dropped.push({ submitted: raw, reason: 'duplicate' });
+      continue;
+    }
+
+    findings.push({
+      id: '',
+      category: f.category,
+      severity: assignSeverity({ origin: 'auditor', category: f.category, verdict, grounded }),
+      origin: 'auditor',
+      verdict,
+      title: f.title,
+      explanation,
+      claimIds: f.claim_ids,
+      pages: [...new Set(claims.map((c) => c.verification.page))].sort((a, b) => a - b),
+      ...(tool ? { tool } : {}),
+      working,
+      implied,
+      grounded,
+    });
+  }
+  return { findings, dropped };
+}
+
+export async function runAuditor(input: AuditorInput, api: StepApi): Promise<AuditorOutput> {
+  const calcDecls = Object.values(TOOLS).map((t) => t.decl);
+  const contents: Turn[] = [{ role: 'user', parts: [{ kind: 'text', text: auditorDataBlock(input) }] }];
+  const log: ToolCallLog[] = [];
+  let nudged = false;
+
+  for (let round = 0; round < AUDITOR_MAX_ROUNDS; round++) {
+    const last = round === AUDITOR_MAX_ROUNDS - 1;
+    const req: EngineRequest = {
+      agent: 'auditor',
+      system: AUDITOR_SYSTEM,
+      contents: [...contents],
+      tools: last ? [SUBMIT_FINDINGS] : [...calcDecls, SUBMIT_FINDINGS],
+      toolMode: last || nudged ? 'any' : 'auto',
+      temperature: AUDITOR_TEMPERATURE,
+    };
+    const res = await api.call(req);
+    if (res.functionCalls.length === 0) {
+      if (nudged) break;
+      nudged = true;
+      contents.push({ role: 'model', parts: [{ kind: 'text', text: res.text || '(no tool call)' }] });
+      contents.push({ role: 'user', parts: [{ kind: 'text', text: 'Call submit_findings now (an empty list if nothing new is wrong).' }] });
+      continue;
+    }
+    contents.push({ role: 'model', parts: res.functionCalls.map((fc): Part => ({ kind: 'functionCall', name: fc.name, args: fc.args })) });
+
+    const responses: Part[] = [];
+    let submit: FunctionCall | undefined;
+    for (const fc of res.functionCalls) {
+      if (fc.name === 'submit_findings') {
+        submit ??= fc;
+        continue;
+      }
+      const entry: ToolCallLog = { id: log.length, name: fc.name, args: fc.args, outcome: callTool(fc.name, fc.args) };
+      log.push(entry);
+      responses.push({ kind: 'functionResponse', name: fc.name, response: toolResponse(entry) });
+      api.partial({ kind: 'auditor_tool', name: fc.name, ok: entry.outcome.ok, verdict: entry.outcome.ok ? entry.outcome.result.verdict : 'error' });
+    }
+    if (submit) {
+      const list = Array.isArray(submit.args.findings) ? submit.args.findings : [];
+      const { findings, dropped } = finaliseFindings(list, input, log);
+      for (const f of findings) api.partial({ kind: 'finding', finding: f });
+      return { findings, toolCalls: log, dropped, rounds: round + 1, submitted: true };
+    }
+    contents.push({ role: 'user', parts: responses });
+  }
+  return { findings: [], toolCalls: log, dropped: [], rounds: AUDITOR_MAX_ROUNDS, submitted: false };
+}

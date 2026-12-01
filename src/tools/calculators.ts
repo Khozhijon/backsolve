@@ -180,6 +180,11 @@ export interface BottomUpInput {
   /** Purchases per year per customer (12 for a monthly subscription). */
   perYear: number;
   claimedMarket: number;
+  /**
+   * True when the slide itself writes the multiplication ("214,000 × $2,220 = $575M").
+   * Then it is arithmetic and REL_TOLERANCE applies, not the 3× estimate band.
+   */
+  explicitProduct?: boolean | null;
 }
 
 export function bottomUpMarket(i: BottomUpInput): ToolResult {
@@ -193,12 +198,17 @@ export function bottomUpMarket(i: BottomUpInput): ToolResult {
   const implied: Implied[] = [
     { key: 'implied_annual_spend', label: 'Annual spend per customer the claimed market needs', value: impliedPrice * i.perYear, unit: 'money', deckValue: i.price * i.perYear },
   ];
-  const verdict: Verdict = factor > BOTTOM_UP_MAX_GAP ? 'inconsistent' : 'consistent';
-  const explanation =
-    verdict === 'inconsistent'
-      ? `Customers × price × frequency gives ${fmtNum(computed)}, ${factor.toFixed(1)}× away from the claimed ${fmtNum(i.claimedMarket)}.`
-      : `Bottom-up math (${fmtNum(computed)}) is within ${BOTTOM_UP_MAX_GAP}× of the claimed market.`;
-  return { tool: 'bottom_up_market', verdict, working, result: { computed, factor }, implied, explanation, gap: relGap(i.claimedMarket, computed) };
+  const gap = relGap(i.claimedMarket, computed);
+  const off = i.explicitProduct ? gap > REL_TOLERANCE : factor > BOTTOM_UP_MAX_GAP;
+  const verdict: Verdict = off ? 'inconsistent' : 'consistent';
+  const explanation = !off
+    ? i.explicitProduct
+      ? `The written multiplication holds (${fmtNum(computed)}).`
+      : `Bottom-up math (${fmtNum(computed)}) is within ${BOTTOM_UP_MAX_GAP}× of the claimed market.`
+    : i.explicitProduct
+      ? `The slide's own multiplication gives ${fmtNum(computed)}, not ${fmtNum(i.claimedMarket)} (${fmtPct(gap)} off).`
+      : `Customers × price × frequency gives ${fmtNum(computed)}, ${factor.toFixed(1)}× away from the claimed ${fmtNum(i.claimedMarket)}.`;
+  return { tool: 'bottom_up_market', verdict, working, result: { computed, factor }, implied, explanation, gap };
 }
 
 // ---- unit_economics ----

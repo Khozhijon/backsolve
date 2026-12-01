@@ -150,3 +150,14 @@ describe('projection_shape', () => {
     expect(r.implied[0]?.value).toBeCloseTo(1.0); // doubling each year
   });
 });
+
+describe('bottom_up_market with a written multiplication', () => {
+  it('holds a stated product to rounding, not the 3× estimate band', () => {
+    // 214,000 × $2,220 = $475.08M, the slide says $575M (21% off).
+    const r = bottomUpMarket({ customers: 214_000, price: 2220, perYear: 1, claimedMarket: 575e6, explicitProduct: true });
+    expect(r.verdict).toBe('inconsistent');
+    expect(r.explanation).toMatch(/own multiplication/);
+    expect(bottomUpMarket({ customers: 214_000, price: 2220, perYear: 1, claimedMarket: 575e6 }).verdict).toBe('consistent');
+    expect(bottomUpMarket({ customers: 214_000, price: 2220, perYear: 1, claimedMarket: 475e6, explicitProduct: true }).verdict).toBe('consistent');
+  });
+});

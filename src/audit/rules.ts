@@ -82,6 +82,11 @@ class Picker {
     else {
       const undated = list.filter((tc) => !tc.t.period?.year);
       if (undated.length) list = undated;
+      else {
+        // A dated series (MRR by quarter): the latest period is the current value.
+        const latest = Math.max(...list.map((tc) => periodKey(tc.t)));
+        list = list.filter((tc) => periodKey(tc.t) === latest);
+      }
     }
     const first = list[0]!;
     const agree = list.every((tc) => {
@@ -94,6 +99,14 @@ class Picker {
     }
     return first;
   }
+}
+
+/** Sortable key for a period: year, then month (quarter and half map to their last month). */
+function periodKey(t: TypedValue): number {
+  const p = t.period;
+  if (!p?.year) return 0;
+  const month = p.month ?? (p.quarter ? p.quarter * 3 : p.half ? p.half * 6 : 12);
+  return p.year * 100 + month;
 }
 
 const MONEY = new Set(['usd', 'eur', 'gbp']);
