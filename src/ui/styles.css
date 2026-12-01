@@ -36,7 +36,9 @@ h1, h2, h3 { line-height: 1.2; }
 .link { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
 
 .drop { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; text-align: center; padding: 40px 16px; border: 2px dashed var(--line); border-radius: 10px; background: var(--card); cursor: pointer; }
-.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop { position: relative; }
+/* Visually hidden but still in the accessibility tree and keyboard-focusable. */
+.drop input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .samples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
 .recent ul { padding-left: 18px; }
 
@@ -89,3 +91,9 @@ details pre { background: var(--paper); padding: 8px 10px; border-radius: 6px; w
   .step { grid-template-columns: 24px 1fr; }
   .step .small { grid-column: 2; }
 }
+
+.trace { margin: 16px 0; }
+.trace-wrap { overflow-x: auto; }
+.trace table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+.trace th, .trace td { text-align: left; padding: 4px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
+.trace tr.error td { color: var(--high, #b42318); }

@@ -69,8 +69,10 @@ export const fmtNum = (x: number) => {
   if (a >= 1e9) return `${+(x / 1e9).toFixed(2)}B`;
   if (a >= 1e6) return `${+(x / 1e6).toFixed(2)}M`;
   if (a >= 1e4) return `${+(x / 1e3).toFixed(1)}K`;
-  return `${+x.toFixed(2)}`;
+  return x.toLocaleString('en-US', { maximumFractionDigits: 2 });
 };
+/** Money in explanations: $2.1M, −$150K. Counts keep fmtNum. */
+export const fmtUsd = (x: number) => `${x < 0 ? '−' : ''}$${fmtNum(Math.abs(x))}`;
 
 // ---- growth_rate ----
 
@@ -139,18 +141,18 @@ export function marketFunnel(i: FunnelInput): ToolResult {
   const implied: Implied[] = [];
   const problems: string[] = [];
   if (tam != null && sam != null) {
-    working.push(`SAM ÷ TAM = ${fmtNum(sam)} ÷ ${fmtNum(tam)} = ${fmtPct(sam / tam)}`);
+    working.push(`SAM ÷ TAM = ${fmtUsd(sam)} ÷ ${fmtUsd(tam)} = ${fmtPct(sam / tam)}`);
     result.samShareOfTam = sam / tam;
-    if (sam > tam) problems.push(`SAM (${fmtNum(sam)}) is larger than TAM (${fmtNum(tam)}).`);
+    if (sam > tam) problems.push(`SAM (${fmtUsd(sam)}) is larger than TAM (${fmtUsd(tam)}).`);
   }
   if (sam != null && som != null) {
     const share = som / sam;
-    working.push(`SOM ÷ SAM = ${fmtNum(som)} ÷ ${fmtNum(sam)} = ${fmtPct(share)}`);
+    working.push(`SOM ÷ SAM = ${fmtUsd(som)} ÷ ${fmtUsd(sam)} = ${fmtPct(share)}`);
     result.somShareOfSam = share;
     implied.push({ key: 'som_share_of_sam', label: 'Share of SAM the SOM implies', value: share, unit: 'ratio' });
-    if (som > sam) problems.push(`SOM (${fmtNum(som)}) is larger than SAM (${fmtNum(sam)}).`);
+    if (som > sam) problems.push(`SOM (${fmtUsd(som)}) is larger than SAM (${fmtUsd(sam)}).`);
   } else if (tam != null && som != null && som > tam) {
-    problems.push(`SOM (${fmtNum(som)}) is larger than TAM (${fmtNum(tam)}).`);
+    problems.push(`SOM (${fmtUsd(som)}) is larger than TAM (${fmtUsd(tam)}).`);
   }
   if (problems.length) {
     return { tool: 'market_funnel', verdict: 'inconsistent', working, result, implied, explanation: problems.join(' ') };
@@ -193,7 +195,7 @@ export function bottomUpMarket(i: BottomUpInput): ToolResult {
   }
   const computed = i.customers * i.price * i.perYear;
   const factor = Math.max(computed / i.claimedMarket, i.claimedMarket / computed);
-  const working = [`${fmtNum(i.customers)} customers × ${fmtNum(i.price)} × ${i.perYear}/yr = ${fmtNum(computed)}`, `claimed: ${fmtNum(i.claimedMarket)} (${factor.toFixed(1)}× apart)`];
+  const working = [`${fmtNum(i.customers)} customers × ${fmtUsd(i.price)} × ${i.perYear}/yr = ${fmtUsd(computed)}`, `claimed: ${fmtUsd(i.claimedMarket)} (${factor.toFixed(1)}× apart)`];
   const impliedPrice = i.claimedMarket / (i.customers * i.perYear);
   const implied: Implied[] = [
     { key: 'implied_annual_spend', label: 'Annual spend per customer the claimed market needs', value: impliedPrice * i.perYear, unit: 'money', deckValue: i.price * i.perYear },
@@ -203,11 +205,11 @@ export function bottomUpMarket(i: BottomUpInput): ToolResult {
   const verdict: Verdict = off ? 'inconsistent' : 'consistent';
   const explanation = !off
     ? i.explicitProduct
-      ? `The written multiplication holds (${fmtNum(computed)}).`
-      : `Bottom-up math (${fmtNum(computed)}) is within ${BOTTOM_UP_MAX_GAP}× of the claimed market.`
+      ? `The written multiplication holds (${fmtUsd(computed)}).`
+      : `Bottom-up math (${fmtUsd(computed)}) is within ${BOTTOM_UP_MAX_GAP}× of the claimed market.`
     : i.explicitProduct
-      ? `The slide's own multiplication gives ${fmtNum(computed)}, not ${fmtNum(i.claimedMarket)} (${fmtPct(gap)} off).`
-      : `Customers × price × frequency gives ${fmtNum(computed)}, ${factor.toFixed(1)}× away from the claimed ${fmtNum(i.claimedMarket)}.`;
+      ? `The slide's own multiplication gives ${fmtUsd(computed)}, not ${fmtUsd(i.claimedMarket)} (${fmtPct(gap)} off).`
+      : `Customers × price × frequency gives ${fmtUsd(computed)}, ${factor.toFixed(1)}× away from the claimed ${fmtUsd(i.claimedMarket)}.`;
   return { tool: 'bottom_up_market', verdict, working, result: { computed, factor }, implied, explanation, gap };
 }
 
@@ -234,8 +236,8 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
   const ltvNoMargin = i.arpuMonthly / i.churnMonthly;
   const working = [
     gm != null
-      ? `LTV = ARPU × gross margin ÷ monthly churn = ${fmtNum(i.arpuMonthly)} × ${fmtPct(gm, 0)} ÷ ${fmtPct(i.churnMonthly)} = ${fmtNum(ltv)}`
-      : `LTV = ARPU ÷ monthly churn = ${fmtNum(i.arpuMonthly)} ÷ ${fmtPct(i.churnMonthly)} = ${fmtNum(ltv)} (no gross margin given)`,
+      ? `LTV = ARPU × gross margin ÷ monthly churn = ${fmtUsd(i.arpuMonthly)} × ${fmtPct(gm, 0)} ÷ ${fmtPct(i.churnMonthly)} = ${fmtUsd(ltv)}`
+      : `LTV = ARPU ÷ monthly churn = ${fmtUsd(i.arpuMonthly)} ÷ ${fmtPct(i.churnMonthly)} = ${fmtUsd(ltv)} (no gross margin given)`,
   ];
   const result: Record<string, number> = { ltv };
   const implied: Implied[] = [];
@@ -249,8 +251,8 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
       const noMargin = gm != null && relGap(i.claimedLtv, ltvNoMargin) <= REL_TOLERANCE;
       problems.push(
         noMargin
-          ? `The deck's LTV (${fmtNum(i.claimedLtv)}) matches ARPU ÷ churn without gross margin; with ${fmtPct(gm!, 0)} margin it is ${fmtNum(ltv)}.`
-          : `The deck's LTV is ${fmtNum(i.claimedLtv)}; its own inputs give ${fmtNum(ltv)}.`,
+          ? `The deck's LTV (${fmtUsd(i.claimedLtv)}) matches ARPU ÷ churn without gross margin; with ${fmtPct(gm!, 0)} margin it is ${fmtUsd(ltv)}.`
+          : `The deck's LTV is ${fmtUsd(i.claimedLtv)}; its own inputs give ${fmtUsd(ltv)}.`,
       );
     }
   }
@@ -260,13 +262,13 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
     const payback = i.cac / (i.arpuMonthly * margin);
     result.ltvCac = ratio;
     result.paybackMonths = payback;
-    working.push(`LTV:CAC = ${fmtNum(ltv)} ÷ ${fmtNum(i.cac)} = ${ratio.toFixed(1)}×`);
-    working.push(`CAC payback = ${fmtNum(i.cac)} ÷ (${fmtNum(i.arpuMonthly)} × ${fmtPct(margin, 0)}) = ${payback.toFixed(1)} months`);
+    working.push(`LTV:CAC = ${fmtUsd(ltv)} ÷ ${fmtUsd(i.cac)} = ${ratio.toFixed(1)}×`);
+    working.push(`CAC payback = ${fmtUsd(i.cac)} ÷ (${fmtUsd(i.arpuMonthly)} × ${fmtPct(margin, 0)}) = ${payback.toFixed(1)} months`);
     if (i.claimedLtvCac != null) {
       // Backsolve: the churn the claimed ratio needs.
       const neededChurn = (i.arpuMonthly * margin) / (i.claimedLtvCac * i.cac);
       implied.push({ key: 'implied_churn_monthly', label: `Monthly churn the claimed ${i.claimedLtvCac}× LTV:CAC needs`, value: neededChurn, unit: 'ratio', deckValue: i.churnMonthly });
-      working.push(`churn needed for ${i.claimedLtvCac}× = ${fmtNum(i.arpuMonthly)} × ${fmtPct(margin, 0)} ÷ (${i.claimedLtvCac} × ${fmtNum(i.cac)}) = ${fmtPct(neededChurn, 2)}`);
+      working.push(`churn needed for ${i.claimedLtvCac}× = ${fmtUsd(i.arpuMonthly)} × ${fmtPct(margin, 0)} ÷ (${i.claimedLtvCac} × ${fmtUsd(i.cac)}) = ${fmtPct(neededChurn, 2)}`);
       const g = relGap(i.claimedLtvCac, ratio);
       gap = Math.max(gap ?? 0, g);
       if (g > REL_TOLERANCE) {
@@ -308,7 +310,7 @@ export function runway(i: RunwayInput): ToolResult {
   }
   const months = i.cash / burn;
   const neededBurn = i.cash / i.claimedMonths;
-  const working = [`runway = ${fmtNum(i.cash)} ÷ ${fmtNum(burn)}/month = ${months.toFixed(1)} months`];
+  const working = [`runway = ${fmtUsd(i.cash)} ÷ ${fmtUsd(burn)}/month = ${months.toFixed(1)} months`];
   const implied: Implied[] = [{ key: 'implied_monthly_burn', label: `Monthly burn that ${i.claimedMonths} months of runway needs`, value: neededBurn, unit: 'money', deckValue: burn }];
   const off = Math.abs(i.claimedMonths - months) > RUNWAY_TOLERANCE_MONTHS && relGap(i.claimedMonths, months) > REL_TOLERANCE;
   return {
@@ -318,7 +320,7 @@ export function runway(i: RunwayInput): ToolResult {
     result: { months },
     implied,
     explanation: off
-      ? `The deck claims ${i.claimedMonths} months; ${fmtNum(i.cash)} at ${fmtNum(burn)}/month lasts ${months.toFixed(1)}. The claim needs burn of ${fmtNum(neededBurn)}/month.`
+      ? `The deck claims ${i.claimedMonths} months; ${fmtUsd(i.cash)} at ${fmtUsd(burn)}/month lasts ${months.toFixed(1)}. The claim needs burn of ${fmtUsd(neededBurn)}/month.`
       : `Runway of ${months.toFixed(1)} months agrees with the claim.`,
     gap: relGap(i.claimedMonths, months),
   };
@@ -351,17 +353,17 @@ export function revenueMath(i: RevenueInput): ToolResult {
     const annual = i.mrr * 12;
     const g = relGap(i.arr, annual);
     gap = g;
-    working.push(`MRR × 12 = ${fmtNum(i.mrr)} × 12 = ${fmtNum(annual)}; ARR stated ${fmtNum(i.arr)} (${fmtPct(g)} apart)`);
+    working.push(`MRR × 12 = ${fmtUsd(i.mrr)} × 12 = ${fmtUsd(annual)}; ARR stated ${fmtUsd(i.arr)} (${fmtPct(g)} apart)`);
     result.mrrTimes12 = annual;
     implied.push({ key: 'implied_mrr', label: 'MRR the stated ARR implies', value: i.arr / 12, unit: 'money', deckValue: i.mrr });
-    if (g > CONSISTENCY_BAND) problems.push(`ARR ${fmtNum(i.arr)} and MRR ${fmtNum(i.mrr)} (× 12 = ${fmtNum(annual)}) disagree by ${fmtPct(g)}.`);
+    if (g > CONSISTENCY_BAND) problems.push(`ARR ${fmtUsd(i.arr)} and MRR ${fmtUsd(i.mrr)} (× 12 = ${fmtUsd(annual)}) disagree by ${fmtPct(g)}.`);
   }
   if (i.users != null && i.conversion != null && i.priceMonthly != null && i.claimedMonthlyRevenue != null) {
     checked = true;
     const computed = i.users * i.conversion * i.priceMonthly;
     const g = relGap(i.claimedMonthlyRevenue, computed);
     gap = Math.max(gap ?? 0, g);
-    working.push(`users × conversion × price = ${fmtNum(i.users)} × ${fmtPct(i.conversion)} × ${fmtNum(i.priceMonthly)} = ${fmtNum(computed)}/month`);
+    working.push(`users × conversion × price = ${fmtNum(i.users)} × ${fmtPct(i.conversion)} × ${fmtUsd(i.priceMonthly)} = ${fmtUsd(computed)}/month`);
     result.computedMonthlyRevenue = computed;
     implied.push({
       key: 'implied_conversion',
@@ -370,7 +372,7 @@ export function revenueMath(i: RevenueInput): ToolResult {
       unit: 'ratio',
       deckValue: i.conversion,
     });
-    if (g > REL_TOLERANCE) problems.push(`Users × conversion × price gives ${fmtNum(computed)}/month, not the claimed ${fmtNum(i.claimedMonthlyRevenue)}.`);
+    if (g > REL_TOLERANCE) problems.push(`Users × conversion × price gives ${fmtUsd(computed)}/month, not the claimed ${fmtUsd(i.claimedMonthlyRevenue)}.`);
   }
   if (!checked) return unverifiable('revenue_math', 'Needs MRR and ARR, or users, conversion, price and claimed revenue.');
   return {

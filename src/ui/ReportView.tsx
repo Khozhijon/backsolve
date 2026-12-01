@@ -3,6 +3,7 @@ import type { RunResult } from '../orchestrator/runner';
 import type { Report } from '../pipeline/pipeline';
 import type { Finding } from '../schema/finding';
 import { fmtImplied, fmtMs, fmtPages, plural } from './format';
+import { TraceView } from './TraceView';
 
 type Audience = 'investor' | 'founder';
 
@@ -156,6 +157,8 @@ export function ReportView({ report, run, engineNote, fromCache, onBack }: { rep
           </ul>
         </details>
       )}
+
+      <TraceView run={run} />
     </section>
   );
 }

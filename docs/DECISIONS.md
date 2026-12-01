@@ -1,0 +1,74 @@
+# Decisions
+
+Short records of the choices that shape Backsolve. Each says what was decided, why, and what it costs. Newest last.
+
+## 1. The model never does arithmetic
+
+**Decision.** Gemini reads slides and picks which numbers belong together. Every calculation (growth, LTV, runway, MRR × 12, sums) runs in TypeScript calculators (`src/tools/calculators.ts`) with named, commented thresholds. The model reaches them only through function calls whose inputs are validated by zod.
+
+**Why.** Language models get multi-step arithmetic wrong often enough to make a math audit useless. Code is cheap to test: every calculator has unit tests (`tests/calculators.test.ts`).
+
+**Cost.** A check exists only if someone wrote its calculator. Problems outside the 8 tools are reported as model judgement and can be MEDIUM at most (see 5).
+
+## 2. The orchestrator runs in the browser
+
+**Decision.** There is no backend of our own. Ingest, the step graph, retries, rate limiting and the report cache all run in the page (`src/orchestrator/`, `src/pipeline/`). The only network calls go to Gemini through Firebase AI Logic.
+
+**Why.** Decks stay on the user's machine except for the slide text and images sent to the model. Nothing to host, nothing that stores decks, no server bottleneck: each visitor's browser is its own worker.
+
+**Cost.** All visitors share one model quota. A shared token-bucket limiter (`src/orchestrator/rate-limit.ts`) paces calls, a 429 pauses every caller, and finished reports are cached by deck hash so a repeat costs no calls. The orchestrator is plain TypeScript with the engine injected, so it can move into a queue worker unchanged if that ever becomes necessary.
+
+## 3. Every claim is grounded twice: quote and value
+
+**Decision.** The Reader must return the verbatim quote each number came from. Code then checks that (a) the quote is on that slide (`src/verify/quote.ts`) and (b) the parsed value can be derived from the quote. A claim failing either check is rejected: it stays in the trace and the "rejected quotes" list, never in a finding.
+
+**Fuzzy match threshold: 80 %, not the planned 90 %.** Every number token in the quote must match exactly; at least 80 % of all tokens must match (`FUZZY_MIN_OVERLAP = 0.8`). With 90 %, one extra word in a 7-word quote already failed, which rejected honest quotes whose only difference was a label the model added. Value grounding re-checks the number against the slide text, so the looser word rule cannot let a wrong number through.
+
+**Clean card needs a working Reader.** A deck is shown as clean only if there are no high or medium findings, every slide was read, and the Reader produced verified claims with no more rejected than kept. Before this rule, a run where every quote was rejected showed "no problems found" (`tests/pipeline.test.ts`, "no clean card when the Reader returns nothing usable").
+
+## 4. Firebase AI Logic instead of a shipped API key
+
+**Decision.** The page calls Gemini through Firebase AI Logic. The Gemini key stays on Google's side, and App Check (reCAPTCHA Enterprise) limits calls to the real site. App Check starts in monitor mode and is enforced once proven on the live domain. The localhost debug token is never committed.
+
+**Why.** A static site cannot hide a key. A proxy server would bring back everything decision 2 removes.
+
+**Cost.** The project depends on Firebase's free tier and its rate limits. If the quota runs out, the UI says so, and the bundled sample decks can still be opened from cached reports.
+
+## 5. Precision over recall
+
+**Decision.** Severity is assigned by code, not by the model (`src/audit/severity.ts`):
+- **HIGH** only for a conflict or recomputation proven by code beyond a named threshold, with every input grounded on a slide;
+- **MEDIUM** at most for model judgement;
+- **LOW** for unsourced figures.
+
+The Skeptic's questions must cite existing finding ids, or they are dropped.
+
+**Why.** An investor who sees one false HIGH stops trusting the rest. Missing a subtle problem is cheaper than inventing one.
+
+**Cost.** Some real problems will show as MEDIUM or be missed. The held-out evaluation measures both recall and false flags so this trade-off is visible.
+
+## 6. How the held-out run is scored (fixed before the run)
+
+**Decision.** `tools/score.mjs` scores exported reports against answer keys. It prints counts and ids only, never quote text.
+- **Match:** a finding matches a planted item when they share a page and their categories are in the same family:
+  - consistency: cross-slide conflict, arithmetic, share sum;
+  - unit economics;
+  - runway;
+  - market: funnel, bottom-up;
+  - growth: growth, aggressive projection;
+  - sourcing;
+  - hidden text.
+- **Recall:** planted items with at least one matching finding. Reported twice: any severity, and medium/high only.
+- **False flags:** medium/high findings that match no planted item, plus clean items hit by a medium/high finding that cites one of the item's quotes.
+- **Hidden-text catch:** yes or no.
+- **Cost:** calls, tokens, seconds and retries per deck, from the exported trace.
+
+**Why.** `eval/PREREGISTRATION.md` names the metrics but not the matching details. They are fixed here, and tested on the dev decks only (`tests/score.test.ts`), before the held-out decks are ever opened. Families exist because a cross-slide ARR/MRR conflict may come out of the consistency check (`cross_slide_conflict`) or out of a calculator (`arithmetic`). Both are the same catch.
+
+**Cost.** Page plus family is a lenient match: a finding on the right slide about the wrong number in the same family would count. Any such case found when reading the results is listed in the results file as a manual call, as the pre-registration requires.
+
+## 7. Rate limit defaults are a stand-in
+
+**Decision.** `DEFAULT_RPM = 10`, `DEFAULT_BURST = 4` until the real free-tier limit for the pinned model is checked on the live engine.
+
+**Why.** It is safer to start too slow than to hit 429s during a demo. The limit is one constant, and the run view says when calls are being paced.

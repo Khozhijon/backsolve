@@ -125,7 +125,7 @@ export function App() {
                   onFile(e.dataTransfer?.files[0]);
                 }}
               >
-                <input type="file" accept="application/pdf,.pdf" onChange={(e) => onFile((e.target as HTMLInputElement).files?.[0])} />
+                <input type="file" accept="application/pdf,.pdf" aria-label="Choose a pitch deck PDF" onChange={(e) => onFile((e.target as HTMLInputElement).files?.[0])} />
                 <strong>{phase.kind === 'loading' ? `Reading ${phase.name}…` : 'Drop a pitch deck (PDF) here or choose a file'}</strong>
                 <span class="muted small">Up to 30 slides. The PDF is read in your browser; only slide text and images go to the model.</span>
               </label>
