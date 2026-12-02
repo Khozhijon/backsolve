@@ -254,7 +254,7 @@ export async function runAuditor(input: AuditorInput, api: StepApi): Promise<Aud
       contents.push({ role: 'user', parts: [{ kind: 'text', text: 'Call submit_findings now (an empty list if nothing new is wrong).' }] });
       continue;
     }
-    contents.push({ role: 'model', parts: res.functionCalls.map((fc): Part => ({ kind: 'functionCall', name: fc.name, args: fc.args })) });
+    contents.push({ role: 'model', parts: res.functionCalls.map((fc): Part => ({ kind: 'functionCall', name: fc.name, args: fc.args, ...(fc.thoughtSignature ? { thoughtSignature: fc.thoughtSignature } : {}) })) });
 
     const responses: Part[] = [];
     let submit: FunctionCall | undefined;

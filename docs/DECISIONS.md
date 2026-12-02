@@ -34,6 +34,12 @@ Short records of the choices that shape Backsolve. Each says what was decided, w
 
 **Cost.** The project depends on Firebase's free tier and its rate limits. If the quota runs out, the UI says so, and the bundled sample decks can still be opened from cached reports.
 
+**Model, pinned.** `gemini-3.8-flash` (stable since 2 Sep 2026, Gemini Developer API, free tier), set in `src/engine/firebase.ts`. A floating alias or a model that Google reroutes (the 2.5 models are rerouted from 1 Dec 2026) could change behaviour between the dev run and the held-out run. `temperature` is not sent: Gemini 3.x ignores it. Thinking tokens count as output tokens in the trace.
+
+**What the engine adds to the model's turns.** Gemini 3 attaches a `thoughtSignature` to each function call and wants it back with that call; it is carried through `FunctionCall` and the Auditor's history. Tool results go back in a `function` turn. Errors are mapped to our kinds: 429 with a retry hint is `rate_limit`, a daily-quota 429 is `quota` (never retried), 5xx is `server`, 400 goes to the repair path, 401/403 is `auth`, a safety block is `safety`.
+
+**App Check state (2 Dec).** The Firebase AI Logic setup wizard switches App Check to "Basic - Enforced" by itself, so a call without a valid token is refused with 401. The code supports a reCAPTCHA Enterprise key (`RECAPTCHA_ENTERPRISE_SITE_KEY` in `src/engine/firebase-config.ts`, debug provider on localhost); with no key it runs without App Check. See the build log for which way the project went.
+
 ## 5. Precision over recall
 
 **Decision.** Severity is assigned by code, not by the model (`src/audit/severity.ts`):

@@ -9,9 +9,10 @@ export interface EngineChoice {
 }
 
 /**
- * Engines this build can run. Live Gemini (Firebase AI Logic) is added here
- * once its API is enabled for the project. The scripted engine exists only in
- * `npm run dev`; the production bundle does not contain it.
+ * Engines this build can run: live Gemini through Firebase AI Logic, and in
+ * `npm run dev` also the scripted stand-in (listed first there, so a dev
+ * session does not spend quota by accident). The production bundle does not
+ * contain the scripted engine.
  */
 export function engineChoices(): EngineChoice[] {
   const out: EngineChoice[] = [];
@@ -23,5 +24,11 @@ export function engineChoices(): EngineChoice[] {
       create: async () => (await import('../dev/scripted')).scriptedDemo(),
     });
   }
+  out.push({
+    id: 'firebase',
+    label: 'Gemini (live)',
+    note: 'Slide text and the images of image-only slides go to Gemini through Firebase AI Logic. On the free tier Google may use inputs to improve its products: use the samples or non-confidential decks.',
+    create: async () => (await import('../engine/firebase-init')).createFirebaseEngine(),
+  });
   return out;
 }

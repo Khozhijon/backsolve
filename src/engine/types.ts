@@ -10,7 +10,7 @@ export type AgentName = 'reader' | 'auditor' | 'skeptic' | 'health';
 export type Part =
   | { kind: 'text'; text: string }
   | { kind: 'image'; mimeType: 'image/jpeg' | 'image/png'; base64: string }
-  | { kind: 'functionCall'; name: string; args: Record<string, unknown> }
+  | { kind: 'functionCall'; name: string; args: Record<string, unknown>; thoughtSignature?: string }
   | { kind: 'functionResponse'; name: string; response: Record<string, unknown> };
 
 export interface Turn {
@@ -44,6 +44,8 @@ export interface EngineRequest {
 export interface FunctionCall {
   name: string;
   args: Record<string, unknown>;
+  /** Opaque token Gemini 3 models attach to a function call; it must be sent back with that call. */
+  thoughtSignature?: string;
 }
 
 export interface Usage {
