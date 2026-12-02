@@ -114,6 +114,8 @@ details pre { background: var(--paper); padding: 8px 10px; border-radius: 6px; w
 .slide-dialog::backdrop { background: rgba(20, 22, 25, 0.6); }
 .slide-big { margin: 0; }
 .slide-big figcaption { margin-top: 6px; display: flex; justify-content: space-between; gap: 12px; }
+.slide-nav { display: flex; gap: 14px; }
+.link:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 
 /* Dev-only eval runner */
 .eval-form { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 12px 0; }

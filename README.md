@@ -75,6 +75,8 @@ npm run build
 
 Evaluation run: `npm run dev`, open `http://localhost:5173/backsolve/?eval`, pick the engine, deck set and run label, then score with `node tools/score.mjs --keys fixtures/decks --results eval/results/dev/<run>` (dev only: the page and the save endpoint are not in the production build).
 
+Something not working in your browser? Open `?health` on the app's address: it checks SHA-256, canvas, IndexedDB and the PDF reader locally, with no network and no deck read.
+
 The sample decks in `fixtures/decks/` are fictional, with answer keys. Rebuild them with `node tools/build-fixtures.mjs`, and check every answer-key quote against the PDF with `node tools/check-answer-keys.mjs fixtures/decks`.
 
 ## Privacy

@@ -43,10 +43,18 @@ export function FindingSlides({ finding, claims, slides }: { finding: Finding; c
     dialog.current?.showModal();
   };
   const big = open !== undefined ? slides.deck.pages[open - 1] : undefined;
+  // Arrow keys and the buttons step through the slides shown for this finding only.
+  const shown = pages.slice(0, MAX_THUMBS);
+  const step = (by: number) => {
+    if (open === undefined) return;
+    const next = shown[shown.indexOf(open) + by];
+    if (next !== undefined) setOpen(next);
+  };
+  const index = open !== undefined ? shown.indexOf(open) : -1;
 
   return (
     <div class="thumbs">
-      {pages.slice(0, MAX_THUMBS).map((n) => {
+      {shown.map((n) => {
         const page = slides.deck.pages[n - 1]!;
         const marks = boxes.get(n) ?? [];
         return (
@@ -64,6 +72,12 @@ export function FindingSlides({ finding, claims, slides }: { finding: Finding; c
         class="slide-dialog"
         aria-label={open !== undefined ? `Slide ${open}, enlarged` : 'Slide'}
         onClose={() => setOpen(undefined)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') step(-1);
+          else if (e.key === 'ArrowRight') step(1);
+          else return;
+          e.preventDefault();
+        }}
         // A click on the backdrop (the dialog element itself, outside its content) closes it.
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
       >
@@ -71,10 +85,18 @@ export function FindingSlides({ finding, claims, slides }: { finding: Finding; c
           <figure class="slide-big">
             <SlideFrame src={slides.thumbs.get(open)!} width={big.width} height={big.height} marks={boxes.get(open) ?? []} alt={`Slide ${open}, enlarged`} />
             <figcaption class="muted small">
-              {caption(open, boxes.get(open) ?? [])}{' '}
-              <button type="button" class="link" onClick={() => dialog.current?.close()}>
-                Close
-              </button>
+              <span>{caption(open, boxes.get(open) ?? [])}</span>
+              <span class="slide-nav">
+                <button type="button" class="link" disabled={index <= 0} onClick={() => step(-1)} aria-label="Previous slide">
+                  ← Previous
+                </button>
+                <button type="button" class="link" disabled={index < 0 || index >= shown.length - 1} onClick={() => step(1)} aria-label="Next slide">
+                  Next →
+                </button>
+                <button type="button" class="link" onClick={() => dialog.current?.close()}>
+                  Close
+                </button>
+              </span>
             </figcaption>
           </figure>
         )}
