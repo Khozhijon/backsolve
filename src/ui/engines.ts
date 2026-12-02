@@ -1,3 +1,4 @@
+import { GEMINI_MODEL } from '../engine/firebase';
 import type { Engine } from '../engine/types';
 
 export interface EngineChoice {
@@ -28,8 +29,8 @@ export function engineChoices(): EngineChoice[] {
     out.push({
       id: 'firebase-pinned',
       label: 'Gemini (live, pinned model, no fallback)',
-      note: 'For the pre-registered evaluation run: always gemini-3.8-flash, never another model.',
-      create: async () => (await import('../engine/firebase-init')).createFirebaseEngine(['gemini-3.8-flash']),
+      note: `For the pre-registered evaluation run: always ${GEMINI_MODEL}, never another model.`,
+      create: async () => (await import('../engine/firebase-init')).createFirebaseEngine([GEMINI_MODEL]),
     });
   }
   out.push({

@@ -2,7 +2,9 @@
 
 **The math audit for pitch decks.** Drop a deck PDF. AI agents trace every number to its slide, code recomputes the math, and the slides are checked against each other. The report lists what does not add up, shows what the deck's own numbers imply, and gives the question an investor will ask about each problem.
 
-> **Draft (1 Dec 2026).** The live Gemini engine, the demo link and the held-out evaluation numbers are added later this week. Until then the app runs on a scripted engine in development only.
+> **Draft (2 Dec 2026).** The live Gemini engine works (first real audit on 2 Dec). The demo link and the held-out evaluation numbers are added later this week.
+
+> **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real answers, so they always work and cost nothing.
 
 ## What it does
 
@@ -55,10 +57,13 @@ Why it is built this way: [docs/DECISIONS.md](docs/DECISIONS.md).
 | Auditor fails | Rules findings are still reported; the report says what was not checked | `tests/pipeline.test.ts` |
 | Reader returns nothing usable | No clean card; the report explains why | `tests/pipeline.test.ts` |
 | Same deck audited again | Served from cache, 0 calls | `tests/cache.test.ts` |
+| Free daily quota of a model used up | Next model is tried; if none is left the run says so; samples replay recordings | `tests/firebase-engine.test.ts`, `tests/recording.test.ts`, `tests/golden.test.ts` |
 
 ## Evaluation
 
 The held-out set (3 fictional decks, 19 planted issues, 23 clean items including traps) was written by a subagent with no access to the code. It was committed before any prompt existed: see [eval/PREREGISTRATION.md](eval/PREREGISTRATION.md). It runs once, on the frozen pipeline, with the live engine. Scoring is by `tools/score.mjs`, with rules fixed in decision 6. Ablation: rules only → + Reader → + Auditor → + Skeptic.
+
+Because of the free-tier limit, each deck is run live **once**, and every model answer is recorded. The ablation rows replay that record (the configurations are prefixes of the full pipeline, so they ask the same questions); nothing is asked twice and the replay makes no live call (`tests/recording.test.ts`). The run uses one pinned model with no fallback and may take two days of quota. See decision 8 and the amendments in the pre-registration.
 
 | Config | Recall | Recall (medium/high) | False flags | Hidden text | Calls / deck | Seconds / deck |
 |---|---|---|---|---|---|---|

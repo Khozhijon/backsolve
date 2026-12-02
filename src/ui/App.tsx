@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import lessonmoorUrl from '../../fixtures/decks/lessonmoor/deck.pdf?url';
 import platewrenUrl from '../../fixtures/decks/platewren/deck.pdf?url';
 import siltbeaconUrl from '../../fixtures/decks/siltbeacon/deck.pdf?url';
+import { noLiveEngine, RecordingEngine } from '../engine/recording';
 import { browserCache, type CachedAudit, type CacheKeyParts } from '../cache/report-cache';
 import { TokenBucket } from '../orchestrator/rate-limit';
 import type { RunResult } from '../orchestrator/runner';
 import { auditDeck, type Report } from '../pipeline/pipeline';
 import { PIPELINE_VERSION } from '../version';
 import { engineChoices, type EngineChoice } from './engines';
+import { loadGolden } from './golden';
 import { loadDeckFile, loadSample, type LoadedDeck } from './load-deck';
 import { ReportView } from './ReportView';
 import { initialRunState, reduceRun, RunView, type RunState } from './RunView';
@@ -51,22 +53,26 @@ export function App() {
     return () => clearInterval(t);
   }, [phase.kind]);
 
-  async function start(load: () => Promise<LoadedDeck>, name: string) {
+  /** `sample`: the id of a bundled sample deck; when a recording of real answers exists for it, it is replayed instead of calling the model. */
+  async function start(load: () => Promise<LoadedDeck>, name: string, sample?: string) {
     if (!engine) return;
     setPhase({ kind: 'loading', name });
     try {
       const { deck, images, thumbs } = await load();
       setSlides(undefined);
       void thumbs.then((t) => setSlides({ deck, thumbs: t }));
-      const eng = await engine.create();
-      const opts = { asOfYear: new Date().getFullYear(), ...(images.size ? { images } : {}) };
-      const parts: CacheKeyParts = { sha256: deck.sha256, engine: eng.id, model: eng.model, pipelineVersion: PIPELINE_VERSION, opts };
+      const golden = sample ? await loadGolden(sample) : undefined;
+      const eng = golden ? new RecordingEngine(noLiveEngine('firebase', golden.model), golden.recording) : await engine.create();
+      const note = golden ? `Replayed from a recording of real answers by ${golden.model} (${golden.recordedAt.slice(0, 10)}). No live call was made; a deck you upload is audited live.` : engine.note;
+      // A replay uses the year it was recorded in: the year is part of the requests, and judging runs into 2027.
+      const opts = { asOfYear: golden ? new Date(golden.recordedAt).getFullYear() : new Date().getFullYear(), ...(images.size ? { images } : {}) };
+      const parts: CacheKeyParts = { sha256: deck.sha256, engine: golden ? `replay:${eng.id}` : eng.id, model: eng.model, pipelineVersion: PIPELINE_VERSION, opts };
       const hit = await cache.get(parts);
       if (hit) {
-        setPhase({ kind: 'report', report: hit.report, run: hit.run, fromCache: true, engineNote: engine.note });
+        setPhase({ kind: 'report', report: hit.report, run: hit.run, fromCache: true, engineNote: note });
         return;
       }
-      let state = initialRunState(deck.name, deck.pageCount, engine.label, Date.now());
+      let state = initialRunState(deck.name, deck.pageCount, golden ? `Recording (${golden.model})` : engine.label, Date.now());
       setPhase({ kind: 'running', state });
       abort.current = new AbortController();
       const { report, run } = await auditDeck(deck, eng, opts, {
@@ -83,7 +89,7 @@ export function App() {
         return;
       }
       await cache.put(parts, report, run);
-      setPhase({ kind: 'report', report, run, fromCache: false, engineNote: engine.note });
+      setPhase({ kind: 'report', report, run, fromCache: false, engineNote: note });
     } catch (err) {
       setPhase({ kind: 'error', message: err instanceof Error ? err.message : String(err) });
     }
@@ -136,7 +142,7 @@ export function App() {
               <div class="samples">
                 <span class="muted small">Or try a sample (fictional companies):</span>
                 {SAMPLES.map((s) => (
-                  <button key={s.name} type="button" class="btn ghost" title={s.blurb} disabled={phase.kind === 'loading'} onClick={() => void start(() => loadSample(s.url, s.name), s.name)}>
+                  <button key={s.name} type="button" class="btn ghost" title={s.blurb} disabled={phase.kind === 'loading'} onClick={() => void start(() => loadSample(s.url, s.name), s.name, s.name.replace('.pdf', ''))}>
                     {s.name.replace('.pdf', '')}
                   </button>
                 ))}
