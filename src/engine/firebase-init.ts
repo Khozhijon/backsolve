@@ -1,5 +1,5 @@
 import type { Engine } from './types';
-import { FirebaseEngine, GEMINI_MODEL, type GeminiModelLike, type ModelParamsLike } from './firebase';
+import { FallbackEngine, FirebaseEngine, GEMINI_FALLBACK_MODELS, GEMINI_MODEL, type GeminiModelLike, type ModelParamsLike } from './firebase';
 import { FIREBASE_CONFIG, RECAPTCHA_ENTERPRISE_SITE_KEY } from './firebase-config';
 
 /**
@@ -11,7 +11,7 @@ import { FIREBASE_CONFIG, RECAPTCHA_ENTERPRISE_SITE_KEY } from './firebase-confi
  * used; it prints a debug token to the console once, which must be registered in
  * the Firebase console. That token is never committed.
  */
-export async function createFirebaseEngine(): Promise<Engine> {
+export async function createFirebaseEngine(models: readonly string[] = [GEMINI_MODEL, ...GEMINI_FALLBACK_MODELS]): Promise<Engine> {
   const [{ initializeApp, getApps, getApp }, ai] = await Promise.all([import('firebase/app'), import('firebase/ai')]);
   const app = getApps().length > 0 ? getApp() : initializeApp(FIREBASE_CONFIG);
 
@@ -26,9 +26,12 @@ export async function createFirebaseEngine(): Promise<Engine> {
   }
 
   const service = ai.getAI(app, { backend: new ai.GoogleAIBackend() });
-  return new FirebaseEngine({
-    model: GEMINI_MODEL,
-    getModel: (params: ModelParamsLike): GeminiModelLike =>
-      ai.getGenerativeModel(service, params as unknown as Parameters<typeof ai.getGenerativeModel>[1]) as unknown as GeminiModelLike,
-  });
+  const make = (model: string): Engine =>
+    new FirebaseEngine({
+      model,
+      getModel: (params: ModelParamsLike): GeminiModelLike =>
+        ai.getGenerativeModel(service, params as unknown as Parameters<typeof ai.getGenerativeModel>[1]) as unknown as GeminiModelLike,
+    });
+  const engines = models.map(make);
+  return engines.length === 1 ? engines[0]! : new FallbackEngine(engines);
 }

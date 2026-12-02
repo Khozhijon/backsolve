@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FirebaseEngine, fromWireResponse, mapGeminiError, parseRetryDelayMs, toModelParams, toWireContents, type GeminiModelLike, type WireContent } from '../src/engine/firebase';
-import { EngineError, type EngineRequest } from '../src/engine/types';
+import { FallbackEngine, FirebaseEngine, fromWireResponse, mapGeminiError, parseRetryDelayMs, toModelParams, toWireContents, type GeminiModelLike, type WireContent } from '../src/engine/firebase';
+import { EngineError, type Engine, type EngineRequest } from '../src/engine/types';
 
 const base: EngineRequest = { agent: 'reader', system: 'SYS', contents: [{ role: 'user', parts: [{ kind: 'text', text: 'hi' }] }] };
 
@@ -169,5 +169,43 @@ describe('FirebaseEngine', () => {
     const p = eng.generate(base, ctl.signal);
     ctl.abort();
     await expect(p).rejects.toMatchObject({ kind: 'aborted' });
+  });
+});
+
+describe('FallbackEngine', () => {
+  const fake = (model: string, outcome: () => Promise<string>, log: string[]): Engine => ({
+    id: 'firebase',
+    model,
+    generate: async () => {
+      log.push(model);
+      const text = await outcome();
+      return { text, functionCalls: [], usage: { inputTokens: 1, outputTokens: 1 }, model, finishReason: 'STOP' };
+    },
+  });
+  const quota = () => Promise.reject(new EngineError('quota', 'daily'));
+
+  it('moves to the next model on a daily-quota error and skips the used-up one afterwards', async () => {
+    const log: string[] = [];
+    const eng = new FallbackEngine([fake('a', quota, log), fake('b', async () => 'ok-b', log)]);
+    expect(eng.model).toBe('a');
+    expect((await eng.generate(base)).model).toBe('b');
+    expect(eng.model).toBe('b');
+    await eng.generate(base);
+    expect(log).toEqual(['a', 'b', 'b']);
+  });
+
+  it('passes every other error on without switching models', async () => {
+    const log: string[] = [];
+    const eng = new FallbackEngine([fake('a', () => Promise.reject(new EngineError('rate_limit', 'slow')), log), fake('b', async () => 'ok', log)]);
+    await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'rate_limit' });
+    expect(log).toEqual(['a']);
+  });
+
+  it('reports quota when every model is used up, and stays quota on the next call', async () => {
+    const log: string[] = [];
+    const eng = new FallbackEngine([fake('a', quota, log), fake('b', quota, log)]);
+    await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'quota' });
+    await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'quota' });
+    expect(log).toEqual(['a', 'b']);
   });
 });

@@ -24,6 +24,14 @@ export function engineChoices(): EngineChoice[] {
       create: async () => (await import('../dev/scripted')).scriptedDemo(),
     });
   }
+  if (import.meta.env.DEV) {
+    out.push({
+      id: 'firebase-pinned',
+      label: 'Gemini (live, pinned model, no fallback)',
+      note: 'For the pre-registered evaluation run: always gemini-3.8-flash, never another model.',
+      create: async () => (await import('../engine/firebase-init')).createFirebaseEngine(['gemini-3.8-flash']),
+    });
+  }
   out.push({
     id: 'firebase',
     label: 'Gemini (live)',

@@ -6,6 +6,7 @@ import {
   type FunctionCall,
   type Part,
   type Turn,
+  toEngineError,
 } from './types';
 
 /**
@@ -19,6 +20,11 @@ import {
 
 /** Pinned on purpose: a floating alias could change behaviour between the dev run and the held-out run. */
 export const GEMINI_MODEL = 'gemini-3.8-flash';
+/**
+ * Tried in this order by the public app when the free daily quota of the model before it is used up
+ * (the free tier is 20 requests a day per model). Never used for the pre-registered evaluation run.
+ */
+export const GEMINI_FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'] as const;
 /** Our own per-call limit; the SDK default is 180 s, which would hide a stuck call for three minutes. */
 export const CALL_TIMEOUT_MS = 120_000;
 
@@ -219,5 +225,45 @@ export class FirebaseEngine implements Engine {
     } catch (err) {
       throw mapGeminiError(err, signal);
     }
+  }
+}
+
+/**
+ * Runs the same request on the next model when one model's daily quota is used up.
+ * Only a daily-quota error (`quota`) switches models; every other error is passed on
+ * so the retry layer and the repair path behave as with a single model. A model that
+ * reported its quota used up is skipped for the rest of the page's life.
+ *
+ * Caveat: a conversation that switches model between two calls carries the first
+ * model's thought signatures into the second; if that model refuses them it is a
+ * `bad_request` and the caller's repair path handles it.
+ */
+export class FallbackEngine implements Engine {
+  readonly id = 'firebase' as const;
+  private readonly exhausted = new Set<number>();
+
+  constructor(private readonly engines: Engine[]) {
+    if (engines.length === 0) throw new Error('FallbackEngine needs at least one engine');
+  }
+
+  get model(): string {
+    const i = this.engines.findIndex((_, k) => !this.exhausted.has(k));
+    return this.engines[i === -1 ? 0 : i]!.model;
+  }
+
+  async generate(req: EngineRequest, signal?: AbortSignal): Promise<EngineResponse> {
+    let last: EngineError | undefined;
+    for (const [i, engine] of this.engines.entries()) {
+      if (this.exhausted.has(i)) continue;
+      try {
+        return await engine.generate(req, signal);
+      } catch (err) {
+        const e = toEngineError(err);
+        if (e.kind !== 'quota') throw e;
+        this.exhausted.add(i);
+        last = e;
+      }
+    }
+    throw last ?? new EngineError('quota', 'The free daily quota is used up for every model this app can use. Try again tomorrow, or open a sample from the recent audits.');
   }
 }

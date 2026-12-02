@@ -16,7 +16,7 @@ import { sleep as realSleep } from './retry';
  * live limit for the pinned model is checked when the Firebase engine is
  * connected and recorded in DECISIONS.md.
  */
-export const DEFAULT_RPM = 10;
+export const DEFAULT_RPM = 5;
 /** Calls that may start at once before the per-minute pacing applies. */
 export const DEFAULT_BURST = 4;
 
