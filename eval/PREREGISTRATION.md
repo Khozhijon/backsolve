@@ -44,3 +44,12 @@ d0b92c1123bf8ff8e2d3447690d2921ae72955927763692ba3b177fa7b8a9020  eval/heldout/f
 2137f0e798b9ca001a08ade3e6448bcde707c04e3ff3381fdd57f8772bfa9435  eval/heldout/molarline/deck.pdf
 df01d199b5c4b689cb32e1e891e3ce11f220c5dbfb3ffb98a4446740199667f2  eval/heldout/plinkery/deck.pdf
 ```
+
+## Amendments before the run (2 Dec 2026; no held-out result has been seen)
+
+The free Gemini tier turned out to allow about 20 calls a day per model for the whole project. These changes are about how the run is carried out, not what is measured, and are made before any held-out deck is run:
+
+1. **Ablation by replay (rule 5).** Each deck runs live once, in the full configuration; every answer is recorded. The rows "rules only", "+ Reader" and "+ Auditor" are the same pipeline run on the recorded answers (the configurations are prefixes of the full pipeline, so their requests are identical). "+ Skeptic" is the full run. Nothing is run twice, and the replay makes no live call (tested). Replayed rows show recorded tokens and calls but no real latency.
+2. **The run may take more than one day (rule 2).** With about 20 calls a day, three decks need two days. The pipeline, the model and the run label stay the same; a stopped run continues from its recorded answers. Both days' dates are published.
+3. **One pinned model, no fallback.** The model id is fixed in `docs/DECISIONS.md` before the run, chosen for reliability on the dev decks, not for any held-out result.
+4. **Rule 3 stands:** the first live runs on dev decks found two bugs (see DECISIONS #9); they were fixed before, on dev decks only.

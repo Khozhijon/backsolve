@@ -79,8 +79,25 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 
 **Cost.** Page plus family is a lenient match: a finding on the right slide about the wrong number in the same family would count. Any such case found when reading the results is listed in the results file as a manual call, as the pre-registration requires.
 
-## 7. Rate limit defaults are a stand-in
+## 7. Rate limit: 5 calls a minute
 
-**Decision.** `DEFAULT_RPM = 10`, `DEFAULT_BURST = 4` until the real free-tier limit for the pinned model is checked on the live engine.
+**Decision.** `DEFAULT_RPM = 5`, `DEFAULT_BURST = 4`.
 
-**Why.** It is safer to start too slow than to hit 429s during a demo. The limit is one constant, and the run view says when calls are being paced.
+**Why.** Measured on the live engine (2 Dec): the Gemini Developer API free tier answers 429 above 5 requests a minute per model, and stops at about 20 requests a day per model, counted for the whole Firebase project. The first value (10) was a guess made before the engine ran live.
+
+## 8. The free tier is the binding constraint, so live answers are recorded once
+
+**Facts.** About 20 calls a day per model for the whole project (daily counter resets at midnight Pacific); one audit is 6 to 10 calls. A public visitor therefore gets only a few live audits a day.
+
+**Decisions.**
+1. **Public app:** `FallbackEngine` tries the next model only when one model's daily quota is used up. The sample decks are also meant to open from recorded answers (`RecordingEngine` in strict replay), so a judge always sees a real run without spending quota. The README says plainly that live audits are limited.
+2. **Evaluation:** each deck runs live **once**, in the full configuration, and every answer is saved at once (`<deck>.recording.jsonl`). The ablation rows (rules, + Reader, + Auditor) are produced by **replaying that record**: the configurations are prefixes of the full pipeline, so their requests are identical and hit the record; nothing is asked twice. The Skeptic runs after the Auditor and does not change what is found, only what is asked, so "+ Skeptic" is the full run. A test (`tests/recording.test.ts`) checks that the replayed configs make no live call and find what the full run found.
+3. **No fallback in the evaluation:** the held-out run uses one pinned model (`firebase-pinned` engine, enforced by the runner).
+4. **Resume:** a run stopped by the daily quota continues with the same run label on a later day; saved configs are skipped and recorded answers reused. This does not change the pipeline or the model.
+
+## 9. What the first live audit found (2 Dec, dev deck platewren, gemini-3.5-flash-lite)
+
+- The Developer API rejects role `function` for tool results (HTTP 400). Tool results go back as a `user` turn. Found only by running live; the mock cannot show it.
+- The Reader gave a target ("3,000 restaurants live") and an industry margin ("pre-tax margin is 4.8%") the company's own metric keys, which made two false consistency findings. Fixed by a Reader rule (target_/forecast_/industry_/competitor_ keys) and a consistency guard that skips a pair when only one side reads as a target, forecast or benchmark. Pipeline version 0.2.1.
+- A use-of-funds error shown by both the shares and the dollar amounts is one finding.
+- Result after the fixes: 6 of the 7 planted errors found, none of the 4 trap items flagged. Missed: the chart-reading growth error (25% month-over-month that is quarterly). These are dev-deck numbers, used to tune, and are not the evaluation.
