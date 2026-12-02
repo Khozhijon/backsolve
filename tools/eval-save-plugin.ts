@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
@@ -36,6 +36,9 @@ export function deckSlugs(root: string, set: string): string[] {
  * - GET  /__eval/decks?set=dev          → { slugs } (ids only)
  * - GET  /__eval/deck?set=dev&slug=x    → that deck's PDF bytes
  * - POST /__eval/save?set=&run=&file=   → writes eval/results/<set>/<run>/<file>
+ * - GET  /__eval/saved?set=&run=        → { files } already saved for that run (resume across days)
+ * - POST /__eval/record?set=&run=&slug= → appends one {key, response} line to <slug>.recording.jsonl
+ * - GET  /__eval/recording?set=&run=&slug= → { entries } of that file (every live answer, kept so a quota stop loses nothing)
  * Saving never overwrites: a second run gets a new run label and both are
  * published (eval/PREREGISTRATION.md, rule 3).
  */
@@ -58,6 +61,49 @@ export function evalSavePlugin(root: string): Plugin {
           res.statusCode = 200;
           res.setHeader('content-type', 'application/pdf');
           return res.end(readFileSync(resolve(root, EVAL_SETS[set]!, slug, 'deck.pdf')));
+        }
+
+        if (url.pathname === '/saved' || url.pathname === '/recording' || url.pathname === '/record') {
+          const run = q('run');
+          const slug = q('slug');
+          if (!SAFE_ID.test(run)) return send(res, 400, { error: 'bad run name' });
+          const dir = resolve(root, 'eval/results', set, run);
+          if (req.method === 'GET' && url.pathname === '/saved') {
+            return send(res, 200, { files: existsSync(dir) ? readdirSync(dir).filter((f) => SAFE_FILE.test(f)) : [] });
+          }
+          if (!SAFE_ID.test(slug)) return send(res, 400, { error: 'bad deck id' });
+          const path = resolve(dir, `${slug}.recording.jsonl`);
+          if (req.method === 'GET' && url.pathname === '/recording') {
+            const entries = existsSync(path)
+              ? readFileSync(path, 'utf8')
+                  .split('\n')
+                  .filter(Boolean)
+                  .map((l) => JSON.parse(l) as unknown)
+              : [];
+            return send(res, 200, { entries });
+          }
+          if (req.method === 'POST' && url.pathname === '/record') {
+            const chunks: Buffer[] = [];
+            let size = 0;
+            req.on('data', (c: Buffer) => {
+              size += c.length;
+              if (size > MAX_BODY_BYTES) req.destroy();
+              else chunks.push(c);
+            });
+            req.on('end', () => {
+              let entry: { key?: unknown; response?: unknown };
+              try {
+                entry = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+              } catch {
+                return send(res, 400, { error: 'body is not JSON' });
+              }
+              if (typeof entry.key !== 'string' || !entry.response) return send(res, 400, { error: 'expected {key, response}' });
+              mkdirSync(dir, { recursive: true });
+              appendFileSync(path, `${JSON.stringify({ key: entry.key, response: entry.response })}\n`);
+              send(res, 200, { recorded: true });
+            });
+            return;
+          }
         }
 
         if (req.method === 'POST' && url.pathname === '/save') {

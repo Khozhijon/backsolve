@@ -65,6 +65,12 @@ describe('runRules on the platewren dev deck', () => {
     expect(v.filter((x) => x.verification.status === 'rejected').map((x) => x.quote)).toEqual([]);
   });
 
+  it('reports a use-of-funds error once when the shares and the dollar amounts both show it', async () => {
+    const claims = [...platewrenClaims(), c(12, '$1.8M', 'use_of_funds_amount', 1.8e6, 'usd'), c(12, '$1.2M', 'use_of_funds_amount', 1.2e6, 'usd'), c(12, '$600K', 'use_of_funds_amount', 600e3, 'usd'), c(12, '$600K', 'use_of_funds_amount', 600e3, 'usd')];
+    const out = runRules(await verified('platewren', claims), { asOfYear: 2026 });
+    expect(out.findings.filter((f) => f.tool === 'share_sum')).toHaveLength(1);
+  });
+
   it('finds the planted ARR/MRR, LTV, runway and use-of-funds errors as HIGH', async () => {
     const out = runRules(await verified('platewren', platewrenClaims()), { asOfYear: 2026 });
     const byTool: Record<string, Finding | undefined> = Object.fromEntries(out.findings.filter((f) => f.tool).map((f) => [f.tool, f]));

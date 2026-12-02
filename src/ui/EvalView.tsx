@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
+import { noLiveEngine, RecordingEngine, type Recording } from '../engine/recording';
+import type { EngineResponse } from '../engine/types';
 import { TokenBucket } from '../orchestrator/rate-limit';
 import { ABLATION, auditDeck, type AblationConfig } from '../pipeline/pipeline';
 import { PIPELINE_VERSION } from '../version';
@@ -10,6 +12,12 @@ import { loadSample } from './load-deck';
  * through each ablation config with the chosen engine and saves
  * `{report, trace, config}` per run to eval/results/<set>/<run>/ through the
  * dev server. Then: `node tools/score.mjs --keys <set folder> --results eval/results/<set>/<run>`.
+ *
+ * Live calls are scarce (the free Gemini tier is about 20 a day per model), so each deck is run live
+ * once, in the largest chosen config, and every answer is saved at once to `<deck>.recording.jsonl`.
+ * The smaller configs (the ablation rows) replay that record with no live call: they are prefixes of
+ * the full pipeline, so their requests are identical. A run stopped by the quota is continued by
+ * running again with the same label: saved configs are skipped and recorded answers are reused.
  *
  * The page shows counts and ids only, never slide text or finding wording, so
  * running the held-out set does not expose its contents to whoever drives it.
@@ -40,7 +48,7 @@ export function EvalView() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const canRun = !busy && engineId && configs.length > 0 && /^[a-z0-9][a-z0-9-]{0,40}$/.test(runLabel) && (set !== 'heldout' || confirmOnce);
+  const canRun = !busy && engineId && configs.length > 0 && /^[a-z0-9][a-z0-9-]{0,40}$/.test(runLabel) && (set !== 'heldout' || (confirmOnce && engineId === 'firebase-pinned'));
 
   async function run() {
     const engine = engines.find((e) => e.id === engineId);
@@ -55,34 +63,58 @@ export function EvalView() {
         table = table.map((r, j) => (j === i ? { ...r, ...patch } : r));
         setRows(table);
       };
-      // One limiter for the whole run (shared quota), but a fresh engine per audit, as in the app.
+      // One limiter for the whole run (shared quota).
       const limiter = new TokenBucket();
-      let i = 0;
+      const base = `set=${set}&run=${runLabel}`;
+      const saved = new Set(((await (await fetch(`/__eval/saved?${base}`)).json()) as { files: string[] }).files);
+      // The largest chosen config runs live; the smaller ones replay its record.
+      const chosen = CONFIGS.filter((c) => configs.includes(c));
+      const order = [...chosen].reverse();
       for (const slug of list.slugs) {
         const { deck, images } = await loadSample(`/__eval/deck?set=${set}&slug=${slug}`, `${slug}.pdf`);
-        for (const config of configs) {
-          update(i, { status: 'running' });
-          const eng = await engine.create();
-          const opts = { asOfYear: EVAL_AS_OF_YEAR, ...(images.size ? { images } : {}), ...ABLATION[config] };
-          const { report, run } = await auditDeck(deck, eng, opts, { limiter });
-          const base = { calls: run.totals.calls, seconds: Math.round(run.totals.ms / 100) / 10 };
-          if (!report) {
-            update(i, { ...base, status: 'failed', note: run.status });
-          } else {
-            const res = await fetch(`/__eval/save?set=${set}&run=${runLabel}&file=${slug}.${config}.json`, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({ config, report, trace: run, opts: { asOfYear: EVAL_AS_OF_YEAR, ...ABLATION[config] }, engine: eng.id, model: eng.model, pipelineVersion: PIPELINE_VERSION }),
-            });
-            const saved = (await res.json()) as { saved?: string; error?: string };
-            update(i, {
-              ...base,
-              status: res.ok ? 'saved' : 'failed',
-              counts: `${report.counts.high} H · ${report.counts.medium} M · ${report.counts.low} L`,
-              note: saved.saved ?? saved.error ?? '',
-            });
+        const entries = ((await (await fetch(`/__eval/recording?${base}&slug=${slug}`)).json()) as { entries: { key: string; response: EngineResponse }[] }).entries;
+        const store: Recording = Object.fromEntries(entries.map((e) => [e.key, e.response]));
+        const liveEngine = await engine.create();
+        const recorder = new RecordingEngine(liveEngine, store, async (key, response) => {
+          const r = await fetch(`/__eval/record?${base}&slug=${slug}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, response }) });
+          if (!r.ok) throw new Error('could not save a recorded answer; stopping so no live answer is lost');
+        });
+        const replayer = new RecordingEngine(noLiveEngine(liveEngine.id, liveEngine.model), store);
+        for (const config of order) {
+          const i = list.slugs.indexOf(slug) * chosen.length + chosen.indexOf(config);
+          const file = `${slug}.${config}.json`;
+          if (saved.has(file)) {
+            update(i, { status: 'saved', note: 'already saved; skipped' });
+            continue;
           }
-          i++;
+          const isLive = config === order[0];
+          update(i, { status: 'running' });
+          const opts = { asOfYear: EVAL_AS_OF_YEAR, ...(images.size ? { images } : {}), ...ABLATION[config] };
+          const { report, run } = await auditDeck(deck, isLive ? recorder : replayer, opts, isLive ? { limiter } : {});
+          const stats = { calls: run.totals.calls, seconds: Math.round(run.totals.ms / 100) / 10 };
+          if (!report) {
+            update(i, { ...stats, status: 'failed', note: run.status });
+            // A live config that did not finish means the quota or the service stopped it; later decks would fail the same way.
+            if (isLive) throw new Error(`Stopped at ${slug}.${config} (${run.status}). Recorded answers are kept; run again with the same label after the quota resets.`);
+            continue;
+          }
+          const res = await fetch(`/__eval/save?${base}&file=${file}`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              config,
+              report,
+              trace: run,
+              opts: { asOfYear: EVAL_AS_OF_YEAR, ...ABLATION[config] },
+              engine: liveEngine.id,
+              model: report.model,
+              pipelineVersion: PIPELINE_VERSION,
+              replayed: !isLive,
+              liveCallsThisSession: isLive ? recorder.live : 0,
+            }),
+          });
+          const out = (await res.json()) as { saved?: string; error?: string };
+          update(i, { ...stats, status: res.ok ? 'saved' : 'failed', counts: `${report.counts.high} H · ${report.counts.medium} M · ${report.counts.low} L`, note: `${isLive ? 'live' : 'replay'}: ${out.saved ?? out.error ?? ''}` });
         }
       }
     } catch (err) {

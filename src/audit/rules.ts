@@ -190,14 +190,20 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
 
   // Use of funds: shares sum to 100%; amounts sum to the raise.
   const shares = pick.all('use_of_funds_share').filter((tc) => tc.t.unit === 'ratio');
+  let sharesSum: number | undefined;
   if (shares.length >= 2) {
-    runs.push(run(shareSum({ label: 'Use of funds', parts: shares.map((s) => s.t.value) }), shares, 'share_sum'));
+    const r = shareSum({ label: 'Use of funds', parts: shares.map((s) => s.t.value) });
+    sharesSum = r.verdict === 'inconsistent' ? (r.result as { sum?: number }).sum : undefined;
+    runs.push(run(r, shares, 'share_sum'));
   }
   const amounts = pick.all('use_of_funds_amount').filter(isMoney);
   const raise = pick.one('raise_amount');
   if (amounts.length >= 2 && isMoney(raise) && sameCurrency(raise, ...amounts) && !raise!.t.range) {
     const r = shareSum({ label: `Use-of-funds amounts against the ${raise!.claim.quote} raise`, parts: amounts.map((a) => a.t.value / raise!.t.value) });
-    runs.push(run(r, [raise, ...amounts], 'share_sum'));
+    const amountsSum = (r.result as { sum?: number }).sum;
+    // The same slide error seen twice (shares add to 105%, amounts add to 105% of the raise) is one finding.
+    const sameAsShares = r.verdict === 'inconsistent' && sharesSum !== undefined && amountsSum !== undefined && Math.abs(amountsSum - sharesSum) < 0.01;
+    if (!sameAsShares) runs.push(run(r, [raise, ...amounts], 'share_sum'));
   }
 
   // Forecast shape: one value per year, at least three years.
