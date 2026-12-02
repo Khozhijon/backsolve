@@ -9,14 +9,14 @@ const sdkError = (status: number | undefined, message: string, details?: Record<
   Object.assign(new Error(message), { name: 'AIError', code, customErrorData: { status, errorDetails: details } });
 
 describe('request mapping', () => {
-  it('maps text, images, calls (with their signature) and results; tool results go in a function turn', () => {
+  it('maps text, images, calls (with their signature) and results; tool results go in a user turn (the API rejects role function)', () => {
     const wire = toWireContents([
       { role: 'user', parts: [{ kind: 'text', text: 'a' }, { kind: 'image', mimeType: 'image/jpeg', base64: 'QQ==' }] },
       { role: 'model', parts: [{ kind: 'functionCall', name: 'f', args: { x: 1 }, thoughtSignature: 'sig' }] },
       { role: 'user', parts: [{ kind: 'functionResponse', name: 'f', response: { ok: true } }] },
       { role: 'user', parts: [{ kind: 'text', text: 'again' }] },
     ]);
-    expect(wire.map((c) => c.role)).toEqual(['user', 'model', 'function', 'user']);
+    expect(wire.map((c) => c.role)).toEqual(['user', 'model', 'user', 'user']);
     expect(wire[0]!.parts).toEqual([{ text: 'a' }, { inlineData: { mimeType: 'image/jpeg', data: 'QQ==' } }]);
     expect(wire[1]!.parts[0]).toEqual({ functionCall: { name: 'f', args: { x: 1 } }, thoughtSignature: 'sig' });
     expect(wire[2]!.parts[0]).toEqual({ functionResponse: { name: 'f', response: { ok: true } } });

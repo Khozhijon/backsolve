@@ -30,6 +30,13 @@ const ALIASES: Record<string, string> = {
   round_size: 'raise_amount',
 };
 
+/**
+ * A target, forecast, benchmark or competitor figure is not a second statement of the company's own
+ * number, even when the Reader gave it the same metric key. Only the statement's wording is checked.
+ */
+const NOT_ACTUAL = /\b(targets?|goals?|forecasts?|projected|projections?|benchmarks?|medians?|industry|competitors?|average restaurant)\b|^(target|forecast|industry|competitor)_/i;
+const isNotActual = (c: VerifiedClaim) => NOT_ACTUAL.test(c.statement) || NOT_ACTUAL.test(c.metric);
+
 export function canonicalMetric(metric: string): string {
   const k = metric.trim().toLowerCase().replace(/[\s-]+/g, '_');
   return ALIASES[k] ?? k;
@@ -73,6 +80,7 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
       const a = typed[i]!;
       const b = typed[j]!;
       if (a.metric !== b.metric || a.t.unit !== b.t.unit) continue;
+      if (isNotActual(a.c) !== isNotActual(b.c)) continue; // an actual figure against a target or benchmark
       if (a.c.verification.page === b.c.verification.page) continue; // one slide repeating itself is a layout matter
       if (!samePeriod(a.t.period, b.t.period)) continue;
       if (agrees(a.t, b.t)) continue;

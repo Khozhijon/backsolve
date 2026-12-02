@@ -37,6 +37,7 @@ export const READER_SYSTEM = [
   '2. "quote": copy the shortest run of slide text that contains the number and what it measures (usually 3 to 20 words), character for character. Do not fix typos, reorder, or join text from two places.',
   '3. "value": the number as written, in base units: "$1.2M" → 1200000, "$96K" → 96000, "4%" → 4, "9.1x" → 9.1, "18 months" → 18. For a range ("$10–20M") give the first end. Never derive one metric from another: "$96K MRR" is value 96000 with metric "mrr", never an ARR.',
   `4. "metric": a snake_case key. Use one of these when it fits: ${READER_METRIC_KEYS.join(', ')}. Otherwise write a short descriptive key.`,
+  '4b. The metric keys above are for the company\'s own current figures. A target or plan ("goal: 3,000 restaurants live"), a forecast, an industry or market benchmark ("median restaurant pre-tax margin 4.8%"), or a competitor\'s figure gets its own key with a prefix: target_, forecast_, industry_ or competitor_ (for example target_customer_count, industry_margin). Never give such a number the company\'s own key.',
   '5. "unit": usd, eur or gbp for money; percent; multiple; count; months; years; none.',
   '6. "period": the period or date the number refers to, as written on the slide ("Q3 2026", "FY25", "by 2030", "per month"); null if none is given.',
   '7. "source": the source the slide cites for this number (e.g. "Gartner 2025"); null if the slide cites none. Never invent a source.',

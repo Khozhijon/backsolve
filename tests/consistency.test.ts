@@ -41,6 +41,15 @@ describe('findConflicts', () => {
     expect(findConflicts([vc(3, '~$1.3M ARR', 'arr', 1.3e6), vc(7, '$1.2M ARR', 'arr', 1.2e6)])).toEqual([]);
   });
 
+  it('does not compare a company figure with a target or an industry benchmark', () => {
+    const actual = vc(1, '768 restaurants', 'customer_count', 768, { statement: 'The company serves 768 restaurants.' } as Partial<VerifiedClaim>);
+    const target = vc(12, '3,000 restaurants live', 'customer_count', 3000, { statement: 'Target is 3,000 restaurants live.' } as Partial<VerifiedClaim>);
+    expect(findConflicts([actual, target])).toHaveLength(0);
+    const bench = vc(2, 'pre-tax margin is 4.8%', 'gross_margin', 4.8, { statement: 'Median full-service restaurant pre-tax margin is 4.8%.', unit: 'percent' } as Partial<VerifiedClaim>);
+    const margin = vc(8, 'Gross margin 62%', 'gross_margin', 62, { statement: 'Gross margin is 62%.', unit: 'percent' } as Partial<VerifiedClaim>);
+    expect(findConflicts([bench, margin])).toHaveLength(0);
+  });
+
   it('does not compare different periods', () => {
     const out = findConflicts([vc(3, 'ARR $1.2M', 'arr', 1.2e6, { period: 'Q3 2026' }), vc(7, 'ARR $0.8M', 'arr', 0.8e6, { period: 'Q4 2025' })]);
     expect(out).toEqual([]);

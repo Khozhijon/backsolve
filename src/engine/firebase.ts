@@ -38,7 +38,7 @@ export interface WirePart {
   functionResponse?: { name: string; response: Record<string, unknown> };
 }
 export interface WireContent {
-  role: 'user' | 'model' | 'function';
+  role: 'user' | 'model';
   parts: WirePart[];
 }
 export interface ModelParamsLike {
@@ -82,11 +82,8 @@ function toWirePart(p: Part): WirePart {
 }
 
 export function toWireContents(turns: Turn[]): WireContent[] {
-  return turns.map((t) => ({
-    // Tool results go back in a `function` turn; everything else keeps its own role.
-    role: t.role === 'user' && t.parts.length > 0 && t.parts.every((p) => p.kind === 'functionResponse') ? 'function' : t.role,
-    parts: t.parts.map(toWirePart),
-  }));
+  // Tool results go back in a `user` turn: the Gemini Developer API rejects role `function` ("Please use a valid role: user, model").
+  return turns.map((t) => ({ role: t.role, parts: t.parts.map(toWirePart) }));
 }
 
 export function toModelParams(req: EngineRequest, model: string): ModelParamsLike {
