@@ -17,7 +17,7 @@ type Phase =
   | { kind: 'idle' }
   | { kind: 'loading'; name: string }
   | { kind: 'running'; state: RunState }
-  | { kind: 'report'; report: Report; run: RunResult; fromCache: boolean; engineNote?: string }
+  | { kind: 'report'; report: Report; run: RunResult; fromCache: boolean; engineNote?: string; reopened?: boolean }
   | { kind: 'error'; message: string };
 
 /** Our own fictional dev decks, bundled as samples. */
@@ -155,7 +155,7 @@ export function App() {
               <ul>
                 {recent.map((r) => (
                   <li key={r.key}>
-                    <button type="button" class="link" onClick={() => setPhase({ kind: 'report', report: r.report, run: r.run, fromCache: true })}>
+                    <button type="button" class="link" onClick={() => setPhase({ kind: 'report', report: r.report, run: r.run, fromCache: true, reopened: true })}>
                       {r.deckName}
                     </button>{' '}
                     <span class="muted small">
@@ -176,6 +176,7 @@ export function App() {
           report={phase.report}
           run={phase.run}
           fromCache={phase.fromCache}
+          reopened={phase.reopened === true}
           {...(phase.engineNote ? { engineNote: phase.engineNote } : {})}
           {...(slides && slides.deck.sha256 === phase.report.deck.sha256 ? { slides } : {})}
           onBack={() => setPhase({ kind: 'idle' })} />

@@ -8,7 +8,7 @@ import { TraceView } from './TraceView';
 
 type Audience = 'investor' | 'founder';
 
-export function ReportView({ report, run, engineNote, fromCache, slides, onBack }: { report: Report; run: RunResult; engineNote?: string; fromCache: boolean; slides?: Slides; onBack: () => void }) {
+export function ReportView({ report, run, engineNote, fromCache, reopened = false, slides, onBack }: { report: Report; run: RunResult; engineNote?: string; fromCache: boolean; reopened?: boolean; slides?: Slides; onBack: () => void }) {
   const [audience, setAudience] = useState<Audience>('investor');
   const questionsFor = (f: Finding) => report.questions.filter((q) => q.findingIds.includes(f.id));
 
@@ -31,6 +31,7 @@ export function ReportView({ report, run, engineNote, fromCache, slides, onBack 
             {fromCache ? ' · from this browser’s cache (no new calls)' : ''}
           </p>
           {engineNote && <p class="note">{engineNote}</p>}
+          {reopened && !slides && <p class="note small">Saved audits keep the report, not your PDF, so slide images are not shown here. Load the deck again to see them; the cached report is reused with no new calls.</p>}
         </div>
         <div class="actions">
           <div class="toggle" role="group" aria-label="View for">
