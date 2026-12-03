@@ -96,6 +96,16 @@ describe('runRules on the platewren dev deck', () => {
     expect(out.passed.filter((p) => p.result.tool === 'bottom_up_market')).toHaveLength(1);
   });
 
+  it('reads the equation from the slide when the Reader quotes only the figures', async () => {
+    // The quotes the deployed site got from the model on 2 Dec: no quote carries the multiplication.
+    const claims = await verified('platewren', [c(4, '$4.2B', 'tam', 4.2e9, 'usd'), c(4, '$575M', 'sam', 575e6, 'usd'), c(4, '$24M', 'som', 24e6, 'usd')]);
+    const bytes = new Uint8Array(readFileSync(new URL('../fixtures/decks/platewren/deck.pdf', import.meta.url)));
+    const { deck } = await readDeck(pdfjs as unknown as PdfJsLike, bytes, 'platewren');
+    const out = runRules(claims, { asOfYear: 2026, pages: deck.pages });
+    expect(out.findings.filter((f) => f.tool === 'bottom_up_market')).toMatchObject([{ pages: [4], claimIds: [claims[1]!.id] }]);
+    expect(out.passed.filter((p) => p.result.tool === 'bottom_up_market').map((p) => p.claimIds)).toEqual([[claims[2]!.id]]);
+  });
+
   it('finds the planted ARR/MRR, LTV, runway and use-of-funds errors as HIGH', async () => {
     const out = runRules(await verified('platewren', platewrenClaims()), { asOfYear: 2026 });
     const byTool: Record<string, Finding | undefined> = Object.fromEntries(out.findings.filter((f) => f.tool).map((f) => [f.tool, f]));

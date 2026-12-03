@@ -129,7 +129,7 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       label: 'Code checks',
       dependsOn: ['verify'],
       run: async (ctx, api) => {
-        ctx.rules = runRules(ctx.claims, ctx.opts.asOfYear !== undefined ? { asOfYear: ctx.opts.asOfYear } : {});
+        ctx.rules = runRules(ctx.claims, { pages: ctx.deck.pages, ...(ctx.opts.asOfYear !== undefined ? { asOfYear: ctx.opts.asOfYear } : {}) });
         // Code-proven findings appear in the run view before the Auditor finishes.
         for (const f of ctx.rules.findings) api.partial({ kind: 'finding', finding: f });
         return `${ctx.rules.runs.length} checks · ${ctx.rules.findings.length} findings`;

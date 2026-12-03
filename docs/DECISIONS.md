@@ -106,5 +106,5 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 
 - 39 s and 7 calls on `gemini-3.5-flash-lite`. The chart-reading growth error was caught this time, by the code check added in pipeline 0.2.2.
 - False alarm: "our 12 metros" and the plan's "20 metros" got the same target key. Two targets or benchmarks are now compared only when the slides give them the same period in the same words.
-- Missed this run: a market size that does not multiply out (214,000 × $2,220 shown as $575M), which only the model Auditor was checking. When a slide writes the multiplication, code now reads it from the verified quote and checks it. Pipeline version 0.2.3.
+- Missed this run: a market size that does not multiply out (214,000 × $2,220 shown as $575M), which only the model Auditor was checking. When a slide writes the multiplication, code now reads it and checks it. Reading it from the Reader's quote (0.2.3) was not enough: on the next live run the quotes held only the figures. Code now reads the equation from the slide's own text and ties it to the market claim by its result (0.2.4). On the three dev decks it clears the four correct written products and flags the planted one.
 - Dev-deck numbers, used to tune; not the evaluation.

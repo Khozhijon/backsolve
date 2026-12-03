@@ -13,7 +13,7 @@ import {
   type ToolResult,
 } from '../tools/calculators';
 import { canonicalMetric, findConflicts } from '../verify/consistency';
-import { parseWrittenProduct } from '../verify/equation';
+import { parseWrittenProduct, writtenEquationsOnPage } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
 import { assignSeverity } from './severity';
 
@@ -127,6 +127,8 @@ function run(result: ToolResult, used: Array<TypedClaim | undefined>, category: 
 export interface RulesOptions {
   /** Year the deck speaks from (for "SOM by 2030" horizons). Defaults to the current year. */
   asOfYear?: number;
+  /** Slide texts, for equations a slide writes out that no single quote carries whole. */
+  pages?: ReadonlyArray<{ page: number; text: string }>;
 }
 
 export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): RulesOutput {
@@ -215,16 +217,21 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   // A market size the slide multiplies out itself ("214,000 × $2,220 = $575M").
   const written = new Set<string>();
   for (const tc of ['tam', 'sam', 'som'].flatMap((m) => pick.all(m))) {
-    const eq = isMoney(tc) ? parseWrittenProduct(tc.claim.quote) : null;
-    if (!eq) continue;
-    const key = `${eq.price}|${eq.claimed}|${eq.counts.join(',')}`;
-    if (written.has(key)) continue;
-    written.add(key);
-    const tries = eq.counts.flatMap((customers) =>
-      (eq.monthly ? [1, 12] : [1]).map((perYear) => bottomUpMarket({ customers, price: eq.price, perYear, claimedMarket: eq.claimed, explicitProduct: true })),
-    );
-    // Any reading of the sentence that multiplies out clears it; otherwise report the largest count, once.
-    runs.push(run(tries.find((r) => r.verdict === 'consistent') ?? tries[0]!, [tc], 'bottom_up_market'));
+    if (!isMoney(tc)) continue;
+    const onSlide = opts.pages?.find((p) => p.page === tc.claim.verification.page)?.text;
+    for (const text of [tc.claim.quote, ...(onSlide ? writtenEquationsOnPage(onSlide) : [])]) {
+      const eq = parseWrittenProduct(text);
+      // The equation must end in this claim's own figure.
+      if (!eq || Math.abs(eq.claimed - tc.t.value) > 0.005 * tc.t.value) continue;
+      const key = `${tc.claim.verification.page}|${eq.price}|${eq.claimed}`;
+      if (written.has(key)) continue;
+      written.add(key);
+      const tries = eq.counts.flatMap((customers) =>
+        (eq.monthly ? [1, 12] : [1]).map((perYear) => bottomUpMarket({ customers, price: eq.price, perYear, claimedMarket: eq.claimed, explicitProduct: true })),
+      );
+      // Any reading of the sentence that multiplies out clears it; otherwise report the largest count, once.
+      runs.push(run(tries.find((r) => r.verdict === 'consistent') ?? tries[0]!, [tc], 'bottom_up_market'));
+    }
   }
 
   // Use of funds: shares sum to 100%; amounts sum to the raise.
