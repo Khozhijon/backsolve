@@ -22,11 +22,11 @@ jobs:
       # Typecheck, lint and the unit tests (all on the mock and scripted engines; no API key needed).
       - run: npm run ci
       # The production build must not contain the eval runner or the scripted demo engine
-      # ('__eval/' is the runner's route, 'p7-c1' a claim id only the scripted replies use).
+      # ('__eval/' is the runner's route, 'scripted-dev-only' the scripted engine's model name).
       - run: npm run build
       - name: No dev-only code in dist
         run: |
-          if grep -rlE '__eval/|p7-c1' dist; then
+          if grep -rlE '__eval/|scripted-dev-only' dist; then
             echo "dev-only code leaked into the production build" >&2
             exit 1
           fi

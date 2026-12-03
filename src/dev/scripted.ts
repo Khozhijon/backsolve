@@ -107,5 +107,5 @@ export function scriptedDemo() {
       responder = scriptedResponder(table, { auditorFinds: table === PLATEWREN });
     }
     return responder(req, i);
-  });
+  }, { model: 'scripted-dev-only' }); // the CI leak check looks for this name in the production bundle
 }

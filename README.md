@@ -42,7 +42,7 @@ The orchestrator (`src/orchestrator/`) runs these steps as a graph. Hidden text 
 
 Finished reports are cached in IndexedDB. The cache key is the deck's SHA-256 + engine + model + pipeline version + options, so a repeat audit costs no calls.
 
-Why it is built this way: [docs/DECISIONS.md](docs/DECISIONS.md).
+Diagram, data contracts and security: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Why it is built this way: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Failure modes
 
