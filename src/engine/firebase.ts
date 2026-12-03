@@ -21,12 +21,21 @@ import {
 /** Pinned on purpose: a floating alias could change behaviour between the dev run and the held-out run. */
 export const GEMINI_MODEL = 'gemini-3.8-flash';
 /**
- * Tried in this order by the public app when the free daily quota of the model before it is used up
- * (the free tier is 20 requests a day per model). Never used for the pre-registered evaluation run.
+ * Used by the public app when the model before one cannot answer: its free daily quota is used up
+ * (the free tier is 20 requests a day per model), it stalls, or it keeps failing. Ordered by what
+ * answered reliably in live checks. Never used for the pre-registered evaluation run.
  */
-export const GEMINI_FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen'] as const;
+export const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'] as const;
 /** Our own per-call limit; the SDK default is 180 s, which would hide a stuck call for three minutes. */
 export const CALL_TIMEOUT_MS = 120_000;
+/**
+ * In the fallback chain: how long one model may stay silent before the next attempt goes elsewhere.
+ * Shorter than the runner's per-call limit, so the runner still sees a `timeout` it can retry.
+ * The slowest good answers seen live took a little over 40 s.
+ */
+export const STALL_MS = 60_000;
+/** Server errors in a row after which a model in the fallback chain is set aside. */
+const SERVER_ERRORS_BEFORE_SWITCH = 2;
 
 /** Wire-level shapes, as much of them as we use. */
 export interface WirePart {
@@ -226,10 +235,14 @@ export class FirebaseEngine implements Engine {
 }
 
 /**
- * Runs the same request on the next model when one model's daily quota is used up.
- * Only a daily-quota error (`quota`) switches models; every other error is passed on
- * so the retry layer and the repair path behave as with a single model. A model that
- * reported its quota used up is skipped for the rest of the page's life.
+ * The public app's chain of models.
+ *
+ * - Daily quota used up (`quota`): the same request moves to the next model at once, and the used-up
+ *   model is skipped for the rest of the page's life.
+ * - Stall (no answer within `stallMs`) or repeated server errors: the error is passed on, so the retry
+ *   layer waits and shows it as usual, but the model is set aside and the retry goes to the next one.
+ *   When every remaining model has been set aside, the chain starts over.
+ * - Every other error is passed on unchanged and the model keeps its place.
  *
  * Caveat: a conversation that switches model between two calls carries the first
  * model's thought signatures into the second; if that model refuses them it is a
@@ -237,30 +250,69 @@ export class FirebaseEngine implements Engine {
  */
 export class FallbackEngine implements Engine {
   readonly id = 'firebase' as const;
-  private readonly exhausted = new Set<number>();
+  private readonly exhausted = new Set<Engine>();
+  private readonly setAside = new Set<Engine>();
+  private readonly serverErrors = new Map<Engine, number>();
 
-  constructor(private readonly engines: Engine[]) {
+  constructor(
+    private readonly engines: Engine[],
+    private readonly stallMs: number = STALL_MS,
+  ) {
     if (engines.length === 0) throw new Error('FallbackEngine needs at least one engine');
   }
 
+  /** The model the next call will go to. */
   get model(): string {
-    const i = this.engines.findIndex((_, k) => !this.exhausted.has(k));
-    return this.engines[i === -1 ? 0 : i]!.model;
+    return (this.preferred() ?? this.engines[0]!).model;
+  }
+
+  private preferred(): Engine | undefined {
+    const left = this.engines.filter((e) => !this.exhausted.has(e));
+    return left.find((e) => !this.setAside.has(e)) ?? left[0];
   }
 
   async generate(req: EngineRequest, signal?: AbortSignal): Promise<EngineResponse> {
     let last: EngineError | undefined;
-    for (const [i, engine] of this.engines.entries()) {
-      if (this.exhausted.has(i)) continue;
+    for (;;) {
+      const engine = this.preferred();
+      if (!engine) break;
+      if (this.setAside.has(engine)) this.setAside.clear();
       try {
-        return await engine.generate(req, signal);
+        const response = await this.withStallLimit(engine, req, signal);
+        this.serverErrors.delete(engine);
+        return response;
       } catch (err) {
         const e = toEngineError(err);
-        if (e.kind !== 'quota') throw e;
-        this.exhausted.add(i);
-        last = e;
+        if (e.kind === 'quota') {
+          this.exhausted.add(engine);
+          last = e;
+          continue;
+        }
+        if (e.kind === 'timeout') this.setAside.add(engine);
+        if (e.kind === 'server') {
+          const count = (this.serverErrors.get(engine) ?? 0) + 1;
+          this.serverErrors.set(engine, count);
+          if (count >= SERVER_ERRORS_BEFORE_SWITCH) {
+            this.serverErrors.delete(engine);
+            this.setAside.add(engine);
+          }
+        }
+        throw e;
       }
     }
     throw last ?? new EngineError('quota', 'The free daily quota is used up for every model this app can use. Try again tomorrow, or open a sample from the recent audits.');
+  }
+
+  private async withStallLimit(engine: Engine, req: EngineRequest, signal?: AbortSignal): Promise<EngineResponse> {
+    const stall = new AbortController();
+    const stalled = new Promise<never>((_, reject) => {
+      stall.signal.addEventListener('abort', () => reject(new EngineError('timeout', `${engine.model} did not answer within ${Math.round(this.stallMs / 1000)} s`)), { once: true });
+    });
+    const timer = setTimeout(() => stall.abort(), this.stallMs);
+    try {
+      return await Promise.race([stalled, engine.generate(req, signal ? AbortSignal.any([signal, stall.signal]) : stall.signal)]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }

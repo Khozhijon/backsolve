@@ -208,4 +208,48 @@ describe('FallbackEngine', () => {
     await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'quota' });
     expect(log).toEqual(['a', 'b']);
   });
+
+  const silent = () => new Promise<string>(() => {});
+  const down = () => Promise.reject(new EngineError('server', 'HTTP 503'));
+
+  it('sets a silent model aside, so the retry goes to the next one', async () => {
+    const log: string[] = [];
+    const eng = new FallbackEngine([fake('a', silent, log), fake('b', async () => 'ok', log)], 5);
+    await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'timeout' });
+    expect(eng.model).toBe('b');
+    expect((await eng.generate(base)).model).toBe('b');
+    expect(log).toEqual(['a', 'b']);
+  });
+
+  it('sets a model aside only after two server errors in a row', async () => {
+    const log: string[] = [];
+    const eng = new FallbackEngine([fake('a', down, log), fake('b', async () => 'ok', log)]);
+    await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'server' });
+    expect(eng.model).toBe('a');
+    await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'server' });
+    expect((await eng.generate(base)).model).toBe('b');
+    expect(log).toEqual(['a', 'a', 'b']);
+  });
+
+  it('starts over when every remaining model has been set aside, and never returns to a used-up one', async () => {
+    const log: string[] = [];
+    const eng = new FallbackEngine([fake('a', quota, log), fake('b', silent, log), fake('c', silent, log)], 5);
+    for (let i = 0; i < 3; i++) await expect(eng.generate(base)).rejects.toMatchObject({ kind: 'timeout' });
+    expect(log).toEqual(['a', 'b', 'c', 'b']);
+  });
+
+  it('does not set a model aside when the caller cancels', async () => {
+    const log: string[] = [];
+    const stop = new AbortController();
+    const a: Engine = {
+      id: 'firebase',
+      model: 'a',
+      generate: (_req, signal) => new Promise((_res, reject) => signal?.addEventListener('abort', () => reject(new EngineError('aborted', 'Run was cancelled')))),
+    };
+    const eng = new FallbackEngine([a, fake('b', async () => 'ok', log)]);
+    const pending = eng.generate(base, stop.signal);
+    stop.abort();
+    await expect(pending).rejects.toMatchObject({ kind: 'aborted' });
+    expect(eng.model).toBe('a');
+  });
 });

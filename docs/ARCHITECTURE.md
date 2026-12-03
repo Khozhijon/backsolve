@@ -61,7 +61,7 @@ One interface (`src/engine/types.ts`), four implementations:
 | Engine | Used for |
 |---|---|
 | Firebase (live Gemini) | the public app |
-| Fallback | next model when one model's free daily quota is used up (never in the evaluation) |
+| Fallback | next model when one model's free daily quota is used up, stays silent for 60 s, or fails twice with a server error (never in the evaluation) |
 | Recording | record each live answer once; replay the sample decks and the ablation rows with no live call |
 | Mock / scripted | tests and local development; not in the production build |
 
