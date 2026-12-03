@@ -2,6 +2,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { noLiveEngine, RecordingEngine, type Recording } from '../engine/recording';
 import type { EngineResponse } from '../engine/types';
 import { TokenBucket } from '../orchestrator/rate-limit';
+import { interruption } from '../pipeline/interrupted';
 import { ABLATION, auditDeck, type AblationConfig } from '../pipeline/pipeline';
 import { PIPELINE_VERSION } from '../version';
 import { engineChoices } from './engines';
@@ -16,8 +17,8 @@ import { loadSample } from './load-deck';
  * Live calls are scarce (the free Gemini tier is about 20 a day per model), so each deck is run live
  * once, in the largest chosen config, and every answer is saved at once to `<deck>.recording.jsonl`.
  * The smaller configs (the ablation rows) replay that record with no live call: they are prefixes of
- * the full pipeline, so their requests are identical. A run stopped by the quota is continued by
- * running again with the same label: saved configs are skipped and recorded answers are reused.
+ * the full pipeline, so their requests are identical. A run cut short by the quota or the service is
+ * not saved; running again with the same label skips saved configs and reuses recorded answers.
  *
  * The page shows counts and ids only, never slide text or finding wording, so
  * running the held-out set does not expose its contents to whoever drives it.
@@ -57,7 +58,10 @@ export function EvalView() {
     setError('');
     try {
       const list = (await (await fetch(`/__eval/decks?set=${set}`)).json()) as { slugs: string[] };
-      let table: Row[] = list.slugs.flatMap((slug) => configs.map((config) => ({ slug, config, status: 'waiting' as const })));
+      // `?eval&decks=a,b` picks and orders dev decks, so scarce calls go to the most needed one first. Held-out always runs whole.
+      const wanted = set === 'dev' ? new URLSearchParams(location.search).get('decks')?.split(',') : undefined;
+      const slugs = wanted ? wanted.filter((s) => list.slugs.includes(s)) : list.slugs;
+      let table: Row[] = slugs.flatMap((slug) => configs.map((config) => ({ slug, config, status: 'waiting' as const })));
       setRows(table);
       const update = (i: number, patch: Partial<Row>) => {
         table = table.map((r, j) => (j === i ? { ...r, ...patch } : r));
@@ -70,7 +74,7 @@ export function EvalView() {
       // The largest chosen config runs live; the smaller ones replay its record.
       const chosen = CONFIGS.filter((c) => configs.includes(c));
       const order = [...chosen].reverse();
-      for (const slug of list.slugs) {
+      for (const slug of slugs) {
         const { deck, images } = await loadSample(`/__eval/deck?set=${set}&slug=${slug}`, `${slug}.pdf`);
         const entries = ((await (await fetch(`/__eval/recording?${base}&slug=${slug}`)).json()) as { entries: { key: string; response: EngineResponse }[] }).entries;
         const store: Recording = Object.fromEntries(entries.map((e) => [e.key, e.response]));
@@ -81,7 +85,7 @@ export function EvalView() {
         });
         const replayer = new RecordingEngine(noLiveEngine(liveEngine.id, liveEngine.model), store);
         for (const config of order) {
-          const i = list.slugs.indexOf(slug) * chosen.length + chosen.indexOf(config);
+          const i = slugs.indexOf(slug) * chosen.length + chosen.indexOf(config);
           const file = `${slug}.${config}.json`;
           if (saved.has(file)) {
             update(i, { status: 'saved', note: 'already saved; skipped' });
@@ -92,10 +96,13 @@ export function EvalView() {
           const opts = { asOfYear: EVAL_AS_OF_YEAR, ...(images.size ? { images } : {}), ...ABLATION[config] };
           const { report, run } = await auditDeck(deck, isLive ? recorder : replayer, opts, isLive ? { limiter } : {});
           const stats = { calls: run.totals.calls, seconds: Math.round(run.totals.ms / 100) / 10 };
-          if (!report) {
-            update(i, { ...stats, status: 'failed', note: run.status });
-            // A live config that did not finish means the quota or the service stopped it; later decks would fail the same way.
-            if (isLive) throw new Error(`Stopped at ${slug}.${config} (${run.status}). Recorded answers are kept; run again with the same label after the quota resets.`);
+          // A report is built even when calls fail. One cut short by the quota or the service must not be saved:
+          // saved files are never overwritten and a resumed run would skip it.
+          const cut = isLive ? interruption(run) : undefined;
+          if (!report || cut) {
+            update(i, { ...stats, status: 'failed', note: cut ?? run.status });
+            // Later decks would fail the same way.
+            if (isLive) throw new Error(`Stopped at ${slug}.${config} (${cut ?? run.status}). Recorded answers are kept; run again with the same label after the quota resets.`);
             continue;
           }
           const res = await fetch(`/__eval/save?${base}&file=${file}`, {
