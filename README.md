@@ -2,7 +2,11 @@
 
 **The math audit for pitch decks.** Drop a deck PDF. AI agents trace every number to its slide, code recomputes the math, and the slides are checked against each other. The report lists what does not add up, shows what the deck's own numbers imply, and gives the question an investor will ask about each problem.
 
-> **Draft (2 Dec 2026).** The live Gemini engine works (first real audit on 2 Dec). The demo link and the held-out evaluation numbers are added later this week.
+[![CI](https://github.com/Khozhijon/backsolve/actions/workflows/ci.yml/badge.svg)](https://github.com/Khozhijon/backsolve/actions/workflows/ci.yml)
+
+**Live demo:** https://khozhijon.github.io/backsolve/
+
+> **Draft (2 Dec 2026).** The live Gemini engine works (first real audit on 2 Dec). The held-out evaluation numbers are added later this week.
 
 > **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real answers, so they always work and cost nothing.
 
