@@ -101,3 +101,10 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 - The Reader gave a target ("3,000 restaurants live") and an industry margin ("pre-tax margin is 4.8%") the company's own metric keys, which made two false consistency findings. Fixed by a Reader rule (target_/forecast_/industry_/competitor_ keys) and a consistency guard that skips a pair when only one side reads as a target, forecast or benchmark. Pipeline version 0.2.1.
 - A use-of-funds error shown by both the shares and the dollar amounts is one finding.
 - Result after the fixes: 6 of the 7 planted errors found, none of the 4 trap items flagged. Missed: the chart-reading growth error (25% month-over-month that is quarterly). These are dev-deck numbers, used to tune, and are not the evaluation.
+
+## 10. What the first audit on the deployed site found (2 Dec, dev deck platewren)
+
+- 39 s and 7 calls on `gemini-3.5-flash-lite`. The chart-reading growth error was caught this time, by the code check added in pipeline 0.2.2.
+- False alarm: "our 12 metros" and the plan's "20 metros" got the same target key. Two targets or benchmarks are now compared only when the slides give them the same period in the same words.
+- Missed this run: a market size that does not multiply out (214,000 × $2,220 shown as $575M), which only the model Auditor was checking. When a slide writes the multiplication, code now reads it from the verified quote and checks it. Pipeline version 0.2.3.
+- Dev-deck numbers, used to tune; not the evaluation.

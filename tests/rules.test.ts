@@ -84,6 +84,18 @@ describe('runRules on the platewren dev deck', () => {
     expect(quiet.findings.find((f) => f.tool === 'growth_rate')).toBeUndefined();
   });
 
+  it('checks a market size the slide multiplies out, from the quote alone', async () => {
+    const sam = c(4, '214,000 independent restaurants in our 12 metros × $2,220 annual ARPU = $575M', 'sam', 575e6, 'usd');
+    const som = c(4, '10,700 restaurants (5% of metro independents) × $2,220 = $24M by 2030', 'som', 24e6, 'usd');
+    const out = runRules(await verified('platewren', [sam, som]), { asOfYear: 2026 });
+    const wrong = out.findings.filter((f) => f.tool === 'bottom_up_market');
+    // P6: 214,000 × $2,220 = $475M, not $575M. The $24M line next to it is ordinary rounding and stays quiet.
+    expect(wrong).toHaveLength(1);
+    expect(wrong[0]).toMatchObject({ category: 'bottom_up_market', severity: 'high', pages: [4], claimIds: [sam.id] });
+    expect(wrong[0]!.explanation).toMatch(/\$475/);
+    expect(out.passed.filter((p) => p.result.tool === 'bottom_up_market')).toHaveLength(1);
+  });
+
   it('finds the planted ARR/MRR, LTV, runway and use-of-funds errors as HIGH', async () => {
     const out = runRules(await verified('platewren', platewrenClaims()), { asOfYear: 2026 });
     const byTool: Record<string, Finding | undefined> = Object.fromEntries(out.findings.filter((f) => f.tool).map((f) => [f.tool, f]));

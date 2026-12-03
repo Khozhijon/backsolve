@@ -57,6 +57,8 @@ function samePeriod(a: Period | null, b: Period | null): boolean {
   return a.year === b.year && a.quarter === b.quarter && a.half === b.half && a.month === b.month;
 }
 
+const periodWords = (c: VerifiedClaim) => (c.period ?? '').trim().toLowerCase();
+
 function agrees(a: TypedValue, b: TypedValue): boolean {
   const inRange = (x: TypedValue, y: number) => x.range && y >= x.range.low * (1 - CONSISTENCY_BAND) && y <= x.range.high * (1 + CONSISTENCY_BAND);
   if (a.range || b.range) return Boolean(inRange(a, b.value) || inRange(b, a.value));
@@ -83,6 +85,8 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
       if (isNotActual(a.c) !== isNotActual(b.c)) continue; // an actual figure against a target or benchmark
       if (a.c.verification.page === b.c.verification.page) continue; // one slide repeating itself is a layout matter
       if (!samePeriod(a.t.period, b.t.period)) continue;
+      // Two targets or benchmarks are the same statement only when the slides give them the same period in the same words.
+      if (isNotActual(a.c) && periodWords(a.c) !== periodWords(b.c)) continue;
       if (agrees(a.t, b.t)) continue;
       // Report each distinct pair of values once per metric.
       const key = `${a.metric}:${[a.t.value, b.t.value].sort().join('|')}`;

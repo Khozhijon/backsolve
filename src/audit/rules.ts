@@ -1,6 +1,7 @@
 import type { VerifiedClaim } from '../schema/claim';
 import type { Finding, FindingCategory } from '../schema/finding';
 import {
+  bottomUpMarket,
   CONSISTENCY_BAND,
   marketFunnel,
   projectionShape,
@@ -12,6 +13,7 @@ import {
   type ToolResult,
 } from '../tools/calculators';
 import { canonicalMetric, findConflicts } from '../verify/consistency';
+import { parseWrittenProduct } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
 import { assignSeverity } from './severity';
 
@@ -210,6 +212,21 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     runs.push(run(r, [tam, sam, som], 'market_funnel'));
   }
 
+  // A market size the slide multiplies out itself ("214,000 × $2,220 = $575M").
+  const written = new Set<string>();
+  for (const tc of ['tam', 'sam', 'som'].flatMap((m) => pick.all(m))) {
+    const eq = isMoney(tc) ? parseWrittenProduct(tc.claim.quote) : null;
+    if (!eq) continue;
+    const key = `${eq.price}|${eq.claimed}|${eq.counts.join(',')}`;
+    if (written.has(key)) continue;
+    written.add(key);
+    const tries = eq.counts.flatMap((customers) =>
+      (eq.monthly ? [1, 12] : [1]).map((perYear) => bottomUpMarket({ customers, price: eq.price, perYear, claimedMarket: eq.claimed, explicitProduct: true })),
+    );
+    // Any reading of the sentence that multiplies out clears it; otherwise report the largest count, once.
+    runs.push(run(tries.find((r) => r.verdict === 'consistent') ?? tries[0]!, [tc], 'bottom_up_market'));
+  }
+
   // Use of funds: shares sum to 100%; amounts sum to the raise.
   const shares = pick.all('use_of_funds_share').filter((tc) => tc.t.unit === 'ratio');
   let sharesSum: number | undefined;
@@ -320,6 +337,8 @@ function titleFor(r: ToolRun): string {
       return 'Growth claim does not match the deck\'s own series';
     case 'projection_shape':
       return 'Forecast is a hockey stick';
+    case 'bottom_up_market':
+      return 'Market size does not multiply out';
     default:
       return r.result.explanation.slice(0, 80);
   }

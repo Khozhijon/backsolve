@@ -50,6 +50,16 @@ describe('findConflicts', () => {
     expect(findConflicts([bench, margin])).toHaveLength(0);
   });
 
+  it('compares two targets only when the slides give them the same period', () => {
+    // Seen live: "our 12 metros" labelled as a target against "20 metros" in the 18-month plan.
+    const now = vc(4, '12 metros', 'target_metros', 12, { unit: 'count' });
+    const plan = vc(12, '20 metros', 'target_metros', 20, { unit: 'count', period: '18-month' });
+    expect(findConflicts([now, plan])).toEqual([]);
+    const a = vc(4, 'target 3,000 restaurants', 'target_customer_count', 3000, { unit: 'count', period: 'by 2027' });
+    const b = vc(12, 'target 5,000 restaurants', 'target_customer_count', 5000, { unit: 'count', period: 'by 2027' });
+    expect(findConflicts([a, b])).toHaveLength(1);
+  });
+
   it('does not compare different periods', () => {
     const out = findConflicts([vc(3, 'ARR $1.2M', 'arr', 1.2e6, { period: 'Q3 2026' }), vc(7, 'ARR $0.8M', 'arr', 0.8e6, { period: 'Q4 2025' })]);
     expect(out).toEqual([]);
