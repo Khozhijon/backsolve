@@ -105,6 +105,14 @@ describe('runAuditor', () => {
     expect(out.dropped[0]?.reason).toBe('duplicate');
   });
 
+  it('drops a repeat of a code finding even when the model renames the category', async () => {
+    const { out, rules } = await audit([submit([{ category: 'arithmetic', title: 'Runway again', explanation: 'x', claim_ids: ['p10-c1', 'p10-c3'], tool_call_id: null, verdict: 'flag' }])]);
+    const runway = rules.findings.find((f) => f.category === 'runway');
+    expect(runway?.claimIds).toEqual(expect.arrayContaining(['p10-c1', 'p10-c3']));
+    expect(out.findings).toEqual([]);
+    expect(out.dropped[0]?.reason).toBe('duplicate');
+  });
+
   it('sends tool errors back to the model and continues', async () => {
     const { out, engine } = await audit([
       { functionCalls: [call('growth_rate', { start: 'lots' }), call('no_such_tool', {})] },

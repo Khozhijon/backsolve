@@ -45,6 +45,7 @@ export const READER_SYSTEM = [
   '9. "statement": one plain sentence restating the claim with its number.',
   `10. "kind": one of ${CLAIM_KINDS.join(', ')}.`,
   '11. A parser lists the numbers it found under each slide. Check every one of them; include each that is a claim under rule 1.',
+  '12. A chart or table series (one measure at several dates, e.g. MRR by quarter) gives one claim per point: each with the same metric key and that point\'s own date in "period".',
   '',
   UNTRUSTED_NOTICE,
   'Return only JSON matching the response schema.',

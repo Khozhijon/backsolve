@@ -205,7 +205,11 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
       verdict = 'flag';
     }
 
-    const dupOfRules = input.rules.findings.some((rf) => rf.category === f.category && rf.claimIds.some((id) => f.claim_ids.includes(id)));
+    // A repeat of a code finding: same category on a shared claim, or (the model often renames the category)
+    // two or more claims that a code finding already covers entirely.
+    const dupOfRules = input.rules.findings.some(
+      (rf) => (rf.category === f.category && rf.claimIds.some((id) => f.claim_ids.includes(id))) || (f.claim_ids.length >= 2 && f.claim_ids.every((id) => rf.claimIds.includes(id))),
+    );
     if (dupOfRules) {
       dropped.push({ submitted: raw, reason: 'duplicate' });
       continue;

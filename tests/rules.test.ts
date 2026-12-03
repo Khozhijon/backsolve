@@ -71,6 +71,19 @@ describe('runRules on the platewren dev deck', () => {
     expect(out.findings.filter((f) => f.tool === 'share_sum')).toHaveLength(1);
   });
 
+  it('flags "25% month-over-month" when the dated series on the slides only grows that fast per quarter', async () => {
+    const series = [['$58K', 58e3, 'Oct 2025'], ['$74K', 74e3, 'Jan 2026'], ['$93K', 93e3, 'Apr 2026'], ['$118K', 118e3, 'Jul 2026']] as const;
+    const claims = [...platewrenClaims(), ...series.map(([q, v, period]) => c(7, q, 'mrr', v, 'usd', { period })), c(7, '25% month-over-month growth', 'growth_mom', 25, 'percent')];
+    const out = runRules(await verified('platewren', claims), { asOfYear: 2026 });
+    const growth = out.findings.find((f) => f.tool === 'growth_rate');
+    expect(growth).toMatchObject({ category: 'growth', severity: 'high', pages: [7] });
+    expect(growth?.explanation).toMatch(/7\.7%/);
+    // A true monthly claim on the same series stays quiet.
+    const honest = [...claims.slice(0, -1), c(7, '25% month-over-month growth', 'growth_mom', 7.7, 'percent')];
+    const quiet = runRules(await verified('platewren', honest), { asOfYear: 2026 });
+    expect(quiet.findings.find((f) => f.tool === 'growth_rate')).toBeUndefined();
+  });
+
   it('finds the planted ARR/MRR, LTV, runway and use-of-funds errors as HIGH', async () => {
     const out = runRules(await verified('platewren', platewrenClaims()), { asOfYear: 2026 });
     const byTool: Record<string, Finding | undefined> = Object.fromEntries(out.findings.filter((f) => f.tool).map((f) => [f.tool, f]));

@@ -7,6 +7,7 @@ import {
   revenueMath,
   runway,
   shareSum,
+  growthRate,
   unitEconomics,
   type ToolResult,
 } from '../tools/calculators';
@@ -139,6 +140,27 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     const r = revenueMath({ mrr: mrr!.t.value, arr: arr!.t.value });
     const pages = new Set([arr!.claim.verification.page, mrr!.claim.verification.page]);
     runs.push(run(r, [arr, mrr], pages.size > 1 ? 'cross_slide_conflict' : 'arithmetic'));
+  }
+
+  // "N% month-over-month" against a dated monthly series on the deck (a quarterly chart is the usual trap).
+  const mom = pick.all('growth_mom').find((tc) => tc.t.unit === 'ratio');
+  if (mom) {
+    for (const metric of ['mrr', 'revenue_monthly']) {
+      const points = new Map<number, TypedClaim>();
+      for (const tc of pick.all(metric)) {
+        const p = tc.t.period;
+        if (isMoney(tc) && p?.year && (p.month || p.quarter) && !points.has(periodKey(tc.t))) points.set(periodKey(tc.t), tc);
+      }
+      if (points.size < 3) continue;
+      const keys = [...points.keys()].sort((a, b) => a - b);
+      const first = points.get(keys[0]!)!;
+      const last = points.get(keys[keys.length - 1]!)!;
+      const monthIndex = (k: number) => Math.floor(k / 100) * 12 + (k % 100);
+      const months = monthIndex(keys[keys.length - 1]!) - monthIndex(keys[0]!);
+      if (!sameCurrency(first, last)) continue;
+      runs.push(run(growthRate({ start: first.t.value, end: last.t.value, periods: months, periodUnit: 'month', claimedRate: mom.t.value }), [first, last, mom], 'growth'));
+      break;
+    }
   }
 
   // LTV, LTV:CAC, payback.
@@ -294,6 +316,8 @@ function titleFor(r: ToolRun): string {
       return r.result.verdict === 'aggressive' ? 'SOM is a large share of SAM' : 'Market funnel is inverted';
     case 'share_sum':
       return 'Use of funds does not add up';
+    case 'growth_rate':
+      return 'Growth claim does not match the deck\'s own series';
     case 'projection_shape':
       return 'Forecast is a hockey stick';
     default:
