@@ -8,7 +8,7 @@
 
 > **Draft (2 Dec 2026).** The live Gemini engine works (first real audit on 2 Dec). The held-out evaluation numbers are added later this week.
 
-> **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real answers, so they always work and cost nothing.
+> **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks will open from recordings of real answers, at no cost; until those are recorded they use the live model too.
 
 ## What it does
 
