@@ -40,6 +40,8 @@ export function App() {
   const [recent, setRecent] = useState<CachedAudit[]>([]);
   const [now, setNow] = useState(Date.now());
   const abort = useRef<AbortController | null>(null);
+  /** True while a recording is replayed: it makes no call, so nothing paces it. */
+  const replaying = useRef(false);
   /** Thumbnails of the deck read last; shown only on a report for the same file (same SHA-256). */
   const [slides, setSlides] = useState<Slides | undefined>();
 
@@ -75,8 +77,9 @@ export function App() {
       let state = initialRunState(deck.name, deck.pageCount, golden ? `Recording (${golden.model})` : engine.label, Date.now());
       setPhase({ kind: 'running', state });
       abort.current = new AbortController();
+      replaying.current = Boolean(golden);
       const { report, run } = await auditDeck(deck, eng, opts, {
-        limiter,
+        ...(golden ? {} : { limiter }),
         signal: abort.current.signal,
         onEvent: (e) => {
           state = reduceRun(state, e);
@@ -175,7 +178,7 @@ export function App() {
         </>
       )}
 
-      {phase.kind === 'running' && <RunView state={phase.state} now={now} pacingMs={limiter.waitMs()} onStop={() => abort.current?.abort(new Error('Stopped by you'))} />}
+      {phase.kind === 'running' && <RunView state={phase.state} now={now} pacingMs={replaying.current ? 0 : limiter.waitMs()} onStop={() => abort.current?.abort(new Error('Stopped by you'))} />}
 
       {phase.kind === 'report' && (
         <ReportView

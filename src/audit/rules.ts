@@ -12,7 +12,7 @@ import {
   unitEconomics,
   type ToolResult,
 } from '../tools/calculators';
-import { canonicalMetric, findConflicts } from '../verify/consistency';
+import { claimMetric, findConflicts } from '../verify/consistency';
 import { parseWrittenProduct, writtenEquationsOnPage } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
 import { assignSeverity } from './severity';
@@ -51,7 +51,7 @@ const STATUS_RANK = { exact: 0, fuzzy: 1, visual: 2, rejected: 3 } as const;
 export function typedClaims(claims: VerifiedClaim[]): TypedClaim[] {
   return claims
     .filter((c) => c.verification.status !== 'rejected')
-    .map((claim) => ({ claim, t: normaliseClaim(claim), metric: canonicalMetric(claim.metric) }))
+    .map((claim) => ({ claim, t: normaliseClaim(claim), metric: claimMetric(claim) }))
     .filter((x): x is TypedClaim => x.t !== null)
     .sort((a, b) => STATUS_RANK[a.claim.verification.status] - STATUS_RANK[b.claim.verification.status]);
 }
@@ -235,15 +235,19 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   }
 
   // Use of funds: shares sum to 100%; amounts sum to the raise.
-  const shares = pick.all('use_of_funds_share').filter((tc) => tc.t.unit === 'ratio');
+  // A "Total" row is the sum of the others, not one more use of the money.
+  const isTotalRow = (tc: TypedClaim) => /^\W*total\b/i.test(tc.claim.quote);
+  const allShares = pick.all('use_of_funds_share').filter((tc) => tc.t.unit === 'ratio');
+  const shares = allShares.filter((tc) => !isTotalRow(tc) && !(allShares.length > 2 && Math.abs(tc.t.value - 1) < 0.001));
   let sharesSum: number | undefined;
   if (shares.length >= 2) {
     const r = shareSum({ label: 'Use of funds', parts: shares.map((s) => s.t.value) });
     sharesSum = r.verdict === 'inconsistent' ? (r.result as { sum?: number }).sum : undefined;
     runs.push(run(r, shares, 'share_sum'));
   }
-  const amounts = pick.all('use_of_funds_amount').filter(isMoney);
   const raise = pick.one('raise_amount');
+  const allAmounts = pick.all('use_of_funds_amount').filter(isMoney);
+  const amounts = allAmounts.filter((tc) => !isTotalRow(tc) && !(allAmounts.length > 2 && isMoney(raise) && Math.abs(tc.t.value - raise!.t.value) <= 0.005 * raise!.t.value));
   if (amounts.length >= 2 && isMoney(raise) && sameCurrency(raise, ...amounts) && !raise!.t.range) {
     const r = shareSum({ label: `Use-of-funds amounts against the ${raise!.claim.quote} raise`, parts: amounts.map((a) => a.t.value / raise!.t.value) });
     const amountsSum = (r.result as { sum?: number }).sum;

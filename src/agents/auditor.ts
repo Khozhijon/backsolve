@@ -85,7 +85,7 @@ export interface ToolCallLog {
 
 export interface Dropped {
   submitted: unknown;
-  reason: 'invalid' | 'unknown_claim' | 'unknown_tool_call' | 'tool_says_consistent' | 'tool_unverifiable' | 'duplicate';
+  reason: 'invalid' | 'unknown_claim' | 'unknown_tool_call' | 'tool_says_consistent' | 'tool_unverifiable' | 'no_tool' | 'duplicate';
   detail?: string;
 }
 
@@ -147,6 +147,9 @@ export function isGrounded(log: ToolCallLog, cited: VerifiedClaim[]): boolean {
   }
   return figures.length > 0 && figures.every((x) => allowed.some((a) => valuesClose(a, x)));
 }
+
+/** Categories that are pure arithmetic: a calculator exists, so a finding without one of its results is dropped. */
+const CALCULATED: ReadonlySet<string> = new Set(['arithmetic', 'unit_economics', 'runway', 'share_sum', 'bottom_up_market', 'growth', 'market_funnel']);
 
 export function finaliseFindings(submitted: unknown[], input: AuditorInput, log: ToolCallLog[]): { findings: Finding[]; dropped: Dropped[] } {
   const byId = new Map(input.claims.filter((c) => c.verification.status !== 'rejected').map((c) => [c.id, c]));
@@ -212,6 +215,12 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
     );
     if (dupOfRules) {
       dropped.push({ submitted: raw, reason: 'duplicate' });
+      continue;
+    }
+
+    // A sum or ratio the model worked out itself, with no calculator behind it, is not a finding.
+    if (tool === undefined && CALCULATED.has(f.category)) {
+      dropped.push({ submitted: raw, reason: 'no_tool' });
       continue;
     }
 

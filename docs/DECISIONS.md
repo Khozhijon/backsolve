@@ -125,3 +125,14 @@ Chosen on reliability first, then dev-deck results. No held-out deck has been ru
 - This is a lite model. The results will say so; a larger model might find more, and could not be measured here because it did not answer reliably.
 - Public visitors share the project's daily quota with the evaluation, so the held-out run starts right after the reset (03:00 ET).
 
+## 12. Last tuning on dev decks before the freeze (3 Dec, pipeline 0.2.5)
+
+The first recording of all three dev decks on the pinned model (pipeline 0.2.4) found 10 of 13 planted errors, but also raised 5 medium or high findings that matched nothing: four of them on `lessonmoor`, the deck with no planted error. Causes and fixes, all in code:
+
+- A yearly run-rate ("$17.3M GMV run-rate") was compared with a monthly figure ($1.44M). Such a pair now agrees if it matches once annualised.
+- An hourly session price was keyed as monthly revenue per user, and a renewal rate as churn. Code now corrects the key when the slide's own words show it ("/ hour", "session price", "renewal rate").
+- A "Total 100%" row was added into the use of funds.
+- The model submitted a sum it had done itself, with no calculator behind it. Findings in purely arithmetic categories are now dropped without a tool result.
+
+Recorded again (the Reader's answers replayed, only the changed requests asked live: 7 calls): **10 of 13 planted found, no clean item flagged, no unmatched medium or high finding, no finding on the clean deck.** Still missed: an unsourced headline statistic, a pipeline-revenue multiplication and one cross-slide acreage conflict. These are the decks the pipeline was tuned on, so the numbers say nothing about unseen decks; that is what the held-out run is for. The sample decks in the app replay this recording (`fixtures/golden/`).
+

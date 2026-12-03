@@ -95,6 +95,13 @@ describe('runAuditor', () => {
     expect(out.findings[0]).toMatchObject({ grounded: false, severity: 'medium' });
   });
 
+  it('drops a numeric finding the model worked out without a calculator', async () => {
+    // Seen live: "$89 + $96 = $185" submitted as an arithmetic finding with no tool behind it.
+    const { out } = await audit([submit([{ category: 'arithmetic', title: 'Blended ARPU arithmetic', explanation: 'x', claim_ids: ['p4-c2'], tool_call_id: null, verdict: 'flag' }])]);
+    expect(out.findings).toEqual([]);
+    expect(out.dropped.map((d) => d.reason)).toEqual(['no_tool']);
+  });
+
   it('drops a finding the rules pass already made', async () => {
     const { out, rules } = await audit([
       { functionCalls: [call('runway', { cash: 1.9e6, monthlyNetBurn: 210e3, claimedMonths: 14 })] },

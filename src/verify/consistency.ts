@@ -42,6 +42,20 @@ export function canonicalMetric(metric: string): string {
   return ALIASES[k] ?? k;
 }
 
+/** A price for one hour, order or visit is not a monthly or yearly revenue per customer. */
+const PER_UNIT = /(?:\bper|\/)\s?(?:hour|session|order|transaction|booking|ride|visit|lesson)\b|\b(?:hourly|session|order|ticket|booking) (?:price|value|rate|size)\b/i;
+
+/**
+ * The metric key code works with: the Reader's key, corrected where the slide's own words show it is something else.
+ * Seen on dev decks: an hourly session price keyed as monthly revenue per user, a renewal rate keyed as churn.
+ */
+export function claimMetric(c: Pick<VerifiedClaim, 'metric' | 'quote' | 'period'>): string {
+  const k = canonicalMetric(c.metric);
+  if (/arpu/.test(k) && PER_UNIT.test(`${c.quote} ${c.period ?? ''}`)) return 'unit_price';
+  if (/churn/.test(k) && /\b(?:renewal|retention|retained)\b/i.test(c.quote) && !/churn/i.test(c.quote)) return 'retention_rate';
+  return k;
+}
+
 export interface Conflict {
   metric: string;
   claimIds: [string, string];
@@ -69,10 +83,17 @@ function agrees(a: TypedValue, b: TypedValue): boolean {
   return denom === 0 || Math.abs(a.value - b.value) / denom <= band;
 }
 
+/** "$17.3M run-rate" on one slide and "monthly $1.44M" on another are one figure. */
+function sameOnceAnnualised(a: TypedValue, b: TypedValue): boolean {
+  const yearly = (v: TypedValue) => v.runRate || v.cadence === 'annual';
+  const [year, month] = yearly(a) && !yearly(b) ? [a, b] : [b, a];
+  return yearly(year) && !yearly(month) && month.cadence === 'monthly' && agrees(year, { ...month, value: month.value * 12 });
+}
+
 export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
   const typed = claims
     .filter((c) => c.verification.status !== 'rejected')
-    .map((c) => ({ c, t: normaliseClaim(c), metric: canonicalMetric(c.metric) }))
+    .map((c) => ({ c, t: normaliseClaim(c), metric: claimMetric(c) }))
     .filter((x): x is { c: VerifiedClaim; t: TypedValue; metric: string } => x.t !== null);
 
   const conflicts: Conflict[] = [];
@@ -87,7 +108,7 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
       if (!samePeriod(a.t.period, b.t.period)) continue;
       // Two targets or benchmarks are the same statement only when the slides give them the same period in the same words.
       if (isNotActual(a.c) && periodWords(a.c) !== periodWords(b.c)) continue;
-      if (agrees(a.t, b.t)) continue;
+      if (agrees(a.t, b.t) || sameOnceAnnualised(a.t, b.t)) continue;
       // Report each distinct pair of values once per metric.
       const key = `${a.metric}:${[a.t.value, b.t.value].sort().join('|')}`;
       if (seen.has(key)) continue;

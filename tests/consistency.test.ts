@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ClaimSchema, type VerifiedClaim } from '../src/schema/claim';
-import { canonicalMetric, findConflicts } from '../src/verify/consistency';
+import { canonicalMetric, claimMetric, findConflicts } from '../src/verify/consistency';
 
 let n = 0;
 const vc = (page: number, quote: string, metric: string, value: number, over: Partial<VerifiedClaim> = {}): VerifiedClaim => ({
@@ -58,6 +58,21 @@ describe('findConflicts', () => {
     const a = vc(4, 'target 3,000 restaurants', 'target_customer_count', 3000, { unit: 'count', period: 'by 2027' });
     const b = vc(12, 'target 5,000 restaurants', 'target_customer_count', 5000, { unit: 'count', period: 'by 2027' });
     expect(findConflicts([a, b])).toHaveLength(1);
+  });
+
+  it('reads a yearly run-rate and a monthly figure as one number when they agree', () => {
+    const rate = vc(1, '$17.3M GMV run-rate (Oct 2026 × 12)', 'gmv', 17.3e6, { period: 'Oct 2026' });
+    const month = vc(7, 'Monthly GMV $1.44M', 'gmv', 1.44e6, { period: 'Oct 2026' });
+    expect(findConflicts([rate, month])).toEqual([]);
+    expect(findConflicts([rate, vc(7, 'Monthly GMV $1.1M', 'gmv', 1.1e6, { period: 'Oct 2026' })])).toHaveLength(1);
+  });
+
+  it('corrects the key when the slide words say it is a unit price or a renewal rate', () => {
+    // Both seen live on dev decks: a session price keyed as monthly revenue per user, a renewal rate keyed as churn.
+    expect(claimMetric({ metric: 'arpu_monthly', quote: 'Average session price (60 min) $48 / hour', period: 'per hour' })).toBe('unit_price');
+    expect(claimMetric({ metric: 'arpu_monthly', quote: 'Net revenue per active student / month $33.79', period: 'Oct 2026' })).toBe('arpu_monthly');
+    expect(claimMetric({ metric: 'churn_annual', quote: '91% acre renewal rate', period: null })).toBe('retention_rate');
+    expect(claimMetric({ metric: 'churn_annual', quote: 'Annual logo churn 9%', period: 'annual' })).toBe('churn_annual');
   });
 
   it('does not compare different periods', () => {

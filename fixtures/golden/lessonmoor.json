@@ -1,0 +1,255 @@
+{
+ "deck": "lessonmoor",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.2.5",
+ "recordedAt": "2026-12-03T08:57:23.069Z",
+ "recording": {
+  "reader-5fdcdf35aaaca4c7": {
+   "text": "{\n  \"claims\": [\n    {\n      \"page\": 1,\n      \"quote\": \"$17.3M GMV run-rate (Oct 2026 × 12)\",\n      \"statement\": \"The company has a $17.3M GMV run-rate.\",\n      \"kind\": \"traction\",\n      \"metric\": \"gmv\",\n      \"value\": 17300000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"62% of parents say finding a vetted tutor took more than 2 weeks\",\n      \"statement\": \"62% of parents say finding a vetted tutor took more than 2 weeks.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_parent_survey_percentage\",\n      \"value\": 62,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Only 1 in 4 parents could name a way to tell whether tutoring was working\",\n      \"statement\": \"Only 1 in 4 parents could name a way to tell whether tutoring was working.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_parent_awareness_ratio\",\n      \"value\": 0.25,\n      \"unit\": \"none\",\n      \"period\": null,\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Math proficiency for grade 8 fell 7 points between 2019 and 2024\",\n      \"statement\": \"Math proficiency for grade 8 fell 7 points between 2019 and 2024.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_math_proficiency_drop\",\n      \"value\": 7,\n      \"unit\": \"count\",\n      \"period\": \"2019-2024\",\n      \"source\": \"Harlow Center for Learning Data, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Independent tutors spend about a third of their working week finding and scheduling students\",\n      \"statement\": \"Independent tutors spend about a third of their working week finding and scheduling students.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_tutor_admin_time_share\",\n      \"value\": 33.33,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Large marketplaces keep 30-40% of each lesson\",\n      \"statement\": \"Large marketplaces keep 30-40% of each lesson.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_marketplace_take_rate\",\n      \"value\": 30,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"TAM $11.6B US K-12 private tutoring spend, all subjects, in person and online\",\n      \"statement\": \"The TAM is $11.6B.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"tam\",\n      \"value\": 11600000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"SAM $2.9B 4.1M students in grades 6-12 using paid online tutoring × $708 average annual spend = $2.9B\",\n      \"statement\": \"The SAM is $2.9B.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"sam\",\n      \"value\": 2900000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"4.1M students in grades 6-12 using paid online tutoring\",\n      \"statement\": \"There are 4.1M students in grades 6-12 using paid online tutoring.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_online_tutoring_students\",\n      \"value\": 4100000,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$708 average annual spend\",\n      \"statement\": \"The average annual spend is $708.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_average_annual_spend\",\n      \"value\": 708,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"SOM $87M 3% of SAM by 2030 = $87M GMV\",\n      \"statement\": \"The target SOM is $87M.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_som\",\n      \"value\": 87000000,\n      \"unit\": \"usd\",\n      \"period\": \"by 2030\",\n      \"source\": \"Lessonmoor plan; base from Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"3% of SAM by 2030 = $87M GMV\",\n      \"statement\": \"The target market share is 3% of SAM by 2030.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_market_share\",\n      \"value\": 3,\n      \"unit\": \"percent\",\n      \"period\": \"by 2030\",\n      \"source\": \"Lessonmoor plan; base from Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"Lessonmoor net revenue is 22% of GMV.\",\n      \"statement\": \"Lessonmoor net revenue is 22% of GMV.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"Online share of paid K-12 tutoring rose from 24% to 33% between 2022 and 2025\",\n      \"statement\": \"Online share of paid K-12 tutoring was 24% in 2022.\",\n      \"kind\": \"growth\",\n      \"metric\": \"industry_online_tutoring_share\",\n      \"value\": 24,\n      \"unit\": \"percent\",\n      \"period\": \"2022\",\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"Online share of paid K-12 tutoring rose from 24% to 33% between 2022 and 2025\",\n      \"statement\": \"Online share of paid K-12 tutoring reached 33% in 2025.\",\n      \"kind\": \"growth\",\n      \"metric\": \"industry_online_tutoring_share\",\n      \"value\": 33,\n      \"unit\": \"percent\",\n      \"period\": \"2025\",\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1882,
+    "outputTokens": 2091
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "reader-b86922eb7e8c1f78": {
+   "text": "{\n  \"claims\": [\n    {\n      \"page\": 5,\n      \"quote\": \"Match list 3 vetted tutors within 24 hours\",\n      \"statement\": \"There are 3 vetted tutors matched within 24 hours.\",\n      \"kind\": \"other\",\n      \"metric\": \"vetted_tutors_matched\",\n      \"value\": 3,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Match list 3 vetted tutors within 24 hours\",\n      \"statement\": \"Tutors are matched within 24 hours.\",\n      \"kind\": \"other\",\n      \"metric\": \"match_time_hours\",\n      \"value\": 24,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Progress report every 4 sessions\",\n      \"statement\": \"Progress reports are provided every 4 sessions.\",\n      \"kind\": \"other\",\n      \"metric\": \"progress_report_frequency\",\n      \"value\": 4,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Auto-graded, 10 minutes\",\n      \"statement\": \"Auto-graded skill checks take 10 minutes.\",\n      \"kind\": \"other\",\n      \"metric\": \"skill_check_duration_minutes\",\n      \"value\": 10,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Prepaid packs of 4, 8 or 12\",\n      \"statement\": \"Prepaid packs come in sizes of 4 sessions.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"prepaid_pack_size\",\n      \"value\": 4,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Prepaid packs of 4, 8 or 12\",\n      \"statement\": \"Prepaid packs come in sizes of 8 sessions.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"prepaid_pack_size\",\n      \"value\": 8,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Prepaid packs of 4, 8 or 12\",\n      \"statement\": \"Prepaid packs come in sizes of 12 sessions.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"prepaid_pack_size\",\n      \"value\": 12,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Take rate 22% of GMV\",\n      \"statement\": \"The take rate is 22% of GMV.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"take_rate\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Tutor share 78% of GMV\",\n      \"statement\": \"The tutor share is 78% of GMV.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"tutor_share\",\n      \"value\": 78,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Average session price (60 min) $48 / hour\",\n      \"statement\": \"The average session price duration is 60 minutes.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"session_duration_minutes\",\n      \"value\": 60,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Average session price (60 min) $48 / hour\",\n      \"statement\": \"The average session price is $48 per hour.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"arpu_monthly\",\n      \"value\": 48,\n      \"unit\": \"usd\",\n      \"period\": \"per hour\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Lessonmoor revenue per session $10.56\",\n      \"statement\": \"Lessonmoor revenue per session is $10.56.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"revenue\",\n      \"value\": 10.56,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Tutor earnings per session $37.44\",\n      \"statement\": \"Tutor earnings per session are $37.44.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"tutor_earnings_per_session\",\n      \"value\": 37.44,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Take rate is below the 30-40% charged by large marketplaces\",\n      \"statement\": \"Competitor take rates are 30% charged by large marketplaces.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"competitor_take_rate\",\n      \"value\": 30,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Active students 4,800 9,400\",\n      \"statement\": \"Active students were 4,800 in Oct 2025.\",\n      \"kind\": \"users\",\n      \"metric\": \"customer_count\",\n      \"value\": 4800,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Active students 4,800 9,400\",\n      \"statement\": \"Active students were 9,400 in Oct 2026.\",\n      \"kind\": \"users\",\n      \"metric\": \"customer_count\",\n      \"value\": 9400,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Sessions per active student 3.1 3.2\",\n      \"statement\": \"Sessions per active student were 3.1 in Oct 2025.\",\n      \"kind\": \"traction\",\n      \"metric\": \"sessions_per_active_student\",\n      \"value\": 3.1,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Sessions per active student 3.1 3.2\",\n      \"statement\": \"Sessions per active student were 3.2 in Oct 2026.\",\n      \"kind\": \"traction\",\n      \"metric\": \"sessions_per_active_student\",\n      \"value\": 3.2,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Sessions 14,880 30,080\",\n      \"statement\": \"Total sessions were 14,880 in Oct 2025.\",\n      \"kind\": \"traction\",\n      \"metric\": \"sessions_count\",\n      \"value\": 14880,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Sessions 14,880 30,080\",\n      \"statement\": \"Total sessions were 30,080 in Oct 2026.\",\n      \"kind\": \"traction\",\n      \"metric\": \"sessions_count\",\n      \"value\": 30080,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Average session price $47.70 $48.00\",\n      \"statement\": \"Average session price was $47.70 in Oct 2025.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"arpu_monthly\",\n      \"value\": 47.7,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Average session price $47.70 $48.00\",\n      \"statement\": \"Average session price was $48.00 in Oct 2026.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"arpu_monthly\",\n      \"value\": 48,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Monthly GMV $0.71M $1.44M\",\n      \"statement\": \"Monthly GMV was $0.71M in Oct 2025.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"gmv\",\n      \"value\": 710000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Monthly GMV $0.71M $1.44M\",\n      \"statement\": \"Monthly GMV was $1.44M in Oct 2026.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"gmv\",\n      \"value\": 1440000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Monthly net revenue (22%) $156K $318K\",\n      \"statement\": \"Monthly net revenue was $156K in Oct 2025.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"revenue\",\n      \"value\": 156000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Monthly net revenue (22%) $156K $318K\",\n      \"statement\": \"Monthly net revenue was $318K in Oct 2026.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"revenue\",\n      \"value\": 318000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Active tutors 1,020 1,850\",\n      \"statement\": \"Active tutors were 1,020 in Oct 2025.\",\n      \"kind\": \"users\",\n      \"metric\": \"active_tutors\",\n      \"value\": 1020,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Active tutors 1,020 1,850\",\n      \"statement\": \"Active tutors were 1,850 in Oct 2026.\",\n      \"kind\": \"users\",\n      \"metric\": \"active_tutors\",\n      \"value\": 1850,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"GMV growth Oct 2025 to Oct 2026: +103% YoY\",\n      \"statement\": \"GMV growth was +103% YoY from Oct 2025 to Oct 2026.\",\n      \"kind\": \"growth\",\n      \"metric\": \"growth_yoy\",\n      \"value\": 103,\n      \"unit\": \"percent\",\n      \"period\": \"Oct 2025 to Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Net revenue run-rate: $3.8M (Oct 2026 × 12)\",\n      \"statement\": \"Net revenue run-rate is $3.8M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"arr\",\n      \"value\": 3800000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"Average tutor earnings: $609 / month\",\n      \"statement\": \"Average tutor earnings are $609 per month.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"average_tutor_earnings_monthly\",\n      \"value\": 609,\n      \"unit\": \"usd\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$0.76M\",\n      \"statement\": \"Monthly GMV was $0.76M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"gmv\",\n      \"value\": 760000,\n      \"unit\": \"usd\",\n      \"period\": \"Jan 2026\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$0.93M\",\n      \"statement\": \"Monthly GMV was $0.93M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"gmv\",\n      \"value\": 930000,\n      \"unit\": \"usd\",\n      \"period\": \"Apr 2026\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$1.17M\",\n      \"statement\": \"Monthly GMV was $1.17M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"gmv\",\n      \"value\": 1170000,\n      \"unit\": \"usd\",\n      \"period\": \"Jul 2026\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Net revenue per active student / month $33.79 $317,645 / 9,400 students\",\n      \"statement\": \"Net revenue per active student per month is $33.79.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"arpu_monthly\",\n      \"value\": 33.79,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"$317,645 / 9,400 students\",\n      \"statement\": \"Total net revenue was $317,645 in Oct 2026.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"revenue\",\n      \"value\": 317645,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"$317,645 / 9,400 students\",\n      \"statement\": \"Total active students were 9,400.\",\n      \"kind\": \"users\",\n      \"metric\": \"customer_count\",\n      \"value\": 9400,\n      \"unit\": \"count\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Contribution margin 70% After payments, checks, support\",\n      \"statement\": \"Contribution margin is 70%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 70,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Monthly student churn 6.0% Trailing 6 months\",\n      \"statement\": \"Monthly student churn is 6.0%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"churn_monthly\",\n      \"value\": 6,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Monthly student churn 6.0% Trailing 6 months\",\n      \"statement\": \"Monthly student churn period is trailing 6 months.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"churn_period_months\",\n      \"value\": 6,\n      \"unit\": \"months\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"LTV $394 $33.79 × 70% / 6.0%\",\n      \"statement\": \"LTV is $394.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"ltv\",\n      \"value\": 394,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"CAC (blended) $92 All marketing / new students\",\n      \"statement\": \"CAC is $92.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"cac\",\n      \"value\": 92,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"LTV:CAC 4.3x $394 / $92\",\n      \"statement\": \"LTV to CAC ratio is 4.3x.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"ltv_cac\",\n      \"value\": 4.3,\n      \"unit\": \"multiple\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"CAC payback 3.9 months $92 / ($33.79 × 70%)\",\n      \"statement\": \"CAC payback is 3.9 months.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"payback_months\",\n      \"value\": 3.9,\n      \"unit\": \"months\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 2190,
+    "outputTokens": 5182
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "reader-76864647f18cf486": {
+   "text": "{\n  \"claims\": [\n    {\n      \"page\": 9,\n      \"quote\": \"Lessonmoor 22% take rate Test + mock lesson + check Every 4 sessions Yes\",\n      \"statement\": \"Lessonmoor has a 22% take rate.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"take_rate\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Lessonmoor ... Every 4 sessions Yes\",\n      \"statement\": \"Lessonmoor checks progress every 4 sessions.\",\n      \"kind\": \"other\",\n      \"metric\": \"progress_reporting_sessions\",\n      \"value\": 4,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Large online marketplaces 30-40% take rate (Corvane Market Monitor, 2026)\",\n      \"statement\": \"Large online marketplaces have a 30-40% take rate according to Corvane Market Monitor.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"competitor_take_rate\",\n      \"value\": 30,\n      \"unit\": \"percent\",\n      \"period\": \"2026\",\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Local learning centers $70-95 / hour (Brightwell Education Survey, 2025)\",\n      \"statement\": \"Local learning centers cost $70-95 per hour according to Brightwell Education Survey.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"competitor_price_hourly\",\n      \"value\": 70,\n      \"unit\": \"usd\",\n      \"period\": \"2025\",\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"GMV $13.6M $24.5M $39.1M $56.8M\",\n      \"statement\": \"Forecast GMV for FY2026E is $13.6M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gmv\",\n      \"value\": 13600000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"GMV $13.6M $24.5M $39.1M $56.8M\",\n      \"statement\": \"Forecast GMV for FY2027E is $24.5M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gmv\",\n      \"value\": 24500000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"GMV $13.6M $24.5M $39.1M $56.8M\",\n      \"statement\": \"Forecast GMV for FY2028E is $39.1M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gmv\",\n      \"value\": 39100000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"GMV $13.6M $24.5M $39.1M $56.8M\",\n      \"statement\": \"Forecast GMV for FY2029E is $56.8M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gmv\",\n      \"value\": 56800000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2029E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Take rate 22% 22% 22% 22%\",\n      \"statement\": \"Take rate is 22% for FY2026E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"take_rate\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": \"FY2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Take rate 22% 22% 22% 22%\",\n      \"statement\": \"Take rate is 22% for FY2027E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"take_rate\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": \"FY2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Take rate 22% 22% 22% 22%\",\n      \"statement\": \"Take rate is 22% for FY2028E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"take_rate\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": \"FY2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Take rate 22% 22% 22% 22%\",\n      \"statement\": \"Take rate is 22% for FY2029E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"take_rate\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": \"FY2029E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $3.0M $5.4M $8.6M $12.5M\",\n      \"statement\": \"Forecast net revenue for FY2026E is $3.0M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 3000000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $3.0M $5.4M $8.6M $12.5M\",\n      \"statement\": \"Forecast net revenue for FY2027E is $5.4M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 5400000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $3.0M $5.4M $8.6M $12.5M\",\n      \"statement\": \"Forecast net revenue for FY2028E is $8.6M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 8600000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $3.0M $5.4M $8.6M $12.5M\",\n      \"statement\": \"Forecast net revenue for FY2029E is $12.5M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 12500000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2029E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Contribution margin 70% 70% 70% 70%\",\n      \"statement\": \"Contribution margin is 70% for FY2026E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 70,\n      \"unit\": \"percent\",\n      \"period\": \"FY2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Contribution margin 70% 70% 70% 70%\",\n      \"statement\": \"Contribution margin is 70% for FY2027E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 70,\n      \"unit\": \"percent\",\n      \"period\": \"FY2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Contribution margin 70% 70% 70% 70%\",\n      \"statement\": \"Contribution margin is 70% for FY2028E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 70,\n      \"unit\": \"percent\",\n      \"period\": \"FY2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Contribution margin 70% 70% 70% 70%\",\n      \"statement\": \"Contribution margin is 70% for FY2029E.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 70,\n      \"unit\": \"percent\",\n      \"period\": \"FY2029E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"EBITDA -$2.1M -$1.5M -$0.3M $1.2M\",\n      \"statement\": \"Forecast EBITDA for FY2026E is -$2.1M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_ebitda\",\n      \"value\": -2100000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"EBITDA -$2.1M -$1.5M -$0.3M $1.2M\",\n      \"statement\": \"Forecast EBITDA for FY2027E is -$1.5M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_ebitda\",\n      \"value\": -1500000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"EBITDA -$2.1M -$1.5M -$0.3M $1.2M\",\n      \"statement\": \"Forecast EBITDA for FY2028E is -$0.3M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_ebitda\",\n      \"value\": -300000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"EBITDA -$2.1M -$1.5M -$0.3M $1.2M\",\n      \"statement\": \"Forecast EBITDA for FY2029E is $1.2M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_ebitda\",\n      \"value\": 1200000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2029E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $0.53M $0.66M $0.83M $0.98M\",\n      \"statement\": \"Forecast net revenue for Q1 is $0.53M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 530000,\n      \"unit\": \"usd\",\n      \"period\": \"Q1\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $0.53M $0.66M $0.83M $0.98M\",\n      \"statement\": \"Forecast net revenue for Q2 is $0.66M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 660000,\n      \"unit\": \"usd\",\n      \"period\": \"Q2\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $0.53M $0.66M $0.83M $0.98M\",\n      \"statement\": \"Forecast net revenue for Q3 is $0.83M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 830000,\n      \"unit\": \"usd\",\n      \"period\": \"Q3\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net revenue $0.53M $0.66M $0.83M $0.98M\",\n      \"statement\": \"Forecast net revenue for Q4E is $0.98M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 980000,\n      \"unit\": \"usd\",\n      \"period\": \"Q4E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"FY2026E net revenue (Jan-Dec): $3.0M\",\n      \"statement\": \"FY2026E net revenue is $3.0M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 3000000,\n      \"unit\": \"usd\",\n      \"period\": \"FY2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Cash (Oct 31, 2026): $3.4M\",\n      \"statement\": \"Cash is $3.4M as of October 31, 2026.\",\n      \"kind\": \"burn_runway\",\n      \"metric\": \"cash\",\n      \"value\": 3400000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 31, 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net burn: $170K / month\",\n      \"statement\": \"Net burn is $170K per month.\",\n      \"kind\": \"burn_runway\",\n      \"metric\": \"burn_monthly\",\n      \"value\": 170000,\n      \"unit\": \"usd\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Runway: 20 months\",\n      \"statement\": \"Runway is 20 months.\",\n      \"kind\": \"burn_runway\",\n      \"metric\": \"runway_months\",\n      \"value\": 20,\n      \"unit\": \"months\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 11,\n      \"quote\": \"Former high-school math department head; ran a 60-tutor after-school program\",\n      \"statement\": \"Adaeze Wrenfield ran a 60-tutor after-school program.\",\n      \"kind\": \"team\",\n      \"metric\": \"headcount\",\n      \"value\": 60,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 11,\n      \"quote\": \"Built real-time video and whiteboard products for 8 years\",\n      \"statement\": \"Callum Oduya-Brandt built products for 8 years.\",\n      \"kind\": \"team\",\n      \"metric\": \"experience_years\",\n      \"value\": 8,\n      \"unit\": \"years\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 11,\n      \"quote\": \"Led parent acquisition for a K-12 learning app from launch to 1M families\",\n      \"statement\": \"Tomasz Kielbrook led parent acquisition to 1M families.\",\n      \"kind\": \"growth\",\n      \"metric\": \"users\",\n      \"value\": 1000000,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"The ask: raising $6.0M Series A Ask\",\n      \"statement\": \"The company is raising $6.0M in its Series A round.\",\n      \"kind\": \"funding\",\n      \"metric\": \"raise_amount\",\n      \"value\": 6000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Product and AI tooling 35% $2.1M\",\n      \"statement\": \"35% of funds or $2.1M is allocated to Product and AI tooling.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 35,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Product and AI tooling 35% $2.1M\",\n      \"statement\": \"Product and AI tooling allocation is $2.1M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 2100000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Tutor supply and quality 30% $1.8M\",\n      \"statement\": \"30% of funds or $1.8M is allocated to Tutor supply and quality.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 30,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Tutor supply and quality 30% $1.8M\",\n      \"statement\": \"Tutor supply and quality allocation is $1.8M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 1800000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Growth marketing 25% $1.5M\",\n      \"statement\": \"25% of funds or $1.5M is allocated to Growth marketing.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 25,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Growth marketing 25% $1.5M\",\n      \"statement\": \"Growth marketing allocation is $1.5M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 1500000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"G&A 10% $0.6M\",\n      \"statement\": \"10% of funds or $0.6M is allocated to G&A.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 10,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"G&A 10% $0.6M\",\n      \"statement\": \"G&A allocation is $0.6M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 600000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Total 100% $6.0M\",\n      \"statement\": \"Total use of funds is 100% or $6.0M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 100,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Total 100% $6.0M\",\n      \"statement\": \"Total use of funds amount is $6.0M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"raise_amount\",\n      \"value\": 6000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Expand from 6 to 15 states with curriculum-mapped skill checks\",\n      \"statement\": \"The company plans to expand from 6 states.\",\n      \"kind\": \"growth\",\n      \"metric\": \"target_state_count\",\n      \"value\": 6,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Expand from 6 to 15 states with curriculum-mapped skill checks\",\n      \"statement\": \"The company plans to expand to 15 states.\",\n      \"kind\": \"growth\",\n      \"metric\": \"target_state_count\",\n      \"value\": 15,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1962,
+    "outputTokens": 6068
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-8646095d481727ac": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "bottom_up_market",
+     "args": {
+      "customers": 4100000,
+      "claimedMarket": 2900000000,
+      "price": 708,
+      "perYear": 1
+     },
+     "thoughtSignature": "EqMBCqABAVjVB3uRccP+qPdHvMChDztIaRnbXqJSf9597ITND/buVjETdK54VbnmkidOuNUbNG9FZh/L0xmfWVrkgNP81xn9Ci7I4sk7KYDyAxft1hrxq0JNEzMdJlmZEh/Mw0igQfrjSfZDJQA+ynR9JDLbnWHMslsyQGCPA+PzcE8sBMVhZcTDU7Ox7dI3xtzkvsr7Ewi6PefEdsMpZ0ikaiTEBA=="
+    },
+    {
+     "name": "unit_economics",
+     "args": {
+      "arpuMonthly": 33.79,
+      "grossMargin": 0.7,
+      "claimedLtvCac": 4.3,
+      "churnMonthly": 0.06,
+      "claimedPaybackMonths": 3.9,
+      "cac": 92,
+      "claimedLtv": 394
+     }
+    },
+    {
+     "name": "share_sum",
+     "args": {
+      "parts": [
+       0.35,
+       0.3,
+       0.25,
+       0.1
+      ],
+      "label": "Use of funds"
+     }
+    },
+    {
+     "name": "revenue_math",
+     "args": {
+      "arr": 17300000,
+      "mrr": 1440000
+     }
+    },
+    {
+     "name": "revenue_math",
+     "args": {
+      "mrr": 318000,
+      "arr": 3800000
+     }
+    }
+   ],
+   "usage": {
+    "inputTokens": 8632,
+    "outputTokens": 214
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-66fcba3b5e7317d1": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "projection_shape",
+     "args": {
+      "labels": [
+       "FY2026E",
+       "FY2027E",
+       "FY2028E",
+       "FY2029E"
+      ],
+      "values": [
+       13600000,
+       24500000,
+       39100000,
+       56800000
+      ]
+     },
+     "thoughtSignature": "EqMBCqABAVjVB3tyr+qx+OrBcRDGtyt/cSwIvDt98oORkFIpmZMIZxuG6S6ZWUeE2IS3qXE+iK1E9kVTf8Nlm8lIpZtP3/D+LAw0aZFLRu7q38N0cBaswDi7MnpntjEe35F29IaVxa6D1MCcNfYqxgPf3Dg99eB5hTrvwwffiSa7I1XEqBqcs4B7L23UcXYZLS/Q6qmJNzPv04sNRk8/3Gd5fKEcAw=="
+    }
+   ],
+   "usage": {
+    "inputTokens": 9509,
+    "outputTokens": 86
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-02b7fa5495171a5d": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "submit_findings",
+     "args": {
+      "findings": []
+     },
+     "thoughtSignature": "EqMBCqABAVjVB3t/FgUJvZg4jEnSFJ2Ts29RLyRoi1PFGfCOURz7BT+I+zO7q2IM/cxImpj9UTkfwOatnCB2Vj6qApXUV5WYA3VJIsaMyOE1g9n94NtkaqQFrslC8nHTjotdBPBjev24C1gYvq/CENLhJyqe+M/+po86l7pR1h9d5MOy6QAD/ALEfIJ75uRlskw4siH4mpUA2Qm2xFxMjhYAW3NimQ=="
+    }
+   ],
+   "usage": {
+    "inputTokens": 9789,
+    "outputTokens": 13
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "skeptic-8add2617a0f096dd": {
+   "text": "{\n  \"items\": [\n    {\n      \"finding_ids\": [\"F1\"],\n      \"question\": \"Can you clarify the discrepancy in GMV between slide 1, which states a $17.3M run-rate, and slide 7, which shows monthly GMV at $1.44M?\",\n      \"fix\": \"Align the GMV figures across slides 1 and 7 so they tell a consistent story.\",\n      \"why\": \"Conflicting metrics undermine confidence in your financial reporting.\"\n    },\n    {\n      \"finding_ids\": [\"F2\"],\n      \"question\": \"On slides 6 and 8, the inputs for ARPU and margin yield an LTV of $560 and a 2.7-month payback rather than the stated $394 LTV and 3.9-month payback. Which numbers are correct?\",\n      \"fix\": \"Update the LTV and payback period on slide 8 to match your stated inputs.\",\n      \"why\": \"Inconsistent unit economics make it difficult to evaluate your customer acquisition efficiency.\"\n    },\n    {\n      \"finding_ids\": [\"F3\"],\n      \"question\": \"Could you explain why monthly ARPU is cited as $48 on slide 7, but drops to $33.79 on slide 8?\",\n      \"fix\": \"Use a consistent ARPU figure across slides 7 and 8.\",\n      \"why\": \"Varying revenue per user definitions distort core operating metrics.\"\n    },\n    {\n      \"finding_ids\": [\"F4\"],\n      \"question\": \"On slide 12, the use of funds percentages sum to 200% rather than 100%. What is the correct breakdown?\",\n      \"fix\": \"Recalculate the percentage allocation on slide 12 to total 100%.\",\n      \"why\": \"Incorrect allocation percentages make your capital plan look careless.\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1190,
+    "outputTokens": 432
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-254f8527b74c8549": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "bottom_up_market",
+     "args": {
+      "price": 708,
+      "claimedMarket": 2900000000,
+      "perYear": 1,
+      "customers": 4100000,
+      "explicitProduct": true
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3s/8Jl2JEa/uMDlFvdIv5A6VKx70Mk9fYxoYb8enx+MqqI8TZ/4Sb7zX3/9yZMHF6QmkBOuO5c7oIp8/Qo0kWgWD6vmg309/1AY3Jbmo2lbAU0vbBxYjKPDO1ubxNo7538rlFe8ROzxMkn52nH+NGWcWwXVNwDLQ037gAJj5kkngzqKZVMv5/i5k0vw4qOlJMn8lZlKx/AE7mT8/aU="
+    },
+    {
+     "name": "growth_rate",
+     "args": {
+      "claimedRate": null,
+      "end": 1440000,
+      "claimedMultiple": null,
+      "start": 710000,
+      "periodUnit": "year",
+      "periods": 1
+     }
+    }
+   ],
+   "usage": {
+    "inputTokens": 8535,
+    "outputTokens": 102
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-a21c2bee225ef376": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "revenue_math",
+     "args": {
+      "mrr": 318000,
+      "users": null,
+      "priceMonthly": null,
+      "conversion": null,
+      "claimedMonthlyRevenue": null,
+      "arr": 3800000
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3tnvRmzk0VASAenP3vYSPuIklZ99lx2x/F4fvfjcCyNU8anvEFJiVxsqYvMPHvPq2No1BCz3iw073O6osDzrymHTKAQduPIOpHehgFkiRSYKbZmr1c26g6AHoVfA3UMHQ/lsQMYBasBz3wcm6qQSOmRj91HR+RMXdSLbBv2JIiDBZxmVk7quphzD/4dCfjoX18A1Gz/us7SDDiqO3g="
+    },
+    {
+     "name": "share_sum",
+     "args": {
+      "label": "quarters",
+      "parts": [
+       0.53,
+       0.66,
+       0.83,
+       0.98
+      ]
+     }
+    }
+   ],
+   "usage": {
+    "inputTokens": 8893,
+    "outputTokens": 103
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-80decc4d491449ba": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "submit_findings",
+     "args": {
+      "findings": [
+       {
+        "tool_call_id": null,
+        "title": "Quarterly revenue sum equals annual figure but check was on share_sum",
+        "claim_ids": [
+         "p10-c21",
+         "p10-c22",
+         "p10-c23",
+         "p10-c24",
+         "p10-c25"
+        ],
+        "category": "arithmetic",
+        "verdict": "flag",
+        "explanation": "Summing Q1 ($0.53M), Q2 ($0.66M), Q3 ($0.83M), and Q4 ($0.98M) gives $3.0M total, but the sum of these quarterly values is 3.0M which matches the annual figure $3.0M (p10-c25). Wait, let's check: 0.53 + 0.66 + 0.83 + 0.98 = 3.0. Let's check share_sum. share_sum checked parts 0.53, 0.66, 0.83, 0.98 summing to 3.0, but share_sum expects fractions adding to 1.0."
+       }
+      ]
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3vJR2A7wrZNdTWdqJn5qsiBEUK4leoAhg2+fXkInTQgXCO28FF9Qkjdtsn9P9w+HoEs6BegKbQ0Vl3V007VrGMwViOq9MpZeq9WK+gTausR3B3oEU6bJENMx02QXnnnJw0JD7KRDNissmj337RJE/kULmPTKoaqGMtzcVbxCaV5Q6us0o28V/W4/mFJHG5Mg0zCNu+4cCcqL1d4NE8="
+    }
+   ],
+   "usage": {
+    "inputTokens": 9172,
+    "outputTokens": 284
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  }
+ }
+}

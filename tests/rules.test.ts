@@ -96,6 +96,16 @@ describe('runRules on the platewren dev deck', () => {
     expect(out.passed.filter((p) => p.result.tool === 'bottom_up_market')).toHaveLength(1);
   });
 
+  it('does not add a "Total" row into the use of funds', () => {
+    const v = (cl: Claim): VerifiedClaim => ({ ...cl, verification: { status: 'exact', page: cl.page } });
+    const rows = [['Product 60% $3.6M', 60, 3.6e6], ['Marketing 40% $2.4M', 40, 2.4e6], ['Total 100% $6.0M', 100, 6e6]] as const;
+    const claims = [
+      v(c(12, 'Raising $6.0M', 'raise_amount', 6e6, 'usd')),
+      ...rows.flatMap(([q, share, amount]) => [v(c(12, q, 'use_of_funds_share', share, 'percent')), v(c(12, q, 'use_of_funds_amount', amount, 'usd'))]),
+    ];
+    expect(runRules(claims, { asOfYear: 2026 }).findings).toEqual([]);
+  });
+
   it('reads the equation from the slide when the Reader quotes only the figures', async () => {
     // The quotes the deployed site got from the model on 2 Dec: no quote carries the multiplication.
     const claims = await verified('platewren', [c(4, '$4.2B', 'tam', 4.2e9, 'usd'), c(4, '$575M', 'sam', 575e6, 'usd'), c(4, '$24M', 'som', 24e6, 'usd')]);

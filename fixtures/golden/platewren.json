@@ -1,0 +1,193 @@
+{
+ "deck": "platewren",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.2.5",
+ "recordedAt": "2026-12-03T08:57:22.962Z",
+ "recording": {
+  "reader-9731377965892a32": {
+   "text": "{\n  \"claims\": [\n    {\n      \"page\": 1,\n      \"quote\": \"$2.1M ARR\",\n      \"statement\": \"The company has an ARR of $2,100,000.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"arr\",\n      \"value\": 2100000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 1,\n      \"quote\": \"768 independent restaurants\",\n      \"statement\": \"The company serves 768 independent restaurants.\",\n      \"kind\": \"traction\",\n      \"metric\": \"customer_count\",\n      \"value\": 768,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 1,\n      \"quote\": \"Live in 12 metros\",\n      \"statement\": \"The company is live in 12 metros.\",\n      \"kind\": \"traction\",\n      \"metric\": \"metros_live\",\n      \"value\": 12,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Card settlements take 2-3 business days\",\n      \"statement\": \"Card settlements take 2 to 3 business days.\",\n      \"kind\": \"other\",\n      \"metric\": \"settlement_days\",\n      \"value\": 2,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Median full-service restaurant pre-tax margin is 4.8%\",\n      \"statement\": \"Median full-service restaurant pre-tax margin is 4.8%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"industry_pre_tax_margin\",\n      \"value\": 4.8,\n      \"unit\": \"percent\",\n      \"period\": \"2025\",\n      \"source\": \"Hearthline Research, Restaurant Operator Benchmarks 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Independent restaurants lose an average of $18,400 a year\",\n      \"statement\": \"Independent restaurants lose an average of $18,400 a year to card fees, chargebacks and late-payout overdrafts.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"industry_average_losses\",\n      \"value\": 18400,\n      \"unit\": \"usd\",\n      \"period\": \"a year\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Owners spend 6+ hours a week matching deposits\",\n      \"statement\": \"Owners spend 6+ hours a week matching deposits to sales by hand.\",\n      \"kind\": \"other\",\n      \"metric\": \"hours_matching_deposits_weekly\",\n      \"value\": 6,\n      \"unit\": \"count\",\n      \"period\": \"per week\",\n      \"source\": \"Platewren survey of 212 owners, March 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Platewren survey of 212 owners\",\n      \"statement\": \"The Platewren survey included 212 owners.\",\n      \"kind\": \"other\",\n      \"metric\": \"survey_respondent_count\",\n      \"value\": 212,\n      \"unit\": \"count\",\n      \"period\": \"March 2026\",\n      \"source\": \"Platewren survey of 212 owners, March 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"next 3 weeks\",\n      \"statement\": \"The cash forecast shows the bank balance for the next 3 weeks.\",\n      \"kind\": \"other\",\n      \"metric\": \"forecast_horizon_weeks\",\n      \"value\": 3,\n      \"unit\": \"months\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$4.2B\",\n      \"statement\": \"The TAM is $4,200,000,000.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"tam\",\n      \"value\": 4200000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Hearthline Research, Restaurant Tech Spend 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$575M\",\n      \"statement\": \"The SAM is $575,000,000.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"sam\",\n      \"value\": 575000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"214,000 independent restaurants in our 12 metros\",\n      \"statement\": \"There are 214,000 independent restaurants in the 12 metros.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"addressable_restaurant_count\",\n      \"value\": 214000,\n      \"unit\": \"count\",\n      \"period\": \"2026\",\n      \"source\": \"Restaurant count: county business-license data, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$2,220 annual ARPU\",\n      \"statement\": \"The annual ARPU is $2,220.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"arpu_annual\",\n      \"value\": 2220,\n      \"unit\": \"usd\",\n      \"period\": \"annual\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$24M\",\n      \"statement\": \"The SOM is $24,000,000.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"som\",\n      \"value\": 24000000,\n      \"unit\": \"usd\",\n      \"period\": \"by 2030\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"10,700 restaurants\",\n      \"statement\": \"The target restaurant count is 10,700.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_restaurant_count\",\n      \"value\": 10700,\n      \"unit\": \"count\",\n      \"period\": \"by 2030\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"5% of metro independents\",\n      \"statement\": \"The target market share is 5% of metro independents.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_market_share\",\n      \"value\": 5,\n      \"unit\": \"percent\",\n      \"period\": \"by 2030\",\n      \"source\": null,\n      \"from\": \"text\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1575,
+    "outputTokens": 1903
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "reader-f2e14a6eba8d605d": {
+   "text": "{\n  \"claims\": [\n    {\n      \"page\": 5,\n      \"quote\": \"Payout tomorrow, 7:00 am $3,412.80\",\n      \"statement\": \"The payout tomorrow is $3,412.80.\",\n      \"kind\": \"other\",\n      \"metric\": \"payout_tomorrow\",\n      \"value\": 3412.8,\n      \"unit\": \"usd\",\n      \"period\": \"tomorrow\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Payroll due Friday $9,870.00\",\n      \"statement\": \"The payroll due Friday is $9,870.00.\",\n      \"kind\": \"other\",\n      \"metric\": \"payroll_due\",\n      \"value\": 9870.0,\n      \"unit\": \"usd\",\n      \"period\": \"Friday\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Forecast balance Friday $11,240.00\",\n      \"statement\": \"The forecast balance on Friday is $11,240.00.\",\n      \"kind\": \"burn_runway\",\n      \"metric\": \"forecast_balance\",\n      \"value\": 11240.0,\n      \"unit\": \"usd\",\n      \"period\": \"Friday\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Works with the 9 most common POS systems in\",\n      \"statement\": \"The product works with the 9 most common POS systems.\",\n      \"kind\": \"other\",\n      \"metric\": \"supported_pos_systems\",\n      \"value\": 9,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Platewren subscription $89 / month per location $89\",\n      \"statement\": \"The Platewren subscription price is $89 per month per location.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"price_monthly\",\n      \"value\": 89,\n      \"unit\": \"usd\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Payments 0.35% on card volume (avg $27,400 / month) $96\",\n      \"statement\": \"The average monthly card volume is $27,400.\",\n      \"kind\": \"other\",\n      \"metric\": \"card_volume_monthly\",\n      \"value\": 27400,\n      \"unit\": \"usd\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Blended ARPU $89 + $96 = $185 $185\",\n      \"statement\": \"The blended ARPU is $185.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"arpu_monthly\",\n      \"value\": 185,\n      \"unit\": \"usd\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 6,\n      \"quote\": \"Advances: flat 4% fee, repaid from card sales.\",\n      \"statement\": \"Advances carry a flat 4% fee.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"advance_fee\",\n      \"value\": 4,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$58K\",\n      \"statement\": \"The monthly recurring revenue was $58,000 in Oct 2025.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"mrr\",\n      \"value\": 58000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2025\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$74K\",\n      \"statement\": \"The monthly recurring revenue was $74,000 in Jan 2026.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"mrr\",\n      \"value\": 74000,\n      \"unit\": \"usd\",\n      \"period\": \"Jan 2026\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$93K\",\n      \"statement\": \"The monthly recurring revenue was $93,000 in Apr 2026.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"mrr\",\n      \"value\": 93000,\n      \"unit\": \"usd\",\n      \"period\": \"Apr 2026\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$118K\",\n      \"statement\": \"The monthly recurring revenue was $118,000 in Jul 2026.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"mrr\",\n      \"value\": 118000,\n      \"unit\": \"usd\",\n      \"period\": \"Jul 2026\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"$142K\",\n      \"statement\": \"The monthly recurring revenue was $142,000 in Oct 2026.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"mrr\",\n      \"value\": 142000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"image\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"+145% year over year\",\n      \"statement\": \"The year-over-year growth is 145%.\",\n      \"kind\": \"growth\",\n      \"metric\": \"growth_yoy\",\n      \"value\": 145,\n      \"unit\": \"percent\",\n      \"period\": \"year over year\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"25% month-over-month growth\",\n      \"statement\": \"The month-over-month growth is 25%.\",\n      \"kind\": \"growth\",\n      \"metric\": \"growth_mom\",\n      \"value\": 25,\n      \"unit\": \"percent\",\n      \"period\": \"month-over-month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 7,\n      \"quote\": \"768 restaurants live\",\n      \"statement\": \"There are 768 restaurants live.\",\n      \"kind\": \"traction\",\n      \"metric\": \"customer_count\",\n      \"value\": 768,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Blended ARPU $185 / month\",\n      \"statement\": \"The blended ARPU is $185 per month.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"arpu_monthly\",\n      \"value\": 185,\n      \"unit\": \"usd\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Gross margin 62%\",\n      \"statement\": \"The gross margin is 62%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 62,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Monthly logo churn 2.5%\",\n      \"statement\": \"The monthly logo churn is 2.5%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"churn_monthly\",\n      \"value\": 2.5,\n      \"unit\": \"percent\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"CAC (paid + field sales, blended) $1,150\",\n      \"statement\": \"The blended CAC is $1,150.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"cac\",\n      \"value\": 1150,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"LTV = ARPU / churn $7,400\",\n      \"statement\": \"The LTV is $7,400.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"ltv\",\n      \"value\": 7400,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"LTV:CAC 6.4x\",\n      \"statement\": \"The LTV to CAC ratio is 6.4x.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"ltv_cac\",\n      \"value\": 6.4,\n      \"unit\": \"multiple\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"CAC payback 10 months\",\n      \"statement\": \"The CAC payback period is 10 months.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"payback_months\",\n      \"value\": 10,\n      \"unit\": \"months\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 8,\n      \"quote\": \"Trailing 6 months, cohorts signed Jan-Jun 2026.\",\n      \"statement\": \"The trailing period covers 6 months.\",\n      \"kind\": \"other\",\n      \"metric\": \"trailing_months\",\n      \"value\": 6,\n      \"unit\": \"months\",\n      \"period\": \"Jan-Jun 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1637,
+    "outputTokens": 2719
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "reader-40823f4629514702": {
+   "text": "{\n  \"claims\": [\n    {\n      \"page\": 9,\n      \"quote\": \"Platewren Next morning, 7 days\",\n      \"statement\": \"Platewren payout speed is 7 days.\",\n      \"kind\": \"other\",\n      \"metric\": \"payout_days\",\n      \"value\": 7,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Daily, 3 weeks ahead\",\n      \"statement\": \"Platewren cash forecast is 3 weeks ahead.\",\n      \"kind\": \"other\",\n      \"metric\": \"cash_forecast_weeks\",\n      \"value\": 3,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Legacy POS processors 2-3 business days\",\n      \"statement\": \"Legacy POS processors payout speed is 2 business days.\",\n      \"kind\": \"other\",\n      \"metric\": \"competitor_payout_days\",\n      \"value\": 2,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Bank merchant accounts 2-3 business days\",\n      \"statement\": \"Bank merchant accounts payout speed is 2 business days.\",\n      \"kind\": \"other\",\n      \"metric\": \"competitor_payout_days\",\n      \"value\": 2,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Revenue $0.49M\",\n      \"statement\": \"Revenue for 2025A is $0.49M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 490000,\n      \"unit\": \"usd\",\n      \"period\": \"2025A\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"$1.4M\",\n      \"statement\": \"Revenue for 2026E is $1.4M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 1400000,\n      \"unit\": \"usd\",\n      \"period\": \"2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"$3.6M\",\n      \"statement\": \"Revenue for 2027E is $3.6M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 3600000,\n      \"unit\": \"usd\",\n      \"period\": \"2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"$7.9M\",\n      \"statement\": \"Revenue for 2028E is $7.9M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_revenue\",\n      \"value\": 7900000,\n      \"unit\": \"usd\",\n      \"period\": \"2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Gross margin 58%\",\n      \"statement\": \"Gross margin for 2025A is 58%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"forecast_gross_margin\",\n      \"value\": 58,\n      \"unit\": \"percent\",\n      \"period\": \"2025A\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"62%\",\n      \"statement\": \"Gross margin for 2026E is 62%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"forecast_gross_margin\",\n      \"value\": 62,\n      \"unit\": \"percent\",\n      \"period\": \"2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"66%\",\n      \"statement\": \"Gross margin for 2027E is 66%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"forecast_gross_margin\",\n      \"value\": 66,\n      \"unit\": \"percent\",\n      \"period\": \"2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"70%\",\n      \"statement\": \"Gross margin for 2028E is 70%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"forecast_gross_margin\",\n      \"value\": 70,\n      \"unit\": \"percent\",\n      \"period\": \"2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Gross profit $0.28M\",\n      \"statement\": \"Gross profit for 2025A is $0.28M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gross_profit\",\n      \"value\": 280000,\n      \"unit\": \"usd\",\n      \"period\": \"2025A\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"$0.87M\",\n      \"statement\": \"Gross profit for 2026E is $0.87M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gross_profit\",\n      \"value\": 870000,\n      \"unit\": \"usd\",\n      \"period\": \"2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"$2.38M\",\n      \"statement\": \"Gross profit for 2027E is $2.38M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gross_profit\",\n      \"value\": 2380000,\n      \"unit\": \"usd\",\n      \"period\": \"2027E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"$5.53M\",\n      \"statement\": \"Gross profit for 2028E is $5.53M.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"forecast_gross_profit\",\n      \"value\": 5530000,\n      \"unit\": \"usd\",\n      \"period\": \"2028E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Cash on hand (Oct 31, 2026): $1.9M\",\n      \"statement\": \"Cash on hand as of Oct 31, 2026 is $1.9M.\",\n      \"kind\": \"burn_runway\",\n      \"metric\": \"cash\",\n      \"value\": 1900000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 31, 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Net burn: $210K / month\",\n      \"statement\": \"Net burn is $210K per month.\",\n      \"kind\": \"burn_runway\",\n      \"metric\": \"burn_monthly\",\n      \"value\": 210000,\n      \"unit\": \"usd\",\n      \"period\": \"per month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 10,\n      \"quote\": \"Runway: 14 months\",\n      \"statement\": \"Runway is 14 months.\",\n      \"kind\": \"burn_runway\",\n      \"metric\": \"runway_months\",\n      \"value\": 14,\n      \"unit\": \"months\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 11,\n      \"quote\": \"regional restaurant group; started as a line cook.\",\n      \"statement\": \"Ran finance and operations for a 40-location regional restaurant group.\",\n      \"kind\": \"team\",\n      \"metric\": \"restaurant_locations_managed\",\n      \"value\": 40,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 11,\n      \"quote\": \"9 years building card settlement and ledger\",\n      \"statement\": \"Tobias Lindqvist-Amari spent 9 years building card settlement and ledger systems.\",\n      \"kind\": \"team\",\n      \"metric\": \"experience_years\",\n      \"value\": 9,\n      \"unit\": \"years\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 11,\n      \"quote\": \"systems at a top-5 US merchant acquirer.\",\n      \"statement\": \"Worked at a top-5 US merchant acquirer.\",\n      \"kind\": \"team\",\n      \"metric\": \"company_rank\",\n      \"value\": 5,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 11,\n      \"quote\": \"lending; 3 years in community banking.\",\n      \"statement\": \"Deshawn Kettleby spent 3 years in community banking.\",\n      \"kind\": \"team\",\n      \"metric\": \"experience_years\",\n      \"value\": 3,\n      \"unit\": \"years\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Raising $4.0M seed\",\n      \"statement\": \"Raising $4.0M seed.\",\n      \"kind\": \"funding\",\n      \"metric\": \"raise_amount\",\n      \"value\": 4000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Product and engineering 45% ($1.8M)\",\n      \"statement\": \"Product and engineering use of funds share is 45%.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 45,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Product and engineering 45% ($1.8M)\",\n      \"statement\": \"Product and engineering use of funds amount is $1.8M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 1800000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Go-to-market 30% ($1.2M)\",\n      \"statement\": \"Go-to-market use of funds share is 30%.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 30,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Go-to-market 30% ($1.2M)\",\n      \"statement\": \"Go-to-market use of funds amount is $1.2M.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 1200000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Advance capital reserve 15% ($600K)\",\n      \"statement\": \"Advance capital reserve use of funds share is 15%.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 15,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"Advance capital reserve 15% ($600K)\",\n      \"statement\": \"Advance capital reserve use of funds amount is $600K.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 600000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"G&A and compliance 15% ($600K)\",\n      \"statement\": \"G&A and compliance use of funds share is 15%.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_share\",\n      \"value\": 15,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"G&A and compliance 15% ($600K)\",\n      \"statement\": \"G&A and compliance use of funds amount is $600K.\",\n      \"kind\": \"funding\",\n      \"metric\": \"use_of_funds_amount\",\n      \"value\": 600000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"18-month milestones: 3,000 restaurants live, 20 metros\",\n      \"statement\": \"18-month milestone timeframe is 18 months.\",\n      \"kind\": \"growth\",\n      \"metric\": \"target_milestone_months\",\n      \"value\": 18,\n      \"unit\": \"months\",\n      \"period\": \"18 months\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"18-month milestones: 3,000 restaurants live, 20 metros\",\n      \"statement\": \"18-month milestone target is 3,000 restaurants live.\",\n      \"kind\": \"growth\",\n      \"metric\": \"target_customer_count\",\n      \"value\": 3000,\n      \"unit\": \"count\",\n      \"period\": \"18 months\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 12,\n      \"quote\": \"18-month milestones: 3,000 restaurants live, 20 metros,\",\n      \"statement\": \"18-month milestone target is 20 metros.\",\n      \"kind\": \"growth\",\n      \"metric\": \"target_metros_count\",\n      \"value\": 20,\n      \"unit\": \"count\",\n      \"period\": \"18 months\",\n      \"source\": null,\n      \"from\": \"text\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1667,
+    "outputTokens": 4033
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-e581c77a268825e3": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "revenue_math",
+     "args": {
+      "arr": 2100000,
+      "users": 768
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3vQe0wiEC8p6KFD5qCreOh91JfpMzKeuf0FgzRd5JMVh140eUM7BnYiC37ba0oCQUgjOgchFjPx31qwNV88RtbF20jlL6msWPGL0a9jW4TuqhaHzc7v6dnrLTIgUAzNJBSyhLp7QljrEHnyp2jZiET2i8x71aHi1pMU5UHpZZ8YUW5r16gtBNO/CKnBXVEQc1cITqWFueR7ESdP3ME="
+    }
+   ],
+   "usage": {
+    "inputTokens": 6518,
+    "outputTokens": 26
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-3dbc45a318a9e5e6": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "share_sum",
+     "args": {
+      "label": "Use of funds",
+      "parts": [
+       0.45,
+       0.3,
+       0.15,
+       0.15
+      ]
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3sYy1BL5oqNeCFlwwW/1aAly8nhw6/4VN/MkNNdiRNEvZaT3mns94NBS12AWqq4DAjB+wk/7NJVQ56TH3JBOmPnz6LeuHd1XMYK2b1IERzHXRkwUSRdHGpZj3J0oo3uPryAaGAOQMFI81IhR6czyUDBI0ORSc+WQGyJPymF68qBNJHpywky6qu6S3y7KPrnICFFxVe7U14lHDta1oE="
+    }
+   ],
+   "usage": {
+    "inputTokens": 6595,
+    "outputTokens": 39
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-9a24deb64fbee498": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "runway",
+     "args": {
+      "monthlyNetBurn": 210000,
+      "cash": 1900000,
+      "claimedMonths": 14
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3vRcTHqdOyqys3L0stkRpQrUeDSUrE4Gd4WrKi8BRxSCs0veZy0KY8vWBSF3XDG080dq4GBKL5ni7zAwGvMsGvgCUZlOv7LwIRm7RmJY9/LV1PG06Sa0Sion4rp3517ect4na7wiNx8IlA+wpNvQLamNwjqSW/28M4EAqX2DsNFGdkGr/2BuopWDzVE/sFYBy6DnNe4ieWXBzB8gUI="
+    }
+   ],
+   "usage": {
+    "inputTokens": 6722,
+    "outputTokens": 36
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-a6f6b65a4fc53181": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "unit_economics",
+     "args": {
+      "claimedLtv": 7400,
+      "grossMargin": 0.62,
+      "cac": 1150,
+      "arpuMonthly": 185,
+      "churnMonthly": 0.025
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3t1kzFp64IwNBCTWTaFYoG92s4p28oXnObAW9FNv8PWOu0FJDAAEbCnro/XoPI/1UHj/w2FBeRtRmomWVWCY7jwSozKWBhxbsA8ifyx6fZ5znCsnpTPBSOB2FEhMSlz5t8CCmch+xXwVL4rjnJhZ14GLS0MgDPtxayJHvtVEt6iT4cLoCNL3b4ylwDU3fKg0Su5pOVw/vMyIV5WHys="
+    }
+   ],
+   "usage": {
+    "inputTokens": 6891,
+    "outputTokens": 51
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-ae9394fce1783b2d": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "bottom_up_market",
+     "args": {
+      "price": 2220,
+      "perYear": 1,
+      "claimedMarket": 24000000,
+      "customers": 10700
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3ty6uF/DKZPF5P/Uoi7Iqh2At6n9kKoXdZn4LE+eXZjHJf8pM4BEgsxbFKIXsy8/txgB8PlKW35YkoTdkEy5wN/avWqrlzdUQJr+HjiL5OeQMFAi94Btd8ddHmN7hM2ZQCRi4IEKdmLArtUhSO/UI1pXh5ai8X8hHNapAP2IfkA/SBgWyLTtnwjBHzE2xhypHUOX/0gi60j20Q0EjU="
+    }
+   ],
+   "usage": {
+    "inputTokens": 7105,
+    "outputTokens": 44
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-00f48d972bede4c1": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "submit_findings",
+     "args": {
+      "findings": [
+       {
+        "verdict": "inconsistent",
+        "explanation": "$89 subscription + $96 payments = $185 blended ARPU (already checked, but noted here for supporting LTV).",
+        "category": "arithmetic",
+        "tool_call_id": null,
+        "claim_ids": [
+         "p6-c3"
+        ],
+        "title": "Blended ARPU arithmetic"
+       }
+      ]
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3tIka4OHtKYWvkCwS+e0XJ977zQ+HCT36RXqxnEWIZrBbtxUw5mYbMfLyd7e1ED18YQvyVUt3a/6otn19lIvytFKE8zqEqGTLXdvpuoou1RwbgAofEOjokFXZTXOPdScz2e3JVrWjeg3Qb7D6wFCf29Z9Hh+glwn+ydU9FPo7cxc6rMzMMqZoNBmeaApEcqXRZdfaM/fJIzQ+zaSG4="
+    }
+   ],
+   "usage": {
+    "inputTokens": 5948,
+    "outputTokens": 92
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "skeptic-e8b48bbf07a7ad6a": {
+   "text": "{\n  \"items\": [\n    {\n      \"finding_ids\": [\"F1\"],\n      \"question\": \"On slides 1 and 7, you report $2.1M in ARR alongside $142K in MRR, which multiplies to $1.7M. Which figure is correct?\",\n      \"fix\": \"Update the MRR or ARR figure so they reconcile mathematically.\",\n      \"why\": \"Basic metric consistency is the first thing investors check.\"\n    },\n    {\n      \"finding_ids\": [\"F5\"],\n      \"question\": \"On slide 10, you list $1.9M in cash and a $210K monthly burn, but claim 14 months of runway when $1.9M divided by $210K yields 9 months. How do you reconcile this?\",\n      \"fix\": \"Correct the runway months to 9 or adjust the burn rate to match 14 months.\",\n      \"why\": \"Runway calculations are critical for assessing near-term survival risk.\"\n    },\n    {\n      \"finding_ids\": [\"F3\"],\n      \"question\": \"On slides 6 and 8, you state an LTV of $7,400 and a 6.4x LTV:CAC, but your inputs of $185 ARPU, 62% gross margin, and 2.5% churn yield an LTV of $4,588 and a 4.0x ratio. Which numbers should we rely on?\",\n      \"fix\": \"Recalculate LTV and LTV:CAC using your stated gross margin and churn inputs.\",\n      \"why\": \"Unit economics must follow directly from the underlying business inputs.\"\n    },\n    {\n      \"finding_ids\": [\"F2\"],\n      \"question\": \"On slide 4, your market size multiplication of 214K customers by $2,220 yields $475.08M, but you claim $575M. Where does the difference come from?\",\n      \"fix\": \"Update the market size total to $475M or adjust the customer spend input.\",\n      \"why\": \"Top-down or bottom-up market sizing must multiply out correctly.\"\n    },\n    {\n      \"finding_ids\": [\"F4\"],\n      \"question\": \"On slide 7, you show growth from $58K to $142K over 12 months, which is a 7.7% monthly rate, yet you state 25% month-over-month growth. Which metric is accurate?\",\n      \"fix\": \"Change the monthly growth rate to 7.7% to match the stated starting and ending figures.\",\n      \"why\": \"Contradictory growth claims undermine confidence in the historical traction.\"\n    },\n    {\n      \"finding_ids\": [\"F6\"],\n      \"question\": \"On slide 12, your use of funds sums to 105% rather than 100%. Which allocation percentage is incorrect?\",\n      \"fix\": \"Adjust the use of funds percentages so they total exactly 100%.\",\n      \"why\": \"Allocations must sum to 100% to be taken seriously by finance teams.\"\n    }\n  ]\n}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1644,
+    "outputTokens": 722
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "skeptic-ee8abd9ff161af43": {
+   "text": "{\"items\":[{\"finding_ids\":[\"F1\"],\"question\":\"On slides 1 and 7, you report $2.1M ARR alongside $142K MRR, which implies an ARR of $1.7M. How do you reconcile this 23.2% difference?\",\"fix\":\"Update the ARR to match your MRR of $142K multiplied by 12.\",\"why\":\"Discrepancies in core revenue metrics undermine confidence in your financial reporting.\"},{\"finding_ids\":[\"F5\"],\"question\":\"On slide 10, you state $1.9M in cash and a $210K monthly burn, which results in 9 months of runway rather than the 14 months claimed. Which number is correct?\",\"fix\":\"Correct the runway calculation to 9 months based on your current cash and burn.\",\"why\":\"Runway miscalculations are a major red flag for investor cash management.\"},{\"finding_ids\":[\"F2\"],\"question\":\"On slide 4, multiplying your 214K customers by $2,220 yields $475.08M rather than the $575M market size stated. Can you explain the gap?\",\"fix\":\"Recalculate the market size to reflect the product of customers and annual spend.\",\"why\":\"Inconsistent math in market sizing suggests the top-down or bottom-up model was forced.\"},{\"finding_ids\":[\"F3\"],\"question\":\"On slides 6 and 8, your LTV of $7,400 divides ARPU by churn without including gross margin, and your stated 2.5% monthly churn yields an LTV:CAC of 4.0x rather than 6.4x. How do you justify the 6.4x claim?\",\"fix\":\"Recalculate LTV and LTV:CAC using your gross margin and stated churn rate.\",\"why\":\"Investors rely on unit economics to evaluate scalability, and inflated ratios suggest a lack of rigor.\"},{\"finding_ids\":[\"F4\"],\"question\":\"On slide 7, growing from $58K to $142K over 12 months requires a 7.7% monthly rate, but you cite 25% month-over-month growth. Which metric is accurate?\",\"fix\":\"Update the monthly growth rate to match the actual trajectory between those two revenue points.\",\"why\":\"Contradictory growth figures make it difficult to assess true momentum.\"},{\"finding_ids\":[\"F6\"],\"question\":\"On slide 12, your use of funds categories sum to 105% rather than 100%. How should these percentages be adjusted?\",\"fix\":\"Adjust the use of funds percentages so they total exactly 100%.\",\"why\":\"Basic arithmetic errors in the allocation breakdown raise questions about financial oversight.\"}]}",
+   "functionCalls": [],
+   "usage": {
+    "inputTokens": 1561,
+    "outputTokens": 592
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  }
+ }
+}
