@@ -108,3 +108,20 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 - False alarm: "our 12 metros" and the plan's "20 metros" got the same target key. Two targets or benchmarks are now compared only when the slides give them the same period in the same words.
 - Missed this run: a market size that does not multiply out (214,000 × $2,220 shown as $575M), which only the model Auditor was checking. When a slide writes the multiplication, code now reads it and checks it. Reading it from the Reader's quote (0.2.3) was not enough: on the next live run the quotes held only the figures. Code now reads the equation from the slide's own text and ties it to the market claim by its result (0.2.4). On the three dev decks it clears the four correct written products and flags the planted one.
 - Dev-deck numbers, used to tune; not the evaluation.
+
+## 11. The pinned model: `gemini-3.5-flash-lite` (3 Dec, fixed before the held-out run)
+
+Chosen on reliability first, then dev-deck results. No held-out deck has been run or read for this choice.
+
+| Model | Reliability seen (2–3 Dec, free tier) | Dev deck platewren, 7 planted errors |
+|---|---|---|
+| `gemini-3.8-flash` | HTTP 500 "high demand" on 2 Dec and again right after the quota reset on 3 Dec; daily quota gone within a few calls | no complete run |
+| `gemini-3.6-flash` | silent past 40–60 s on 2 Dec; HTTP 500 "high demand" on 3 Dec | no complete run |
+| `gemini-3.5-flash-lite` | answered every time, usually within seconds | 6 of 7, none of the 4 trap items flagged (pipeline 0.2.1); 6 of 7 on the deployed site with pipeline 0.2.4 |
+| `gemini-3.1-flash-lite` | answered, but slow reader calls (20–40 s) | 5 of 7 |
+| `gemini-4-hydrogen` | HTTP 500 or 429 on almost every call | no complete run |
+
+- `GEMINI_MODEL` is the one constant for both the evaluation (`firebase-pinned`, no fallback) and the first model of the public app. The public chain after it: `gemini-3.1-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash`.
+- This is a lite model. The results will say so; a larger model might find more, and could not be measured here because it did not answer reliably.
+- Public visitors share the project's daily quota with the evaluation, so the held-out run starts right after the reset (03:00 ET).
+

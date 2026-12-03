@@ -19,13 +19,13 @@ import {
  */
 
 /** Pinned on purpose: a floating alias could change behaviour between the dev run and the held-out run. */
-export const GEMINI_MODEL = 'gemini-3.8-flash';
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 /**
  * Used by the public app when the model before one cannot answer: its free daily quota is used up
  * (the free tier is 20 requests a day per model), it stalls, or it keeps failing. Ordered by what
  * answered reliably in live checks. Never used for the pre-registered evaluation run.
  */
-export const GEMINI_FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'] as const;
+export const GEMINI_FALLBACK_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'] as const;
 /** Our own per-call limit; the SDK default is 180 s, which would hide a stuck call for three minutes. */
 export const CALL_TIMEOUT_MS = 120_000;
 /**

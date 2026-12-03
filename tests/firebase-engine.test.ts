@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FallbackEngine, FirebaseEngine, fromWireResponse, mapGeminiError, parseRetryDelayMs, toModelParams, toWireContents, type GeminiModelLike, type WireContent } from '../src/engine/firebase';
+import { FallbackEngine, FirebaseEngine, GEMINI_FALLBACK_MODELS, GEMINI_MODEL, fromWireResponse, mapGeminiError, parseRetryDelayMs, toModelParams, toWireContents, type GeminiModelLike, type WireContent } from '../src/engine/firebase';
 import { EngineError, type Engine, type EngineRequest } from '../src/engine/types';
 
 const base: EngineRequest = { agent: 'reader', system: 'SYS', contents: [{ role: 'user', parts: [{ kind: 'text', text: 'hi' }] }] };
@@ -141,8 +141,8 @@ describe('FirebaseEngine', () => {
     const res = await eng.generate(base);
     expect(res.text).toBe('hello');
     expect(eng.id).toBe('firebase');
-    expect(eng.model).toBe('gemini-3.8-flash');
-    expect(params).toMatchObject({ model: 'gemini-3.8-flash', systemInstruction: 'SYS' });
+    expect(eng.model).toBe(GEMINI_MODEL);
+    expect(params).toMatchObject({ model: GEMINI_MODEL, systemInstruction: 'SYS' });
     expect(timeout).toBe(7000);
     expect(seen!.contents[0]!.parts[0]).toEqual({ text: 'hi' });
   });
@@ -173,6 +173,11 @@ describe('FirebaseEngine', () => {
 });
 
 describe('FallbackEngine', () => {
+  it('lists each model of the public chain once', () => {
+    const chain = [GEMINI_MODEL, ...GEMINI_FALLBACK_MODELS];
+    expect(new Set(chain).size).toBe(chain.length);
+  });
+
   const fake = (model: string, outcome: () => Promise<string>, log: string[]): Engine => ({
     id: 'firebase',
     model,
