@@ -1,0 +1,89 @@
+{
+ "config": "rules",
+ "report": {
+  "deck": {
+   "name": "plinkery.pdf",
+   "pages": 11,
+   "sha256": "df01d199b5c4b689cb32e1e891e3ce11f220c5dbfb3ffb98a4446740199667f2"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.2.5",
+  "findings": [],
+  "questions": [],
+  "coverage": {
+   "read": 0,
+   "total": 0,
+   "unread": []
+  },
+  "claims": [],
+  "rejected": [],
+  "passed": [],
+  "unreadPages": [],
+  "notChecked": [
+   "Model agents were switched off for this run; only the hidden-text check ran."
+  ],
+  "counts": {
+   "high": 0,
+   "medium": 0,
+   "low": 0
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "hidden_text": {
+    "status": "done",
+    "summary": "0 found"
+   },
+   "reader": {
+    "status": "done",
+    "summary": "off"
+   },
+   "verify": {
+    "status": "done",
+    "summary": "off"
+   },
+   "rules": {
+    "status": "done",
+    "summary": "0 checks · 0 findings"
+   },
+   "auditor": {
+    "status": "done",
+    "summary": "off"
+   },
+   "merge": {
+    "status": "done",
+    "summary": "0 findings"
+   },
+   "skeptic": {
+    "status": "done",
+    "summary": "off"
+   },
+   "report": {
+    "status": "done",
+    "summary": "0 high · 0 medium"
+   }
+  },
+  "calls": [],
+  "totals": {
+   "calls": 0,
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "retries": 0,
+   "ms": 0
+  }
+ },
+ "opts": {
+  "asOfYear": 2026,
+  "reader": false,
+  "auditor": false,
+  "skeptic": false
+ },
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.2.5",
+ "replayed": true,
+ "liveCallsThisSession": 0
+}

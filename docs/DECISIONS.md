@@ -136,3 +136,15 @@ The first recording of all three dev decks on the pinned model (pipeline 0.2.4) 
 
 Recorded again (the Reader's answers replayed, only the changed requests asked live: 7 calls): **10 of 13 planted found, no clean item flagged, no unmatched medium or high finding, no finding on the clean deck.** Still missed: an unsourced headline statistic, a pipeline-revenue multiplication and one cross-slide acreage conflict. These are the decks the pipeline was tuned on, so the numbers say nothing about unseen decks; that is what the held-out run is for. The sample decks in the app replay this recording (`fixtures/golden/`).
 
+## 13. The held-out run (4 Dec, pipeline 0.2.5)
+
+**Done as registered:** one run, all three unseen decks, `gemini-3.5-flash-lite` (a lite model) pinned with no fallback, commit `167d706`. 23 live calls, no retries; it fitted into one day, not the two that were planned.
+
+**Result (full pipeline):** 12 of 19 planted issues found (63 %), all of them at medium or high severity; 1 false flag, on one of the 23 clean items; the hidden-text injection caught. Rules only: 1 of 19. + Reader: 11. + Auditor: 12. + Skeptic: 12, as expected, since it only writes questions. Table: README, "Evaluation", and `eval/results/heldout/RESULTS.md`.
+
+**What it says.**
+- The drop from the dev decks (10 of 13) is what tuning on those decks costs. The held-out figure is the one to quote.
+- On these decks the Reader with the code checks did most of the work. The Auditor added one issue for 11 more calls.
+- Without a model the app finds only the hidden text.
+
+**Not done, on purpose:** no prompt, threshold or tool change after seeing the numbers, and no second run. The misses are listed by id only.

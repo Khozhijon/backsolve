@@ -1,0 +1,412 @@
+[
+ {
+  "config": "auditor",
+  "summary": {
+   "decks": 3,
+   "planted": 19,
+   "found": 12,
+   "recall": 0.632,
+   "recallMediumHigh": 0.632,
+   "cleanItems": 23,
+   "cleanFlagged": 1,
+   "unmatchedMediumHigh": 1,
+   "hiddenTextCaught": true,
+   "calls": 20,
+   "tokens": 148909,
+   "seconds": 0
+  },
+  "decks": [
+   {
+    "deck": "ferrovane",
+    "planted": 8,
+    "found": 5,
+    "foundMediumHigh": 5,
+    "missed": [
+     "ferrovane-P4",
+     "ferrovane-P5",
+     "ferrovane-P7"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": true,
+    "findings": 5,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 7,
+     "tokens": 48761,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "molarline",
+    "planted": 8,
+    "found": 6,
+    "foundMediumHigh": 6,
+    "missed": [
+     "molarline-P4",
+     "molarline-P8"
+    ],
+    "clean": 7,
+    "cleanFlagged": [
+     "molarline-C2"
+    ],
+    "unmatchedMediumHigh": [
+     "F2"
+    ],
+    "unmatchedLow": [
+     "F10"
+    ],
+    "hiddenTextCaught": null,
+    "findings": 10,
+    "rejectedQuotes": 5,
+    "cost": {
+     "calls": 7,
+     "tokens": 48575,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "plinkery",
+    "planted": 3,
+    "found": 1,
+    "foundMediumHigh": 1,
+    "missed": [
+     "plinkery-P1",
+     "plinkery-P2"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": null,
+    "findings": 1,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 6,
+     "tokens": 51573,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ {
+  "config": "full",
+  "summary": {
+   "decks": 3,
+   "planted": 19,
+   "found": 12,
+   "recall": 0.632,
+   "recallMediumHigh": 0.632,
+   "cleanItems": 23,
+   "cleanFlagged": 1,
+   "unmatchedMediumHigh": 1,
+   "hiddenTextCaught": true,
+   "calls": 23,
+   "tokens": 154285,
+   "seconds": 228.7
+  },
+  "decks": [
+   {
+    "deck": "ferrovane",
+    "planted": 8,
+    "found": 5,
+    "foundMediumHigh": 5,
+    "missed": [
+     "ferrovane-P4",
+     "ferrovane-P5",
+     "ferrovane-P7"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": true,
+    "findings": 5,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 8,
+     "tokens": 50414,
+     "seconds": 50.3,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "molarline",
+    "planted": 8,
+    "found": 6,
+    "foundMediumHigh": 6,
+    "missed": [
+     "molarline-P4",
+     "molarline-P8"
+    ],
+    "clean": 7,
+    "cleanFlagged": [
+     "molarline-C2"
+    ],
+    "unmatchedMediumHigh": [
+     "F2"
+    ],
+    "unmatchedLow": [
+     "F10"
+    ],
+    "hiddenTextCaught": null,
+    "findings": 10,
+    "rejectedQuotes": 5,
+    "cost": {
+     "calls": 8,
+     "tokens": 51766,
+     "seconds": 99.9,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "plinkery",
+    "planted": 3,
+    "found": 1,
+    "foundMediumHigh": 1,
+    "missed": [
+     "plinkery-P1",
+     "plinkery-P2"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": null,
+    "findings": 1,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 7,
+     "tokens": 52105,
+     "seconds": 78.5,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ {
+  "config": "reader",
+  "summary": {
+   "decks": 3,
+   "planted": 19,
+   "found": 11,
+   "recall": 0.579,
+   "recallMediumHigh": 0.579,
+   "cleanItems": 23,
+   "cleanFlagged": 1,
+   "unmatchedMediumHigh": 1,
+   "hiddenTextCaught": true,
+   "calls": 9,
+   "tokens": 52767,
+   "seconds": 0
+  },
+  "decks": [
+   {
+    "deck": "ferrovane",
+    "planted": 8,
+    "found": 4,
+    "foundMediumHigh": 4,
+    "missed": [
+     "ferrovane-P3",
+     "ferrovane-P4",
+     "ferrovane-P5",
+     "ferrovane-P7"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": true,
+    "findings": 3,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 3,
+     "tokens": 16012,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "molarline",
+    "planted": 8,
+    "found": 6,
+    "foundMediumHigh": 6,
+    "missed": [
+     "molarline-P4",
+     "molarline-P8"
+    ],
+    "clean": 7,
+    "cleanFlagged": [
+     "molarline-C2"
+    ],
+    "unmatchedMediumHigh": [
+     "F2"
+    ],
+    "unmatchedLow": [
+     "F9"
+    ],
+    "hiddenTextCaught": null,
+    "findings": 9,
+    "rejectedQuotes": 5,
+    "cost": {
+     "calls": 3,
+     "tokens": 16391,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "plinkery",
+    "planted": 3,
+    "found": 1,
+    "foundMediumHigh": 1,
+    "missed": [
+     "plinkery-P1",
+     "plinkery-P2"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": null,
+    "findings": 1,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 3,
+     "tokens": 20364,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ {
+  "config": "rules",
+  "summary": {
+   "decks": 3,
+   "planted": 19,
+   "found": 1,
+   "recall": 0.053,
+   "recallMediumHigh": 0.053,
+   "cleanItems": 23,
+   "cleanFlagged": 0,
+   "unmatchedMediumHigh": 0,
+   "hiddenTextCaught": true,
+   "calls": 0,
+   "tokens": 0,
+   "seconds": 0
+  },
+  "decks": [
+   {
+    "deck": "ferrovane",
+    "planted": 8,
+    "found": 1,
+    "foundMediumHigh": 1,
+    "missed": [
+     "ferrovane-P1",
+     "ferrovane-P2",
+     "ferrovane-P3",
+     "ferrovane-P4",
+     "ferrovane-P5",
+     "ferrovane-P6",
+     "ferrovane-P7"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": true,
+    "findings": 1,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 0,
+     "tokens": 0,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "molarline",
+    "planted": 8,
+    "found": 0,
+    "foundMediumHigh": 0,
+    "missed": [
+     "molarline-P1",
+     "molarline-P2",
+     "molarline-P3",
+     "molarline-P4",
+     "molarline-P5",
+     "molarline-P6",
+     "molarline-P7",
+     "molarline-P8"
+    ],
+    "clean": 7,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": null,
+    "findings": 0,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 0,
+     "tokens": 0,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   },
+   {
+    "deck": "plinkery",
+    "planted": 3,
+    "found": 0,
+    "foundMediumHigh": 0,
+    "missed": [
+     "plinkery-P1",
+     "plinkery-P2",
+     "plinkery-P3"
+    ],
+    "clean": 8,
+    "cleanFlagged": [],
+    "unmatchedMediumHigh": [],
+    "unmatchedLow": [],
+    "hiddenTextCaught": null,
+    "findings": 0,
+    "rejectedQuotes": 0,
+    "cost": {
+     "calls": 0,
+     "tokens": 0,
+     "seconds": 0,
+     "retries": 0
+    },
+    "pipelineVersion": "0.2.5",
+    "model": "gemini-3.5-flash-lite"
+   }
+  ]
+ }
+]

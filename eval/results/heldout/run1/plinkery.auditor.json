@@ -1,0 +1,2944 @@
+{
+ "config": "auditor",
+ "report": {
+  "deck": {
+   "name": "plinkery.pdf",
+   "pages": 11,
+   "sha256": "df01d199b5c4b689cb32e1e891e3ce11f220c5dbfb3ffb98a4446740199667f2"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.2.5",
+  "findings": [
+   {
+    "id": "F1",
+    "category": "bottom_up_market",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "Market size does not multiply out",
+    "explanation": "The slide's own multiplication gives $1.56B, not $1.72B (10.4% off).",
+    "claimIds": [
+     "p4-c2"
+    ],
+    "pages": [
+     4
+    ],
+    "tool": "bottom_up_market",
+    "working": [
+     "3.8M customers × $410 × 1/yr = $1.56B",
+     "claimed: $1.72B (1.1× apart)"
+    ],
+    "implied": [
+     {
+      "key": "implied_annual_spend",
+      "label": "Annual spend per customer the claimed market needs",
+      "value": 452.63157894736844,
+      "unit": "money",
+      "deckValue": 410
+     }
+    ],
+    "grounded": true
+   }
+  ],
+  "questions": [],
+  "coverage": {
+   "read": 130,
+   "total": 159,
+   "unread": [
+    {
+     "page": 1,
+     "start": 189,
+     "end": 190,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 169,
+     "end": 170,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 234,
+     "end": 235,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 308,
+     "end": 309,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 384,
+     "end": 385,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 571,
+     "end": 574,
+     "raw": "60%",
+     "kind": "percent",
+     "value": 60,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 9
+    },
+    {
+     "page": 2,
+     "start": 659,
+     "end": 660,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 741,
+     "end": 742,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 798,
+     "end": 799,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 185,
+     "end": 186,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 253,
+     "end": 254,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 443,
+     "end": 444,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 532,
+     "end": 533,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 663,
+     "end": 664,
+     "raw": "4",
+     "kind": "count",
+     "value": 4,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 512,
+     "end": 513,
+     "raw": "5",
+     "kind": "count",
+     "value": 5,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 6,
+     "start": 535,
+     "end": 537,
+     "raw": "12",
+     "kind": "count",
+     "value": 12,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 6,
+     "start": 574,
+     "end": 575,
+     "raw": "6",
+     "kind": "count",
+     "value": 6,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 7,
+     "start": 98,
+     "end": 101,
+     "raw": "11%",
+     "kind": "percent",
+     "value": 11,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 7,
+     "start": 140,
+     "end": 144,
+     "raw": "2.9%",
+     "kind": "percent",
+     "value": 2.9,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 7,
+     "start": 423,
+     "end": 426,
+     "raw": "2.9",
+     "kind": "count",
+     "value": 2.9,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 7,
+     "start": 564,
+     "end": 565,
+     "raw": "7",
+     "kind": "count",
+     "value": 7,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 8,
+     "start": 369,
+     "end": 371,
+     "raw": "9%",
+     "kind": "percent",
+     "value": 9,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 4
+    },
+    {
+     "page": 8,
+     "start": 375,
+     "end": 378,
+     "raw": "60%",
+     "kind": "percent",
+     "value": 60,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 6
+    },
+    {
+     "page": 8,
+     "start": 411,
+     "end": 412,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 8,
+     "start": 450,
+     "end": 451,
+     "raw": "7",
+     "kind": "count",
+     "value": 7,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 9
+    },
+    {
+     "page": 8,
+     "start": 457,
+     "end": 458,
+     "raw": "3",
+     "kind": "count",
+     "value": 3,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 12
+    },
+    {
+     "page": 9,
+     "start": 466,
+     "end": 467,
+     "raw": "9",
+     "kind": "count",
+     "value": 9,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 11,
+     "start": 164,
+     "end": 166,
+     "raw": "31",
+     "kind": "count",
+     "value": 31,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 11,
+     "start": 530,
+     "end": 532,
+     "raw": "11",
+     "kind": "count",
+     "value": 11,
+     "approx": false,
+     "plus": false
+    }
+   ]
+  },
+  "claims": [
+   {
+    "id": "p2-c1",
+    "page": 2,
+    "quote": "28% of used-instrument buyers report receiving an item not as",
+    "statement": "28% of used-instrument buyers report receiving an item not as described.",
+    "kind": "other",
+    "metric": "buyer_complaint_rate",
+    "value": 28,
+    "unit": "percent",
+    "period": null,
+    "source": "Plinkery survey of 2,140 US musicians who bought or sold used gear in the past 2 years, August 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 96,
+     "end": 157,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c2",
+    "page": 2,
+    "quote": "Sellers wait a median 23 days to sell on general classifieds [1]",
+    "statement": "Sellers wait a median 23 days to sell on general classifieds.",
+    "kind": "other",
+    "metric": "median_days_to_sell",
+    "value": 23,
+    "unit": "count",
+    "period": null,
+    "source": "Plinkery survey of 2,140 US musicians who bought or sold used gear in the past 2 years, August 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 172,
+     "end": 236,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c3",
+    "page": 2,
+    "quote": "61% of musicians say they would buy more used gear if it were",
+    "statement": "61% of musicians say they would buy more used gear if it were inspected.",
+    "kind": "other",
+    "metric": "would_buy_more_if_inspected",
+    "value": 61,
+    "unit": "percent",
+    "period": null,
+    "source": "Plinkery survey of 2,140 US musicians who bought or sold used gear in the past 2 years, August 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 311,
+     "end": 372,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c4",
+    "page": 2,
+    "quote": "General classifieds 0% None None",
+    "statement": "General classifieds charge 0% fee.",
+    "kind": "pricing",
+    "metric": "fee",
+    "value": 0,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 484,
+     "end": 517,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c5",
+    "page": 2,
+    "quote": "Online auctions 13% Partial None",
+    "statement": "Online auctions charge a 13% fee.",
+    "kind": "pricing",
+    "metric": "fee",
+    "value": 13,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 518,
+     "end": 550,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c6",
+    "page": 2,
+    "quote": "Retail trade-in 40-60% below resale",
+    "statement": "Retail trade-in is 40% below resale.",
+    "kind": "pricing",
+    "metric": "trade_in_discount",
+    "value": 40,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 551,
+     "end": 587,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c7",
+    "page": 2,
+    "quote": "Plinkery 11% Full refund",
+    "statement": "Plinkery charges an 11% fee.",
+    "kind": "pricing",
+    "metric": "fee",
+    "value": 11,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 611,
+     "end": 635,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c8",
+    "page": 2,
+    "quote": "Every item over $250",
+    "statement": "Every item over $250 gets inspection and refund protection.",
+    "kind": "pricing",
+    "metric": "inspection_threshold",
+    "value": 250,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 637,
+     "end": 657,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c9",
+    "page": 2,
+    "quote": "Plinkery survey of 2,140 US musicians",
+    "statement": "Plinkery survey includes 2,140 US musicians.",
+    "kind": "other",
+    "metric": "survey_sample_size",
+    "value": 2140,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 662,
+     "end": 699,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c1",
+    "page": 3,
+    "quote": "List in 3 minutes with price guidance from 1.9M past listings",
+    "statement": "List in 3 minutes.",
+    "kind": "other",
+    "metric": "listing_minutes",
+    "value": 3,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 115,
+     "end": 176,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c2",
+    "page": 3,
+    "quote": "List in 3 minutes with price guidance from 1.9M past listings",
+    "statement": "Price guidance is from 1.9M past listings.",
+    "kind": "other",
+    "metric": "past_listings_count",
+    "value": 1900000,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 115,
+     "end": 176,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c3",
+    "page": 3,
+    "quote": "Items over $250 ship through a verification hub and are inspected",
+    "statement": "Items over $250 ship through a verification hub.",
+    "kind": "other",
+    "metric": "inspection_threshold",
+    "value": 250,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 177,
+     "end": 242,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c4",
+    "page": 3,
+    "quote": "48-hour inspection turnaround",
+    "statement": "Inspection turnaround is 48 hours.",
+    "kind": "other",
+    "metric": "inspection_turnaround_hours",
+    "value": 48,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 259,
+     "end": 288,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c5",
+    "page": 3,
+    "quote": "6 verification hubs: Nashville, Austin, Los Angeles, Chicago,",
+    "statement": "There are 6 verification hubs.",
+    "kind": "other",
+    "metric": "verification_hub_count",
+    "value": 6,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 394,
+     "end": 455,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c6",
+    "page": 3,
+    "quote": "Seller payouts within 2 days of delivery Live",
+    "statement": "Seller payouts are within 2 days of delivery.",
+    "kind": "other",
+    "metric": "payout_days",
+    "value": 2,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 506,
+     "end": 551,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c1",
+    "page": 4,
+    "quote": "TAM $4.6B GMV per year US used musical-instrument resale, all channels [2]",
+    "statement": "TAM is $4.6B GMV per year.",
+    "kind": "market_size",
+    "metric": "tam",
+    "value": 4600000000,
+    "unit": "usd",
+    "period": "per year",
+    "source": "Plinkery analysis of 1.9M resale listings across 14 marketplaces, January 2025 to June 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 113,
+     "end": 187,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c2",
+    "page": 4,
+    "quote": "SAM $1.72B 3.8M households x $410 average annual spend = $1.72B [1]",
+    "statement": "SAM is $1.72B.",
+    "kind": "market_size",
+    "metric": "sam",
+    "value": 1720000000,
+    "unit": "usd",
+    "period": null,
+    "source": "Plinkery survey of 2,140 US musicians, August 2026, weighted to US household counts.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 188,
+     "end": 255,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c3",
+    "page": 4,
+    "quote": "SAM $1.72B 3.8M households x $410 average annual spend = $1.72B [1]",
+    "statement": "SAM has 3.8M households.",
+    "kind": "market_size",
+    "metric": "sam_households",
+    "value": 3800000,
+    "unit": "count",
+    "period": null,
+    "source": "Plinkery survey of 2,140 US musicians, August 2026, weighted to US household counts.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 188,
+     "end": 255,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c4",
+    "page": 4,
+    "quote": "SAM $1.72B 3.8M households x $410 average annual spend = $1.72B [1]",
+    "statement": "Average annual spend per household is $410.",
+    "kind": "market_size",
+    "metric": "arpu_annual",
+    "value": 410,
+    "unit": "usd",
+    "period": "annual",
+    "source": "Plinkery survey of 2,140 US musicians, August 2026, weighted to US household counts.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 188,
+     "end": 255,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c5",
+    "page": 4,
+    "quote": "SOM $150M GMV by 2030 8.7% of SAM Company plan",
+    "statement": "SOM is $150M GMV by 2030.",
+    "kind": "market_size",
+    "metric": "som",
+    "value": 150000000,
+    "unit": "usd",
+    "period": "by 2030",
+    "source": "Company plan",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 256,
+     "end": 302,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c6",
+    "page": 4,
+    "quote": "SOM $150M GMV by 2030 8.7% of SAM Company plan",
+    "statement": "SOM is 8.7% of SAM.",
+    "kind": "market_size",
+    "metric": "som_percentage",
+    "value": 8.7,
+    "unit": "percent",
+    "period": "by 2030",
+    "source": "Company plan",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 256,
+     "end": 302,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c7",
+    "page": 4,
+    "quote": "[1] Plinkery survey of 2,140 US musicians, August 2026, weighted to US household counts.",
+    "statement": "Plinkery survey includes 2,140 US musicians.",
+    "kind": "other",
+    "metric": "survey_sample_size",
+    "value": 2140,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 442,
+     "end": 530,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c8",
+    "page": 4,
+    "quote": "[2] Plinkery analysis of 1.9M resale listings across 14 marketplaces, January 2025 to June 2026.",
+    "statement": "Plinkery analysis includes 1.9M resale listings.",
+    "kind": "other",
+    "metric": "listings_analyzed_count",
+    "value": 1900000,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 531,
+     "end": 627,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c9",
+    "page": 4,
+    "quote": "[2] Plinkery analysis of 1.9M resale listings across 14 marketplaces, January 2025 to June 2026.",
+    "statement": "Plinkery analysis includes 14 marketplaces.",
+    "kind": "other",
+    "metric": "marketplaces_analyzed_count",
+    "value": 14,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 531,
+     "end": 627,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c1",
+    "page": 5,
+    "quote": "Seller fee 8% of sale price",
+    "statement": "The seller fee is 8% of the sale price.",
+    "kind": "pricing",
+    "metric": "seller_fee_percent",
+    "value": 8,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 105,
+     "end": 132,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c2",
+    "page": 5,
+    "quote": "Buyer protection fee 3% of sale price",
+    "statement": "The buyer protection fee is 3% of the sale price.",
+    "kind": "pricing",
+    "metric": "buyer_protection_fee_percent",
+    "value": 3,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 140,
+     "end": 177,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c3",
+    "page": 5,
+    "quote": "Payment processing 2.9% of GMV",
+    "statement": "Payment processing costs 2.9% of GMV.",
+    "kind": "unit_economics",
+    "metric": "payment_processing_percent",
+    "value": 2.9,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 184,
+     "end": 214,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c4",
+    "page": 5,
+    "quote": "Verification and shipping subsidy about $9.40 per order",
+    "statement": "Verification and shipping subsidy is about $9.40 per order.",
+    "kind": "unit_economics",
+    "metric": "verification_shipping_subsidy_per_order",
+    "value": 9.4,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 231,
+     "end": 286,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c5",
+    "page": 5,
+    "quote": "Blended take rate: 11%",
+    "statement": "The blended take rate is 11%.",
+    "kind": "pricing",
+    "metric": "take_rate",
+    "value": 11,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 303,
+     "end": 325,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c1",
+    "page": 6,
+    "quote": "GMV $6.2M $11.9M $18.4M",
+    "statement": "The GMV for TTM Oct 2024 was $6.2M.",
+    "kind": "traction",
+    "metric": "gmv",
+    "value": 6200000,
+    "unit": "usd",
+    "period": "TTM Oct 2024",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 108,
+     "end": 131,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c2",
+    "page": 6,
+    "quote": "GMV $6.2M $11.9M $18.4M",
+    "statement": "The GMV for TTM Oct 2025 was $11.9M.",
+    "kind": "traction",
+    "metric": "gmv",
+    "value": 11900000,
+    "unit": "usd",
+    "period": "TTM Oct 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 108,
+     "end": 131,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c3",
+    "page": 6,
+    "quote": "GMV $6.2M $11.9M $18.4M",
+    "statement": "The GMV for TTM Oct 2026 was $18.4M.",
+    "kind": "traction",
+    "metric": "gmv",
+    "value": 18400000,
+    "unit": "usd",
+    "period": "TTM Oct 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 108,
+     "end": 131,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c4",
+    "page": 6,
+    "quote": "Net revenue $0.68M $1.31M $2.02M",
+    "statement": "Net revenue for TTM Oct 2024 was $0.68M.",
+    "kind": "revenue",
+    "metric": "revenue",
+    "value": 680000,
+    "unit": "usd",
+    "period": "TTM Oct 2024",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 132,
+     "end": 164,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c5",
+    "page": 6,
+    "quote": "Net revenue $0.68M $1.31M $2.02M",
+    "statement": "Net revenue for TTM Oct 2025 was $1.31M.",
+    "kind": "revenue",
+    "metric": "revenue",
+    "value": 1310000,
+    "unit": "usd",
+    "period": "TTM Oct 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 132,
+     "end": 164,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c6",
+    "page": 6,
+    "quote": "Net revenue $0.68M $1.31M $2.02M",
+    "statement": "Net revenue for TTM Oct 2026 was $2.02M.",
+    "kind": "revenue",
+    "metric": "revenue",
+    "value": 2020000,
+    "unit": "usd",
+    "period": "TTM Oct 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 132,
+     "end": 164,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c7",
+    "page": 6,
+    "quote": "Orders 18,900 34,600 52,600",
+    "statement": "Orders for TTM Oct 2024 were 18,900.",
+    "kind": "traction",
+    "metric": "orders_count",
+    "value": 18900,
+    "unit": "count",
+    "period": "TTM Oct 2024",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 165,
+     "end": 192,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c8",
+    "page": 6,
+    "quote": "Orders 18,900 34,600 52,600",
+    "statement": "Orders for TTM Oct 2025 were 34,600.",
+    "kind": "traction",
+    "metric": "orders_count",
+    "value": 34600,
+    "unit": "count",
+    "period": "TTM Oct 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 165,
+     "end": 192,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c9",
+    "page": 6,
+    "quote": "Orders 18,900 34,600 52,600",
+    "statement": "Orders for TTM Oct 2026 were 52,600.",
+    "kind": "traction",
+    "metric": "orders_count",
+    "value": 52600,
+    "unit": "count",
+    "period": "TTM Oct 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 165,
+     "end": 192,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c10",
+    "page": 6,
+    "quote": "Average order value $328 $344 $350",
+    "statement": "Average order value for TTM Oct 2024 was $328.",
+    "kind": "traction",
+    "metric": "average_order_value",
+    "value": 328,
+    "unit": "usd",
+    "period": "TTM Oct 2024",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 193,
+     "end": 227,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c11",
+    "page": 6,
+    "quote": "Average order value $328 $344 $350",
+    "statement": "Average order value for TTM Oct 2025 was $344.",
+    "kind": "traction",
+    "metric": "average_order_value",
+    "value": 344,
+    "unit": "usd",
+    "period": "TTM Oct 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 193,
+     "end": 227,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c12",
+    "page": 6,
+    "quote": "Average order value $328 $344 $350",
+    "statement": "Average order value for TTM Oct 2026 was $350.",
+    "kind": "traction",
+    "metric": "average_order_value",
+    "value": 350,
+    "unit": "usd",
+    "period": "TTM Oct 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 193,
+     "end": 227,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c13",
+    "page": 6,
+    "quote": "Active buyers 11,800 21,400 31,000",
+    "statement": "Active buyers for TTM Oct 2024 were 11,800.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 11800,
+    "unit": "count",
+    "period": "TTM Oct 2024",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 228,
+     "end": 262,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c14",
+    "page": 6,
+    "quote": "Active buyers 11,800 21,400 31,000",
+    "statement": "Active buyers for TTM Oct 2025 were 21,400.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 21400,
+    "unit": "count",
+    "period": "TTM Oct 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 228,
+     "end": 262,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c15",
+    "page": 6,
+    "quote": "Active buyers 11,800 21,400 31,000",
+    "statement": "Active buyers for TTM Oct 2026 were 31,000.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 31000,
+    "unit": "count",
+    "period": "TTM Oct 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 228,
+     "end": 262,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c16",
+    "page": 6,
+    "quote": "Orders per active buyer 1.6 1.6 1.7",
+    "statement": "Orders per active buyer for TTM Oct 2024 was 1.6.",
+    "kind": "traction",
+    "metric": "orders_per_active_buyer",
+    "value": 1.6,
+    "unit": "count",
+    "period": "TTM Oct 2024",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 263,
+     "end": 298,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c18",
+    "page": 6,
+    "quote": "Orders per active buyer 1.6 1.6 1.7",
+    "statement": "Orders per active buyer for TTM Oct 2026 was 1.7.",
+    "kind": "traction",
+    "metric": "orders_per_active_buyer",
+    "value": 1.7,
+    "unit": "count",
+    "period": "TTM Oct 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 263,
+     "end": 298,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c19",
+    "page": 6,
+    "quote": "GMV up 64% year over year",
+    "statement": "GMV is up 64% year over year.",
+    "kind": "growth",
+    "metric": "growth_yoy",
+    "value": 64,
+    "unit": "percent",
+    "period": "year over year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 299,
+     "end": 324,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c20",
+    "page": 6,
+    "quote": "Orders up 52% year over year",
+    "statement": "Orders are up 52% year over year.",
+    "kind": "growth",
+    "metric": "growth_yoy",
+    "value": 52,
+    "unit": "percent",
+    "period": "year over year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 325,
+     "end": 353,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c21",
+    "page": 6,
+    "quote": "October 2026 GMV: $2.1M",
+    "statement": "October 2026 GMV was $2.1M.",
+    "kind": "traction",
+    "metric": "gmv",
+    "value": 2100000,
+    "unit": "usd",
+    "period": "October 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 354,
+     "end": 377,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c22",
+    "page": 6,
+    "quote": "run-rate $25.2M",
+    "statement": "The run-rate is $25.2M.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 25200000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 379,
+     "end": 394,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c1",
+    "page": 7,
+    "quote": "Average order value $350.00",
+    "statement": "Average order value is $350.00.",
+    "kind": "unit_economics",
+    "metric": "average_order_value",
+    "value": 350,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 57,
+     "end": 84,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c2",
+    "page": 7,
+    "quote": "Net revenue (11% take rate) $38.50",
+    "statement": "Net revenue per order is $38.50.",
+    "kind": "unit_economics",
+    "metric": "net_revenue_per_order",
+    "value": 38.5,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 85,
+     "end": 119,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c3",
+    "page": 7,
+    "quote": "Payment processing (2.9% of GMV) ($10.15)",
+    "statement": "Payment processing cost per order is $10.15.",
+    "kind": "unit_economics",
+    "metric": "payment_processing_per_order",
+    "value": 10.15,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 120,
+     "end": 161,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c4",
+    "page": 7,
+    "quote": "Verification and shipping subsidy ($9.40)",
+    "statement": "Verification and shipping subsidy is $9.40 per order.",
+    "kind": "unit_economics",
+    "metric": "verification_shipping_subsidy_per_order",
+    "value": 9.4,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 162,
+     "end": 203,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c5",
+    "page": 7,
+    "quote": "Contribution per order $18.95",
+    "statement": "Contribution per order is $18.95.",
+    "kind": "unit_economics",
+    "metric": "contribution_per_order",
+    "value": 18.95,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 204,
+     "end": 233,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c6",
+    "page": 7,
+    "quote": "Blended buyer CAC $24",
+    "statement": "Blended buyer CAC is $24.",
+    "kind": "unit_economics",
+    "metric": "cac",
+    "value": 24,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 255,
+     "end": 276,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c7",
+    "page": 7,
+    "quote": "Orders per buyer per year 1.7",
+    "statement": "Orders per buyer per year is 1.7.",
+    "kind": "unit_economics",
+    "metric": "orders_per_buyer_per_year",
+    "value": 1.7,
+    "unit": "count",
+    "period": "per year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 277,
+     "end": 306,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c8",
+    "page": 7,
+    "quote": "Contribution per buyer per year $32.22",
+    "statement": "Contribution per buyer per year is $32.22.",
+    "kind": "unit_economics",
+    "metric": "contribution_per_buyer_per_year",
+    "value": 32.22,
+    "unit": "usd",
+    "period": "per year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 307,
+     "end": 345,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c9",
+    "page": 7,
+    "quote": "CAC payback ~9 months",
+    "statement": "CAC payback is approximately 9 months.",
+    "kind": "unit_economics",
+    "metric": "payback_months",
+    "value": 9,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 346,
+     "end": 367,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c10",
+    "page": 7,
+    "quote": "24-month contribution per buyer $55",
+    "statement": "24-month contribution per buyer is $55.",
+    "kind": "unit_economics",
+    "metric": "contribution_per_buyer_24_months",
+    "value": 55,
+    "unit": "usd",
+    "period": "24 months",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 386,
+     "end": 421,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c11",
+    "page": 7,
+    "quote": "24-month LTV:CAC 2.3x",
+    "statement": "24-month LTV:CAC is 2.3x.",
+    "kind": "unit_economics",
+    "metric": "ltv_cac",
+    "value": 2.3,
+    "unit": "multiple",
+    "period": "24 months",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 435,
+     "end": 456,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c1",
+    "page": 8,
+    "quote": "Technician inspection Yes (over $250)",
+    "statement": "Technician inspection is required for items over $250.",
+    "kind": "other",
+    "metric": "inspection_threshold",
+    "value": 250,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 182,
+     "end": 219,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c2",
+    "page": 8,
+    "quote": "Seller fee 8%",
+    "statement": "The seller fee for Plinkery is 8%.",
+    "kind": "pricing",
+    "metric": "seller_fee_percent",
+    "value": 8,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 346,
+     "end": 359,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c3",
+    "page": 8,
+    "quote": "Seller fee 8% 0% 13% 5-9%",
+    "statement": "The seller fee for General classifieds is 0%.",
+    "kind": "pricing",
+    "metric": "competitor_seller_fee_percent",
+    "value": 0,
+    "unit": "percent",
+    "period": null,
+    "source": "Fees from published seller terms of each channel type, November 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 346,
+     "end": 371,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c4",
+    "page": 8,
+    "quote": "Seller fee 8% 0% 13% 5-9%",
+    "statement": "The seller fee for Online auctions is 13%.",
+    "kind": "pricing",
+    "metric": "competitor_seller_fee_percent",
+    "value": 13,
+    "unit": "percent",
+    "period": null,
+    "source": "Fees from published seller terms of each channel type, November 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 346,
+     "end": 371,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c5",
+    "page": 8,
+    "quote": "Seller fee 8% 0% 13% 5-9%",
+    "statement": "The seller fee for Specialist gear sites is 5%.",
+    "kind": "pricing",
+    "metric": "competitor_seller_fee_percent",
+    "value": 5,
+    "unit": "percent",
+    "period": null,
+    "source": "Fees from published seller terms of each channel type, November 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 346,
+     "end": 371,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c6",
+    "page": 8,
+    "quote": "Seller fee 40-60% below resale",
+    "statement": "Retail trade-in value is 40% below resale.",
+    "kind": "pricing",
+    "metric": "competitor_seller_fee_percent",
+    "value": 40,
+    "unit": "percent",
+    "period": null,
+    "source": "Fees from published seller terms of each channel type, November 2026.",
+    "from": "text",
+    "verification": {
+     "status": "fuzzy",
+     "page": 8,
+     "start": 372,
+     "end": 398,
+     "score": 0.8333333333333334
+    }
+   },
+   {
+    "id": "p9-c1",
+    "page": 9,
+    "quote": "GMV $7.0M $13.1M $19.6M $31.4M $48.7M",
+    "statement": "The forecast GMV for 2024 is $7.0M.",
+    "kind": "revenue",
+    "metric": "forecast_gmv",
+    "value": 7000000,
+    "unit": "usd",
+    "period": "2024A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 76,
+     "end": 113,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c2",
+    "page": 9,
+    "quote": "GMV $7.0M $13.1M $19.6M $31.4M $48.7M",
+    "statement": "The forecast GMV for 2025 is $13.1M.",
+    "kind": "revenue",
+    "metric": "forecast_gmv",
+    "value": 13100000,
+    "unit": "usd",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 76,
+     "end": 113,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c3",
+    "page": 9,
+    "quote": "GMV $7.0M $13.1M $19.6M $31.4M $48.7M",
+    "statement": "The forecast GMV for 2026 is $19.6M.",
+    "kind": "revenue",
+    "metric": "forecast_gmv",
+    "value": 19600000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 76,
+     "end": 113,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c4",
+    "page": 9,
+    "quote": "GMV $7.0M $13.1M $19.6M $31.4M $48.7M",
+    "statement": "The forecast GMV for 2027 is $31.4M.",
+    "kind": "revenue",
+    "metric": "forecast_gmv",
+    "value": 31400000,
+    "unit": "usd",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 76,
+     "end": 113,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c5",
+    "page": 9,
+    "quote": "GMV $7.0M $13.1M $19.6M $31.4M $48.7M",
+    "statement": "The forecast GMV for 2028 is $48.7M.",
+    "kind": "revenue",
+    "metric": "forecast_gmv",
+    "value": 48700000,
+    "unit": "usd",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 76,
+     "end": 113,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c6",
+    "page": 9,
+    "quote": "Net revenue (11%) $0.77M $1.44M $2.16M $3.45M $5.36M",
+    "statement": "Net revenue is 11%.",
+    "kind": "revenue",
+    "metric": "gross_margin",
+    "value": 11,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 114,
+     "end": 166,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c7",
+    "page": 9,
+    "quote": "Net revenue (11%) $0.77M $1.44M $2.16M $3.45M $5.36M",
+    "statement": "The forecast net revenue for 2024 is $0.77M.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 770000,
+    "unit": "usd",
+    "period": "2024A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 114,
+     "end": 166,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c8",
+    "page": 9,
+    "quote": "Net revenue (11%) $0.77M $1.44M $2.16M $3.45M $5.36M",
+    "statement": "The forecast net revenue for 2025 is $1.44M.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 1440000,
+    "unit": "usd",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 114,
+     "end": 166,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c9",
+    "page": 9,
+    "quote": "Net revenue (11%) $0.77M $1.44M $2.16M $3.45M $5.36M",
+    "statement": "The forecast net revenue for 2026 is $2.16M.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 2160000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 114,
+     "end": 166,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c10",
+    "page": 9,
+    "quote": "Net revenue (11%) $0.77M $1.44M $2.16M $3.45M $5.36M",
+    "statement": "The forecast net revenue for 2027 is $3.45M.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 3450000,
+    "unit": "usd",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 114,
+     "end": 166,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c11",
+    "page": 9,
+    "quote": "Net revenue (11%) $0.77M $1.44M $2.16M $3.45M $5.36M",
+    "statement": "The forecast net revenue for 2028 is $5.36M.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 5360000,
+    "unit": "usd",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 114,
+     "end": 166,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c12",
+    "page": 9,
+    "quote": "Net burn ($2.9M) ($3.2M) ($3.48M) ($4.1M) ($2.6M)",
+    "statement": "The forecast net burn for 2024 is $2.9M.",
+    "kind": "burn_runway",
+    "metric": "forecast_burn_monthly",
+    "value": 2900000,
+    "unit": "usd",
+    "period": "2024A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 167,
+     "end": 216,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c13",
+    "page": 9,
+    "quote": "Net burn ($2.9M) ($3.2M) ($3.48M) ($4.1M) ($2.6M)",
+    "statement": "The forecast net burn for 2025 is $3.2M.",
+    "kind": "burn_runway",
+    "metric": "forecast_burn_monthly",
+    "value": 3200000,
+    "unit": "usd",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 167,
+     "end": 216,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c14",
+    "page": 9,
+    "quote": "Net burn ($2.9M) ($3.2M) ($3.48M) ($4.1M) ($2.6M)",
+    "statement": "The forecast net burn for 2026 is $3.48M.",
+    "kind": "burn_runway",
+    "metric": "forecast_burn_monthly",
+    "value": 3480000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 167,
+     "end": 216,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c15",
+    "page": 9,
+    "quote": "Net burn ($2.9M) ($3.2M) ($3.48M) ($4.1M) ($2.6M)",
+    "statement": "The forecast net burn for 2027 is $4.1M.",
+    "kind": "burn_runway",
+    "metric": "forecast_burn_monthly",
+    "value": 4100000,
+    "unit": "usd",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 167,
+     "end": 216,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c16",
+    "page": 9,
+    "quote": "Net burn ($2.9M) ($3.2M) ($3.48M) ($4.1M) ($2.6M)",
+    "statement": "The forecast net burn for 2028 is $2.6M.",
+    "kind": "burn_runway",
+    "metric": "forecast_burn_monthly",
+    "value": 2600000,
+    "unit": "usd",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 167,
+     "end": 216,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c17",
+    "page": 9,
+    "quote": "Verification hubs (year end) 3 5 6 10 12",
+    "statement": "The verification hubs count for 2024 is 3.",
+    "kind": "traction",
+    "metric": "forecast_verification_hubs",
+    "value": 3,
+    "unit": "count",
+    "period": "2024A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 217,
+     "end": 257,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c18",
+    "page": 9,
+    "quote": "Verification hubs (year end) 3 5 6 10 12",
+    "statement": "The verification hubs count for 2025 is 5.",
+    "kind": "traction",
+    "metric": "forecast_verification_hubs",
+    "value": 5,
+    "unit": "count",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 217,
+     "end": 257,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c19",
+    "page": 9,
+    "quote": "Verification hubs (year end) 3 5 6 10 12",
+    "statement": "The verification hubs count for 2026 is 6.",
+    "kind": "traction",
+    "metric": "forecast_verification_hubs",
+    "value": 6,
+    "unit": "count",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 217,
+     "end": 257,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c20",
+    "page": 9,
+    "quote": "Verification hubs (year end) 3 5 6 10 12",
+    "statement": "The verification hubs count for 2027 is 10.",
+    "kind": "traction",
+    "metric": "forecast_verification_hubs",
+    "value": 10,
+    "unit": "count",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 217,
+     "end": 257,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c21",
+    "page": 9,
+    "quote": "Verification hubs (year end) 3 5 6 10 12",
+    "statement": "The verification hubs count for 2028 is 12.",
+    "kind": "traction",
+    "metric": "forecast_verification_hubs",
+    "value": 12,
+    "unit": "count",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 217,
+     "end": 257,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c1",
+    "page": 10,
+    "quote": "touring bassist for 6 years",
+    "statement": "Touring bassist for 6 years.",
+    "kind": "team",
+    "metric": "experience_years",
+    "value": 6,
+    "unit": "years",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 173,
+     "end": 200,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c2",
+    "page": 10,
+    "quote": "27 FTEs: 10 engineering, 9 operations and verification hubs, 5 growth, 3 finance and people",
+    "statement": "There are 27 FTEs in total.",
+    "kind": "team",
+    "metric": "headcount",
+    "value": 27,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 399,
+     "end": 490,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c3",
+    "page": 10,
+    "quote": "27 FTEs: 10 engineering, 9 operations and verification hubs, 5 growth, 3 finance and people",
+    "statement": "There are 10 engineering FTEs.",
+    "kind": "team",
+    "metric": "headcount_engineering",
+    "value": 10,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 399,
+     "end": 490,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c4",
+    "page": 10,
+    "quote": "27 FTEs: 10 engineering, 9 operations and verification hubs, 5 growth, 3 finance and people",
+    "statement": "There are 9 operations and verification hubs FTEs.",
+    "kind": "team",
+    "metric": "headcount_operations",
+    "value": 9,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 399,
+     "end": 490,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c5",
+    "page": 10,
+    "quote": "27 FTEs: 10 engineering, 9 operations and verification hubs, 5 growth, 3 finance and people",
+    "statement": "There are 5 growth FTEs.",
+    "kind": "team",
+    "metric": "headcount_growth",
+    "value": 5,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 399,
+     "end": 490,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c6",
+    "page": 10,
+    "quote": "27 FTEs: 10 engineering, 9 operations and verification hubs, 5 growth, 3 finance and people",
+    "statement": "There are 3 finance and people FTEs.",
+    "kind": "team",
+    "metric": "headcount_finance_and_people",
+    "value": 3,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 399,
+     "end": 490,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c1",
+    "page": 11,
+    "quote": "Raising $9M Series A",
+    "statement": "The company is raising $9M in a Series A.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 9000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 0,
+     "end": 20,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c2",
+    "page": 11,
+    "quote": "To take verification hubs from 6 to 10 cities and grow GMV",
+    "statement": "Verification hubs will increase from 6 cities.",
+    "kind": "traction",
+    "metric": "verification_hubs",
+    "value": 6,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 21,
+     "end": 79,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c3",
+    "page": 11,
+    "quote": "To take verification hubs from 6 to 10 cities and grow GMV",
+    "statement": "Verification hubs will increase to 10 cities.",
+    "kind": "traction",
+    "metric": "target_verification_hubs",
+    "value": 10,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 21,
+     "end": 79,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c4",
+    "page": 11,
+    "quote": "Today: 34,500 active buyers, 6 verification hubs, $18.4M GMV",
+    "statement": "There are 34,500 active buyers today.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 34500,
+    "unit": "count",
+    "period": "Today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 80,
+     "end": 140,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c5",
+    "page": 11,
+    "quote": "Today: 34,500 active buyers, 6 verification hubs, $18.4M GMV",
+    "statement": "There are 6 verification hubs today.",
+    "kind": "traction",
+    "metric": "verification_hubs",
+    "value": 6,
+    "unit": "count",
+    "period": "Today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 80,
+     "end": 140,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c6",
+    "page": 11,
+    "quote": "Today: 34,500 active buyers, 6 verification hubs, $18.4M GMV",
+    "statement": "GMV today is $18.4M.",
+    "kind": "revenue",
+    "metric": "gmv",
+    "value": 18400000,
+    "unit": "usd",
+    "period": "Today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 80,
+     "end": 140,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c7",
+    "page": 11,
+    "quote": "Cash: $5.8M (Oct 31, 2026)",
+    "statement": "Cash is $5.8M as of October 31, 2026.",
+    "kind": "burn_runway",
+    "metric": "cash",
+    "value": 5800000,
+    "unit": "usd",
+    "period": "Oct 31, 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 147,
+     "end": 173,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c8",
+    "page": 11,
+    "quote": "Runway at current burn of $290K/month: 20 months",
+    "statement": "Current burn is $290K per month.",
+    "kind": "burn_runway",
+    "metric": "burn_monthly",
+    "value": 290000,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 174,
+     "end": 222,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c9",
+    "page": 11,
+    "quote": "Runway at current burn of $290K/month: 20 months",
+    "statement": "Runway is 20 months.",
+    "kind": "burn_runway",
+    "metric": "runway_months",
+    "value": 20,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 174,
+     "end": 222,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c10",
+    "page": 11,
+    "quote": "Milestone: 10 verification hubs by end of 2027",
+    "statement": "The milestone is 10 verification hubs by the end of 2027.",
+    "kind": "traction",
+    "metric": "target_verification_hubs",
+    "value": 10,
+    "unit": "count",
+    "period": "end of 2027",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 223,
+     "end": 269,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c11",
+    "page": 11,
+    "quote": "Marketplace growth (buyer and seller acquisition) 40% $3.6M",
+    "statement": "Marketplace growth share of funds is 40%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 40,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 296,
+     "end": 355,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c12",
+    "page": 11,
+    "quote": "Marketplace growth (buyer and seller acquisition) 40% $3.6M",
+    "statement": "Marketplace growth amount is $3.6M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 3600000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 296,
+     "end": 355,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c13",
+    "page": 11,
+    "quote": "Verification hubs (4 new cities) 25% $2.25M",
+    "statement": "There are 4 new cities for verification hubs.",
+    "kind": "traction",
+    "metric": "target_new_cities",
+    "value": 4,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 356,
+     "end": 399,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c14",
+    "page": 11,
+    "quote": "Verification hubs (4 new cities) 25% $2.25M",
+    "statement": "Verification hubs share of funds is 25%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 25,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 356,
+     "end": 399,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c15",
+    "page": 11,
+    "quote": "Verification hubs (4 new cities) 25% $2.25M",
+    "statement": "Verification hubs amount is $2.25M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 2250000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 356,
+     "end": 399,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c16",
+    "page": 11,
+    "quote": "Engineering and trust tooling 25% $2.25M",
+    "statement": "Engineering and trust tooling share of funds is 25%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 25,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 400,
+     "end": 440,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c17",
+    "page": 11,
+    "quote": "Engineering and trust tooling 25% $2.25M",
+    "statement": "Engineering and trust tooling amount is $2.25M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 2250000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 400,
+     "end": 440,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c18",
+    "page": 11,
+    "quote": "General and administrative 10% $0.9M",
+    "statement": "General and administrative share of funds is 10%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 10,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 441,
+     "end": 477,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c19",
+    "page": 11,
+    "quote": "General and administrative 10% $0.9M",
+    "statement": "General and administrative amount is $0.9M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 900000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 441,
+     "end": 477,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c20",
+    "page": 11,
+    "quote": "Total 100% $9.0M",
+    "statement": "Total use of funds share is 100%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 100,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 478,
+     "end": 494,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c21",
+    "page": 11,
+    "quote": "Total 100% $9.0M",
+    "statement": "Total use of funds amount is $9.0M.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 9000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 478,
+     "end": 494,
+     "score": 1
+    }
+   }
+  ],
+  "rejected": [],
+  "passed": [
+   {
+    "result": {
+     "tool": "runway",
+     "verdict": "consistent",
+     "working": [
+      "runway = $5.8M ÷ $290K/month = 20.0 months"
+     ],
+     "result": {
+      "months": 20
+     },
+     "implied": [
+      {
+       "key": "implied_monthly_burn",
+       "label": "Monthly burn that 20 months of runway needs",
+       "value": 290000,
+       "unit": "money",
+       "deckValue": 290000
+      }
+     ],
+     "explanation": "Runway of 20.0 months agrees with the claim.",
+     "gap": 0
+    },
+    "claimIds": [
+     "p11-c7",
+     "p11-c8",
+     "p11-c9"
+    ],
+    "pages": [
+     11
+    ],
+    "category": "runway"
+   },
+   {
+    "result": {
+     "tool": "market_funnel",
+     "verdict": "consistent",
+     "working": [
+      "SAM ÷ TAM = $1.72B ÷ $4.6B = 37.4%",
+      "SOM ÷ SAM = $150M ÷ $1.72B = 8.7%"
+     ],
+     "result": {
+      "samShareOfTam": 0.3739130434782609,
+      "somShareOfSam": 0.0872093023255814
+     },
+     "implied": [
+      {
+       "key": "som_share_of_sam",
+       "label": "Share of SAM the SOM implies",
+       "value": 0.0872093023255814,
+       "unit": "ratio"
+      }
+     ],
+     "explanation": "TAM ≥ SAM ≥ SOM holds."
+    },
+    "claimIds": [
+     "p4-c1",
+     "p4-c2",
+     "p4-c5"
+    ],
+    "pages": [
+     4
+    ],
+    "category": "market_funnel"
+   },
+   {
+    "result": {
+     "tool": "share_sum",
+     "verdict": "consistent",
+     "working": [
+      "40.0% + 25.0% + 25.0% + 10.0% = 100.0%"
+     ],
+     "result": {
+      "sum": 1
+     },
+     "implied": [],
+     "explanation": "Use of funds sums to 100%.",
+     "gap": 0
+    },
+    "claimIds": [
+     "p11-c11",
+     "p11-c14",
+     "p11-c16",
+     "p11-c18"
+    ],
+    "pages": [
+     11
+    ],
+    "category": "share_sum"
+   },
+   {
+    "result": {
+     "tool": "share_sum",
+     "verdict": "consistent",
+     "working": [
+      "40.0% + 25.0% + 25.0% + 10.0% = 100.0%"
+     ],
+     "result": {
+      "sum": 1
+     },
+     "implied": [],
+     "explanation": "Use-of-funds amounts against the Raising $9M Series A raise sums to 100%.",
+     "gap": 0
+    },
+    "claimIds": [
+     "p11-c1",
+     "p11-c12",
+     "p11-c15",
+     "p11-c17",
+     "p11-c19"
+    ],
+    "pages": [
+     11
+    ],
+    "category": "share_sum"
+   },
+   {
+    "result": {
+     "tool": "projection_shape",
+     "verdict": "consistent",
+     "working": [
+      "2025 ÷ 2024 = 1.44M ÷ 770K = 1.87×",
+      "2026 ÷ 2025 = 2.16M ÷ 1.44M = 1.50×",
+      "2027 ÷ 2026 = 3.45M ÷ 2.16M = 1.60×",
+      "2028 ÷ 2027 = 5.36M ÷ 3.45M = 1.55×"
+     ],
+     "result": {
+      "cagr": 0.6243084968347139,
+      "maxLaterMultiple": 1.5972222222222223
+     },
+     "implied": [
+      {
+       "key": "implied_cagr",
+       "label": "Yearly growth the forecast needs, sustained",
+       "value": 0.6243084968347139,
+       "unit": "ratio"
+      }
+     ],
+     "explanation": "Year-over-year growth stays at or below 3× after the first year."
+    },
+    "claimIds": [
+     "p9-c7",
+     "p9-c8",
+     "p9-c9",
+     "p9-c10",
+     "p9-c11"
+    ],
+    "pages": [
+     9
+    ],
+    "category": "projection_aggressive"
+   }
+  ],
+  "unreadPages": [],
+  "notChecked": [],
+  "counts": {
+   "high": 1,
+   "medium": 0,
+   "low": 0
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "hidden_text": {
+    "status": "done",
+    "summary": "0 found"
+   },
+   "reader": {
+    "status": "done",
+    "summary": "115 claims"
+   },
+   "verify": {
+    "status": "done",
+    "summary": "115 kept · 0 visual · 0 rejected"
+   },
+   "rules": {
+    "status": "done",
+    "summary": "6 checks · 1 findings"
+   },
+   "auditor": {
+    "status": "done",
+    "summary": "6 tool calls · 0 findings"
+   },
+   "merge": {
+    "status": "done",
+    "summary": "1 findings"
+   },
+   "skeptic": {
+    "status": "done",
+    "summary": "off"
+   },
+   "report": {
+    "status": "done",
+    "summary": "1 high · 0 medium"
+   }
+  },
+  "calls": [
+   {
+    "id": 1,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372476045,
+    "endedAt": 1796372476046,
+    "inputTokens": 1813,
+    "outputTokens": 3036,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 2,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372476045,
+    "endedAt": 1796372476046,
+    "inputTokens": 2142,
+    "outputTokens": 5405,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 3,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372476045,
+    "endedAt": 1796372476046,
+    "inputTokens": 1803,
+    "outputTokens": 6165,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 4,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372476054,
+    "endedAt": 1796372476055,
+    "inputTokens": 9895,
+    "outputTokens": 131,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 5,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372476055,
+    "endedAt": 1796372476056,
+    "inputTokens": 10281,
+    "outputTokens": 116,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 6,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372476056,
+    "endedAt": 1796372476057,
+    "inputTokens": 10773,
+    "outputTokens": 13,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   }
+  ],
+  "totals": {
+   "calls": 6,
+   "inputTokens": 36707,
+   "outputTokens": 14866,
+   "retries": 0,
+   "ms": 13
+  }
+ },
+ "opts": {
+  "asOfYear": 2026,
+  "skeptic": false
+ },
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.2.5",
+ "replayed": true,
+ "liveCallsThisSession": 0
+}

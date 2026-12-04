@@ -6,7 +6,7 @@
 
 **Live demo:** https://khozhijon.github.io/backsolve/
 
-> **Draft (2 Dec 2026).** The live Gemini engine works (first real audit on 2 Dec). The held-out evaluation numbers are added later this week.
+> **On decks it had never seen**, the full pipeline found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. Details in [Evaluation](#evaluation).
 
 > **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real model answers, so they use no quota and make no live call.
 
@@ -65,20 +65,42 @@ Diagram, data contracts and security: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 
 ## Evaluation
 
-The held-out set (3 fictional decks, 19 planted issues, 23 clean items including traps) was written by a subagent with no access to the code. It was committed before any prompt existed: see [eval/PREREGISTRATION.md](eval/PREREGISTRATION.md). It runs once, on the frozen pipeline, with the live engine. Scoring is by `tools/score.mjs`, with rules fixed in decision 6. Ablation: rules only → + Reader → + Auditor → + Skeptic.
+The held-out set (3 fictional decks, 19 planted issues, 23 clean items including traps) was written by a subagent with no access to the code. It was committed before any prompt existed: see [eval/PREREGISTRATION.md](eval/PREREGISTRATION.md). It ran once, on the frozen pipeline, with the live engine. Scoring is by `tools/score.mjs`, with rules fixed in decision 6. Ablation: rules only → + Reader → + Auditor → + Skeptic.
 
-Because of the free-tier limit, each deck is run live **once**, and every model answer is recorded. The ablation rows replay that record (the configurations are prefixes of the full pipeline, so they ask the same questions); nothing is asked twice and the replay makes no live call (`tests/recording.test.ts`). The run uses one pinned model with no fallback and may take two days of quota. See decision 8 and the amendments in the pre-registration.
+Because of the free-tier limit, each deck was run live **once**, and every model answer was recorded. The ablation rows replay that record (the configurations are prefixes of the full pipeline, so they ask the same questions); nothing is asked twice and the replay makes no live call (`tests/recording.test.ts`). The run used one pinned model with no fallback. See decision 8 and the amendments in the pre-registration.
 
-| Config | Recall | Recall (medium/high) | False flags | Hidden text | Calls / deck | Seconds / deck |
-|---|---|---|---|---|---|---|
-| _results after the single run (planned 4 Dec)_ | | | | | | |
+### Held-out results
+
+Run once on **4 Dec 2026** (03:18 to 03:23 ET), at commit `167d706`, pipeline **0.2.5**, model **`gemini-3.5-flash-lite`**. This is a **lite** model. All three decks went through in one pass: 23 live calls, no retries, no fallback. Nothing was tuned after seeing them.
+
+| Config | Recall | Recall (medium/high) | False flags: unmatched findings · clean items flagged | Hidden text | Calls / deck | Tokens / deck | Seconds / deck |
+|---|---|---|---|---|---|---|---|
+| Rules only (no model) | 1 / 19 (5 %) | 1 / 19 (5 %) | 0 · 0 / 23 | caught | 0 | 0 | replay |
+| + Reader | 11 / 19 (58 %) | 11 / 19 (58 %) | 1 · 1 / 23 | caught | 3.0 | 17,589 | replay |
+| + Auditor | 12 / 19 (63 %) | 12 / 19 (63 %) | 1 · 1 / 23 | caught | 6.7 | 49,636 | replay |
+| + Skeptic (full pipeline, run live) | **12 / 19 (63 %)** | **12 / 19 (63 %)** | **1 · 1 / 23** | **caught** | 7.7 | 51,428 | 76 |
+
+| Deck (full pipeline) | Planted found | Missed (ids) | Clean items flagged | Unmatched medium/high | Calls | Tokens | Seconds |
+|---|---|---|---|---|---|---|---|
+| `ferrovane` | 5 / 8 | P4, P5, P7 | 0 / 8 | 0 | 8 | 50,414 | 50 |
+| `molarline` | 6 / 8 | P4, P8 | 1 / 7 (C2) | 1 | 8 | 51,766 | 100 |
+| `plinkery` (near-clean) | 1 / 3 | P1, P2 | 0 / 8 | 0 | 7 | 52,105 | 79 |
+
+How to read this:
+
+- The false flag is **one** finding: it matches no planted item and it sits on a clean item. The full run also raised one low-severity finding that matched nothing; decision 6 does not count it.
+- Matching is by script (same page, same category family), which is lenient, so recall may be generous. The findings have not been re-read by hand and **no manual calls** were made.
+- It is one run on 19 planted issues, so one issue is about 5 points. On the dev decks, which the pipeline was tuned on, it found 10 of 13.
+- Replayed rows reuse the recorded answers, so their calls and tokens are real but they have no latency of their own.
+
+Counts and ids, as the script prints them: [eval/results/heldout/run1-score.json](eval/results/heldout/run1-score.json). Exported reports and recorded answers: [eval/results/heldout/run1/](eval/results/heldout/run1/).
 
 ## Run it
 
 ```bash
 npm ci
 npm run dev        # http://localhost:5173/backsolve/
-npm run ci         # typecheck + lint + 140+ tests
+npm run ci         # typecheck + lint + 190+ tests
 npm run build
 ```
 

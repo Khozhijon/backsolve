@@ -1,0 +1,2743 @@
+{
+ "config": "auditor",
+ "report": {
+  "deck": {
+   "name": "molarline.pdf",
+   "pages": 12,
+   "sha256": "2137f0e798b9ca001a08ade3e6448bcde707c04e3ff3381fdd57f8772bfa9435"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.2.5",
+  "findings": [
+   {
+    "id": "F1",
+    "category": "bottom_up_market",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "Market size does not multiply out",
+    "explanation": "The slide's own multiplication gives $810M, not $1.08B (33.3% off).",
+    "claimIds": [
+     "p4-c2"
+    ],
+    "pages": [
+     4
+    ],
+    "tool": "bottom_up_market",
+    "working": [
+     "135K customers × $6,000 × 1/yr = $810M",
+     "claimed: $1.08B (1.3× apart)"
+    ],
+    "implied": [
+     {
+      "key": "implied_annual_spend",
+      "label": "Annual spend per customer the claimed market needs",
+      "value": 8000,
+      "unit": "money",
+      "deckValue": 6000
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F2",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "PRICE_ANNUAL differs across slides",
+    "explanation": "PRICE_ANNUAL is 6,000 on p.4 but 6,240 on p.6 (3.8% apart).",
+    "claimIds": [
+     "p4-c4",
+     "p6-c1"
+    ],
+    "pages": [
+     4,
+     6
+    ],
+    "working": [
+     "p.4: \"135,000 independent practices x $6,000 per year = $1.08B [2]\"",
+     "p.6: \"$6,240 per clinic per year (billed monthly)\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F3",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "ARR does not match MRR × 12",
+    "explanation": "ARR $2.4M and MRR $174K (× 12 = $2.09M) disagree by 14.9%.",
+    "claimIds": [
+     "p12-c2",
+     "p7-c1"
+    ],
+    "pages": [
+     7,
+     12
+    ],
+    "tool": "revenue_math",
+    "working": [
+     "MRR × 12 = $174K × 12 = $2.09M; ARR stated $2.4M (14.9% apart)"
+    ],
+    "implied": [
+     {
+      "key": "implied_mrr",
+      "label": "MRR the stated ARR implies",
+      "value": 200000,
+      "unit": "money",
+      "deckValue": 174000
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F4",
+    "category": "arithmetic",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "inconsistent",
+    "title": "MRR year-over-year growth multiple does not match stated values",
+    "explanation": "Going from 62K to 174K in 1 years needs 180.6% per year. The deck says 3.4×, the numbers give 2.81×.",
+    "claimIds": [
+     "p7-c11",
+     "p7-c7",
+     "p7-c12"
+    ],
+    "pages": [
+     7
+    ],
+    "tool": "growth_rate",
+    "working": [
+     "multiple = 174K ÷ 62K = 2.81×",
+     "rate per year = 2.81^(1/1) − 1 = 180.6%"
+    ],
+    "implied": [
+     {
+      "key": "implied_rate",
+      "label": "Growth per year needed",
+      "value": 1.806451612903226,
+      "unit": "ratio"
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F5",
+    "category": "unit_economics",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "Unit economics do not follow from their inputs",
+    "explanation": "The deck's LTV ($34.7K) matches ARPU ÷ churn without gross margin; with 78% margin it is $27K. The deck says LTV:CAC 4.1×; at the stated 1.5% monthly churn it is 3.2×. The claim needs 1.17% monthly churn.",
+    "claimIds": [
+     "p8-c2",
+     "p8-c3",
+     "p8-c4",
+     "p8-c5",
+     "p8-c6",
+     "p8-c7",
+     "p8-c8"
+    ],
+    "pages": [
+     8
+    ],
+    "tool": "unit_economics",
+    "working": [
+     "LTV = ARPU × gross margin ÷ monthly churn = $520 × 78% ÷ 1.5% = $27K",
+     "LTV:CAC = $27K ÷ $8,450 = 3.2×",
+     "CAC payback = $8,450 ÷ ($520 × 78%) = 20.8 months",
+     "churn needed for 4.1× = $520 × 78% ÷ (4.1 × $8,450) = 1.17%"
+    ],
+    "implied": [
+     {
+      "key": "implied_churn_monthly",
+      "label": "Monthly churn the claimed 4.1× LTV:CAC needs",
+      "value": 0.011707317073170732,
+      "unit": "ratio",
+      "deckValue": 0.015
+     },
+     {
+      "key": "payback_months",
+      "label": "CAC payback from the deck’s own inputs",
+      "value": 20.833333333333332,
+      "unit": "months",
+      "deckValue": 21
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F6",
+    "category": "runway",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "Runway does not match cash ÷ burn",
+    "explanation": "The deck claims 22 months; $2.9M at $205K/month lasts 14.1. The claim needs burn of $131.8K/month.",
+    "claimIds": [
+     "p12-c3",
+     "p10-c21",
+     "p10-c22"
+    ],
+    "pages": [
+     10,
+     12
+    ],
+    "tool": "runway",
+    "working": [
+     "runway = $2.9M ÷ $205K/month = 14.1 months"
+    ],
+    "implied": [
+     {
+      "key": "implied_monthly_burn",
+      "label": "Monthly burn that 22 months of runway needs",
+      "value": 131818.18181818182,
+      "unit": "money",
+      "deckValue": 205000
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F7",
+    "category": "share_sum",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "Use of funds does not add up",
+    "explanation": "Use of funds sums to 110.0%, not 100%.",
+    "claimIds": [
+     "p12-c5",
+     "p12-c7",
+     "p12-c9",
+     "p12-c11"
+    ],
+    "pages": [
+     12
+    ],
+    "tool": "share_sum",
+    "working": [
+     "45.0% + 35.0% + 15.0% + 15.0% = 110.0%"
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F8",
+    "category": "market_funnel",
+    "severity": "medium",
+    "origin": "rules",
+    "verdict": "aggressive",
+    "title": "SOM is a large share of SAM",
+    "explanation": "The SOM is 30.0% of SAM within 3 years; above 10% is aggressive unless the deck explains it.",
+    "claimIds": [
+     "p4-c1",
+     "p4-c2",
+     "p4-c5"
+    ],
+    "pages": [
+     4
+    ],
+    "tool": "market_funnel",
+    "working": [
+     "SAM ÷ TAM = $1.08B ÷ $4.2B = 25.7%",
+     "SOM ÷ SAM = $324M ÷ $1.08B = 30.0%"
+    ],
+    "implied": [
+     {
+      "key": "som_share_of_sam",
+      "label": "Share of SAM the SOM implies",
+      "value": 0.3,
+      "unit": "ratio"
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F9",
+    "category": "projection_aggressive",
+    "severity": "medium",
+    "origin": "rules",
+    "verdict": "aggressive",
+    "title": "Forecast is a hockey stick",
+    "explanation": "After the first year the forecast still grows 3.0× in a year (above 3×): a hockey stick that needs evidence.",
+    "claimIds": [
+     "p10-c1",
+     "p10-c2",
+     "p10-c3",
+     "p10-c4",
+     "p10-c5"
+    ],
+    "pages": [
+     10
+    ],
+    "tool": "projection_shape",
+    "working": [
+     "2026 ÷ 2025 = 1.52M ÷ 480K = 3.17×",
+     "2027 ÷ 2026 = 4.6M ÷ 1.52M = 3.03×",
+     "2028 ÷ 2027 = 10.4M ÷ 4.6M = 2.26×",
+     "2029 ÷ 2028 = 19.8M ÷ 10.4M = 1.90×"
+    ],
+    "implied": [
+     {
+      "key": "implied_cagr",
+      "label": "Yearly growth the forecast needs, sustained",
+      "value": 1.5342881227935714,
+      "unit": "ratio"
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F10",
+    "category": "unsourced",
+    "severity": "low",
+    "origin": "rules",
+    "verdict": "flag",
+    "title": "Market size cites no source",
+    "explanation": "\"SOM: $324M (30% of SAM by 2029)\" (p.4) has no source on the slide.",
+    "claimIds": [
+     "p4-c5"
+    ],
+    "pages": [
+     4
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": true
+   }
+  ],
+  "questions": [],
+  "coverage": {
+   "read": 95,
+   "total": 124,
+   "unread": [
+    {
+     "page": 1,
+     "start": 107,
+     "end": 108,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 121,
+     "end": 122,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 124,
+     "end": 125,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 129,
+     "end": 130,
+     "raw": "6",
+     "kind": "count",
+     "value": 6,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 169,
+     "end": 170,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 279,
+     "end": 280,
+     "raw": "5",
+     "kind": "count",
+     "value": 5,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 6
+    },
+    {
+     "page": 2,
+     "start": 336,
+     "end": 337,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 340,
+     "end": 341,
+     "raw": "1",
+     "kind": "count",
+     "value": 1,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 2,
+     "start": 408,
+     "end": 409,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 3,
+     "start": 427,
+     "end": 428,
+     "raw": "3",
+     "kind": "count",
+     "value": 3,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 205,
+     "end": 206,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 360,
+     "end": 361,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 4,
+     "start": 464,
+     "end": 465,
+     "raw": "4",
+     "kind": "count",
+     "value": 4,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 286,
+     "end": 287,
+     "raw": "2",
+     "kind": "count",
+     "value": 2,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 354,
+     "end": 355,
+     "raw": "5",
+     "kind": "count",
+     "value": 5,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 6,
+     "start": 305,
+     "end": 306,
+     "raw": "6",
+     "kind": "count",
+     "value": 6,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 7,
+     "start": 239,
+     "end": 240,
+     "raw": "7",
+     "kind": "count",
+     "value": 7,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 8,
+     "start": 188,
+     "end": 189,
+     "raw": "8",
+     "kind": "count",
+     "value": 8,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 9,
+     "start": 285,
+     "end": 286,
+     "raw": "4",
+     "kind": "count",
+     "value": 4,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 3
+    },
+    {
+     "page": 9,
+     "start": 299,
+     "end": 300,
+     "raw": "6",
+     "kind": "count",
+     "value": 6,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 5
+    },
+    {
+     "page": 9,
+     "start": 313,
+     "end": 314,
+     "raw": "9",
+     "kind": "count",
+     "value": 9,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 10,
+     "start": 188,
+     "end": 193,
+     "raw": "$1.9M",
+     "kind": "currency",
+     "value": 1900000,
+     "approx": false,
+     "plus": false,
+     "currency": "$"
+    },
+    {
+     "page": 10,
+     "start": 196,
+     "end": 201,
+     "raw": "$2.3M",
+     "kind": "currency",
+     "value": 2300000,
+     "approx": false,
+     "plus": false,
+     "currency": "$"
+    },
+    {
+     "page": 10,
+     "start": 204,
+     "end": 209,
+     "raw": "$3.9M",
+     "kind": "currency",
+     "value": 3900000,
+     "approx": false,
+     "plus": false,
+     "currency": "$"
+    },
+    {
+     "page": 10,
+     "start": 212,
+     "end": 217,
+     "raw": "$2.2M",
+     "kind": "currency",
+     "value": 2200000,
+     "approx": false,
+     "plus": false,
+     "currency": "$"
+    },
+    {
+     "page": 10,
+     "start": 360,
+     "end": 362,
+     "raw": "10",
+     "kind": "count",
+     "value": 10,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 11,
+     "start": 288,
+     "end": 290,
+     "raw": "11",
+     "kind": "count",
+     "value": 11,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 11,
+     "start": 423,
+     "end": 425,
+     "raw": "11",
+     "kind": "count",
+     "value": 11,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 12,
+     "start": 280,
+     "end": 282,
+     "raw": "12",
+     "kind": "count",
+     "value": 12,
+     "approx": false,
+     "plus": false
+    }
+   ]
+  },
+  "claims": [
+   {
+    "id": "p2-c1",
+    "page": 2,
+    "quote": "Front-desk staff spend 11 hours a week on claims and eligibility checks [1]",
+    "statement": "Front-desk staff spend 11 hours a week on claims and eligibility checks.",
+    "kind": "unit_economics",
+    "metric": "hours_per_week",
+    "value": 11,
+    "unit": "count",
+    "period": "per week",
+    "source": "Molarline survey of 212 US independent dental clinics, May 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 48,
+     "end": 123,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c3",
+    "page": 2,
+    "quote": "Dental practices write off $9.4B a year in denied and unbilled claims",
+    "statement": "Dental practices write off $9.4B a year in denied and unbilled claims.",
+    "kind": "market_size",
+    "metric": "denied_claims_writeoffs_annual",
+    "value": 9400000000,
+    "unit": "usd",
+    "period": "per year",
+    "source": "Molarline survey of 212 US independent dental clinics, May 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 172,
+     "end": 241,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c4",
+    "page": 2,
+    "quote": "Most independent clinics juggle 3 to 5 disconnected tools",
+    "statement": "Most independent clinics juggle 3 disconnected tools.",
+    "kind": "other",
+    "metric": "tools_used_count",
+    "value": 3,
+    "unit": "count",
+    "period": null,
+    "source": "Molarline survey of 212 US independent dental clinics, May 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 242,
+     "end": 299,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c5",
+    "page": 2,
+    "quote": "212 US independent dental clinics, May 2026.",
+    "statement": "Survey based on 212 US independent dental clinics.",
+    "kind": "other",
+    "metric": "survey_respondents_count",
+    "value": 212,
+    "unit": "count",
+    "period": "May 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 363,
+     "end": 407,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c1",
+    "page": 3,
+    "quote": "Real-time insurance checks against 900+ payers",
+    "statement": "Real-time insurance checks against 900+ payers.",
+    "kind": "other",
+    "metric": "payers_count",
+    "value": 900,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 60,
+     "end": 106,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c2",
+    "page": 3,
+    "quote": "First-pass claim acceptance up from 83% to 96% in pilot clinics",
+    "statement": "First-pass claim acceptance is 83% in pilot clinics.",
+    "kind": "traction",
+    "metric": "industry_first_pass_claim_acceptance",
+    "value": 83,
+    "unit": "percent",
+    "period": null,
+    "source": "Pilot: 14 clinics, January to June 2026, measured on Molarline submission logs.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 283,
+     "end": 346,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c3",
+    "page": 3,
+    "quote": "First-pass claim acceptance up from 83% to 96% in pilot clinics",
+    "statement": "First-pass claim acceptance is 96% in pilot clinics.",
+    "kind": "traction",
+    "metric": "first_pass_claim_acceptance",
+    "value": 96,
+    "unit": "percent",
+    "period": null,
+    "source": "Pilot: 14 clinics, January to June 2026, measured on Molarline submission logs.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 283,
+     "end": 346,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c4",
+    "page": 3,
+    "quote": "Pilot: 14 clinics, January to June 2026",
+    "statement": "Pilot involved 14 clinics.",
+    "kind": "traction",
+    "metric": "pilot_clinic_count",
+    "value": 14,
+    "unit": "count",
+    "period": "January to June 2026",
+    "source": "Molarline submission logs.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 347,
+     "end": 386,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c1",
+    "page": 4,
+    "quote": "TAM: $4.2B",
+    "statement": "TAM is $4.2B.",
+    "kind": "market_size",
+    "metric": "tam",
+    "value": 4200000000,
+    "unit": "usd",
+    "period": "2026",
+    "source": "Molarline analysis of public vendor filings, 2026.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 51,
+     "end": 61,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c2",
+    "page": 4,
+    "quote": "SAM: $1.08B",
+    "statement": "SAM is $1.08B.",
+    "kind": "market_size",
+    "metric": "sam",
+    "value": 1080000000,
+    "unit": "usd",
+    "period": null,
+    "source": "Practice count: state dental board licensing registries, 2026; price: Molarline list price, rounded.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 135,
+     "end": 146,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c3",
+    "page": 4,
+    "quote": "135,000 independent practices x $6,000 per year = $1.08B [2]",
+    "statement": "There are 135,000 independent practices.",
+    "kind": "market_size",
+    "metric": "independent_practices_count",
+    "value": 135000,
+    "unit": "count",
+    "period": null,
+    "source": "Practice count: state dental board licensing registries, 2026",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 147,
+     "end": 207,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c4",
+    "page": 4,
+    "quote": "135,000 independent practices x $6,000 per year = $1.08B [2]",
+    "statement": "Price is $6,000 per year per practice.",
+    "kind": "pricing",
+    "metric": "price_annual",
+    "value": 6000,
+    "unit": "usd",
+    "period": "per year",
+    "source": "Molarline list price, rounded.",
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 147,
+     "end": 207,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c5",
+    "page": 4,
+    "quote": "SOM: $324M (30% of SAM by 2029)",
+    "statement": "SOM is $324M.",
+    "kind": "market_size",
+    "metric": "som",
+    "value": 324000000,
+    "unit": "usd",
+    "period": "by 2029",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 208,
+     "end": 239,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c6",
+    "page": 4,
+    "quote": "SOM: $324M (30% of SAM by 2029)",
+    "statement": "SOM is 30% of SAM by 2029.",
+    "kind": "market_size",
+    "metric": "som_share",
+    "value": 30,
+    "unit": "percent",
+    "period": "by 2029",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 208,
+     "end": 239,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c7",
+    "page": 4,
+    "quote": "Independent practices with 1 to 5 chairs in our first 12 states",
+    "statement": "Independent practices have 1 chair in our first 12 states.",
+    "kind": "market_size",
+    "metric": "practice_chairs_min",
+    "value": 1,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 240,
+     "end": 303,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c8",
+    "page": 4,
+    "quote": "Independent practices with 1 to 5 chairs in our first 12 states",
+    "statement": "Independent practices have up to 5 chairs in our first 12 states.",
+    "kind": "market_size",
+    "metric": "practice_chairs_max",
+    "value": 5,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 240,
+     "end": 303,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c9",
+    "page": 4,
+    "quote": "Independent practices with 1 to 5 chairs in our first 12 states",
+    "statement": "Target market is in our first 12 states.",
+    "kind": "market_size",
+    "metric": "target_states_count",
+    "value": 12,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 240,
+     "end": 303,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c1",
+    "page": 5,
+    "quote": "Today's schedule: 41 patients",
+    "statement": "Today's schedule has 41 patients.",
+    "kind": "other",
+    "metric": "patients_scheduled_today",
+    "value": 41,
+    "unit": "count",
+    "period": "today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 26,
+     "end": 55,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c2",
+    "page": 5,
+    "quote": "Eligibility verified: 38 of 41",
+    "statement": "Eligibility is verified for 38 of 41 patients.",
+    "kind": "other",
+    "metric": "eligibility_verified_count",
+    "value": 38,
+    "unit": "count",
+    "period": "today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 56,
+     "end": 86,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c3",
+    "page": 5,
+    "quote": "Eligibility verified: 38 of 41",
+    "statement": "Total patients for eligibility verification is 41.",
+    "kind": "other",
+    "metric": "eligibility_total_count",
+    "value": 41,
+    "unit": "count",
+    "period": "today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 56,
+     "end": 86,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c4",
+    "page": 5,
+    "quote": "Claims ready to send: 12",
+    "statement": "There are 12 claims ready to send.",
+    "kind": "other",
+    "metric": "claims_ready_count",
+    "value": 12,
+    "unit": "count",
+    "period": "today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 87,
+     "end": 111,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c5",
+    "page": 5,
+    "quote": "Denials to work: 3",
+    "statement": "There are 3 denials to work.",
+    "kind": "other",
+    "metric": "denials_count",
+    "value": 3,
+    "unit": "count",
+    "period": "today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 112,
+     "end": 130,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c6",
+    "page": 5,
+    "quote": "Unread patient messages: 7",
+    "statement": "There are 7 unread patient messages.",
+    "kind": "other",
+    "metric": "unread_messages_count",
+    "value": 7,
+    "unit": "count",
+    "period": "today",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 131,
+     "end": 157,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c7",
+    "page": 5,
+    "quote": "Integrates with 7 practice-management\nsystems",
+    "statement": "The product integrates with 7 practice-management systems.",
+    "kind": "other",
+    "metric": "integrations_count",
+    "value": 7,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 194,
+     "end": 239,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c8",
+    "page": 5,
+    "quote": "Go-live in under 10 days",
+    "statement": "Go-live is in under 10 days.",
+    "kind": "other",
+    "metric": "go_live_days",
+    "value": 10,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 240,
+     "end": 264,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c9",
+    "page": 5,
+    "quote": "issued 2026",
+    "statement": "SOC 2 Type II report issued in 2026.",
+    "kind": "other",
+    "metric": "soc2_issue_year",
+    "value": 2026,
+    "unit": "none",
+    "period": "2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 303,
+     "end": 314,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c1",
+    "page": 6,
+    "quote": "$6,240 per clinic per year (billed monthly)",
+    "statement": "Price is $6,240 per clinic per year.",
+    "kind": "pricing",
+    "metric": "price_annual",
+    "value": 6240,
+    "unit": "usd",
+    "period": "per year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 49,
+     "end": 92,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c2",
+    "page": 6,
+    "quote": "Optional payments add-on: 0.4% of patient payments processed",
+    "statement": "Optional payments add-on is 0.4% of patient payments processed.",
+    "kind": "pricing",
+    "metric": "addon_take_rate",
+    "value": 0.4,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 146,
+     "end": 206,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c3",
+    "page": 6,
+    "quote": "12-month contracts, auto-renewing",
+    "statement": "Contracts are 12-month auto-renewing.",
+    "kind": "other",
+    "metric": "contract_length_months",
+    "value": 12,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 224,
+     "end": 257,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c4",
+    "page": 6,
+    "quote": "average sales cycle 34 days",
+    "statement": "The average sales cycle is 34 days.",
+    "kind": "other",
+    "metric": "sales_cycle_days",
+    "value": 34,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 277,
+     "end": 304,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c1",
+    "page": 7,
+    "quote": "$174K MRR",
+    "statement": "MRR is $174K.",
+    "kind": "revenue",
+    "metric": "mrr",
+    "value": 174000,
+    "unit": "usd",
+    "period": "November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 9,
+     "end": 18,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c2",
+    "page": 7,
+    "quote": "335 clinics live",
+    "statement": "There are 335 clinics live.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 335,
+    "unit": "count",
+    "period": "November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 33,
+     "end": 49,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c3",
+    "page": 7,
+    "quote": "in 9 states",
+    "statement": "The clinics are located in 9 states.",
+    "kind": "other",
+    "metric": "states_count",
+    "value": 9,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 50,
+     "end": 61,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c4",
+    "page": 7,
+    "quote": "362 signed (27 onboarding)",
+    "statement": "There are 362 signed clinics.",
+    "kind": "users",
+    "metric": "signed_clinics_count",
+    "value": 362,
+    "unit": "count",
+    "period": "November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 62,
+     "end": 88,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c5",
+    "page": 7,
+    "quote": "362 signed (27 onboarding)",
+    "statement": "There are 27 clinics onboarding.",
+    "kind": "users",
+    "metric": "onboarding_clinics_count",
+    "value": 27,
+    "unit": "count",
+    "period": "November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 62,
+     "end": 88,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c6",
+    "page": 7,
+    "quote": "as of November 30, 2026",
+    "statement": "The traction data is as of November 30, 2026.",
+    "kind": "other",
+    "metric": "traction_date_day",
+    "value": 30,
+    "unit": "count",
+    "period": "November 30, 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 89,
+     "end": 112,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c7",
+    "page": 7,
+    "quote": "Nov 2025:\n$62K",
+    "statement": "MRR was $62K in Nov 2025.",
+    "kind": "revenue",
+    "metric": "mrr",
+    "value": 62000,
+    "unit": "usd",
+    "period": "Nov 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 134,
+     "end": 148,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c8",
+    "page": 7,
+    "quote": "Feb 2026:\n$96K",
+    "statement": "MRR was $96K in Feb 2026.",
+    "kind": "revenue",
+    "metric": "mrr",
+    "value": 96000,
+    "unit": "usd",
+    "period": "Feb 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 149,
+     "end": 163,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c9",
+    "page": 7,
+    "quote": "May 2026:\n$121K",
+    "statement": "MRR was $121K in May 2026.",
+    "kind": "revenue",
+    "metric": "mrr",
+    "value": 121000,
+    "unit": "usd",
+    "period": "May 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 164,
+     "end": 179,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c10",
+    "page": 7,
+    "quote": "Aug 2026:\n$148K",
+    "statement": "MRR was $148K in Aug 2026.",
+    "kind": "revenue",
+    "metric": "mrr",
+    "value": 148000,
+    "unit": "usd",
+    "period": "Aug 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 180,
+     "end": 195,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c11",
+    "page": 7,
+    "quote": "Nov 2026:\n$174K",
+    "statement": "MRR was $174K in Nov 2026.",
+    "kind": "revenue",
+    "metric": "mrr",
+    "value": 174000,
+    "unit": "usd",
+    "period": "Nov 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 196,
+     "end": 211,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c12",
+    "page": 7,
+    "quote": "MRR up 3.4x year over year",
+    "statement": "MRR is up 3.4x year over year.",
+    "kind": "growth",
+    "metric": "growth_yoy",
+    "value": 3.4,
+    "unit": "multiple",
+    "period": "year over year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 212,
+     "end": 238,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c1",
+    "page": 8,
+    "quote": "Unit economics (trailing 6 months)",
+    "statement": "Unit economics cover the trailing 6 months.",
+    "kind": "unit_economics",
+    "metric": "trailing_months_count",
+    "value": 6,
+    "unit": "months",
+    "period": "trailing 6 months",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 0,
+     "end": 34,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c2",
+    "page": 8,
+    "quote": "ARPU: $520 / month",
+    "statement": "ARPU is $520 per month.",
+    "kind": "unit_economics",
+    "metric": "arpu_monthly",
+    "value": 520,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 35,
+     "end": 53,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c3",
+    "page": 8,
+    "quote": "Gross margin: 78%",
+    "statement": "Gross margin is 78%.",
+    "kind": "unit_economics",
+    "metric": "gross_margin",
+    "value": 78,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 54,
+     "end": 71,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c4",
+    "page": 8,
+    "quote": "Monthly logo churn: 1.5%",
+    "statement": "Monthly logo churn is 1.5%.",
+    "kind": "unit_economics",
+    "metric": "churn_monthly",
+    "value": 1.5,
+    "unit": "percent",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 72,
+     "end": 96,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c5",
+    "page": 8,
+    "quote": "CAC (blended): $8,450",
+    "statement": "Blended CAC is $8,450.",
+    "kind": "unit_economics",
+    "metric": "cac",
+    "value": 8450,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 97,
+     "end": 118,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c6",
+    "page": 8,
+    "quote": "LTV: $34.7K",
+    "statement": "LTV is $34.7K.",
+    "kind": "unit_economics",
+    "metric": "ltv",
+    "value": 34700,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 119,
+     "end": 130,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c7",
+    "page": 8,
+    "quote": "LTV:CAC 4.1x",
+    "statement": "LTV to CAC ratio is 4.1x.",
+    "kind": "unit_economics",
+    "metric": "ltv_cac",
+    "value": 4.1,
+    "unit": "multiple",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 131,
+     "end": 143,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c8",
+    "page": 8,
+    "quote": "CAC payback: 21 months (gross-margin basis)",
+    "statement": "CAC payback is 21 months on a gross-margin basis.",
+    "kind": "unit_economics",
+    "metric": "payback_months",
+    "value": 21,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 144,
+     "end": 187,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c1",
+    "page": 9,
+    "quote": "Built for 1 to 5 chair clinics",
+    "statement": "The product is built for 1 to 5 chair clinics.",
+    "kind": "other",
+    "metric": "clinic_chair_range_min",
+    "value": 1,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 202,
+     "end": 232,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c2",
+    "page": 9,
+    "quote": "Built for 1 to 5 chair clinics",
+    "statement": "The product is built for up to 5 chair clinics.",
+    "kind": "other",
+    "metric": "clinic_chair_range_max",
+    "value": 5,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 202,
+     "end": 232,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c3",
+    "page": 9,
+    "quote": "Under 10 days",
+    "statement": "Typical setup time is under 10 days.",
+    "kind": "other",
+    "metric": "setup_days",
+    "value": 10,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 266,
+     "end": 279,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c4",
+    "page": 9,
+    "quote": "2 to 4 months",
+    "statement": "Typical setup time is 2 to 4 months.",
+    "kind": "other",
+    "metric": "competitor_setup_months",
+    "value": 2,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 280,
+     "end": 293,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c5",
+    "page": 9,
+    "quote": "2 to 6 weeks",
+    "statement": "Typical setup time is 2 to 6 weeks.",
+    "kind": "other",
+    "metric": "competitor_setup_weeks",
+    "value": 2,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 294,
+     "end": 306,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c6",
+    "page": 9,
+    "quote": "1 day",
+    "statement": "Typical setup time is 1 day.",
+    "kind": "other",
+    "metric": "competitor_setup_days",
+    "value": 1,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 307,
+     "end": 312,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c1",
+    "page": 10,
+    "quote": "Revenue $0.48M",
+    "statement": "Forecast revenue is $0.48M in 2025A.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 480000,
+    "unit": "usd",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 45,
+     "end": 59,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c2",
+    "page": 10,
+    "quote": "$1.52M",
+    "statement": "Forecast revenue is $1.52M in 2026E.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 1520000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 60,
+     "end": 66,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c3",
+    "page": 10,
+    "quote": "$4.6M",
+    "statement": "Forecast revenue is $4.6M in 2027E.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 4600000,
+    "unit": "usd",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 67,
+     "end": 72,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c4",
+    "page": 10,
+    "quote": "$10.4M",
+    "statement": "Forecast revenue is $10.4M in 2028E.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 10400000,
+    "unit": "usd",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 73,
+     "end": 79,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c5",
+    "page": 10,
+    "quote": "$19.8M",
+    "statement": "Forecast revenue is $19.8M in 2029E.",
+    "kind": "revenue",
+    "metric": "forecast_revenue",
+    "value": 19800000,
+    "unit": "usd",
+    "period": "2029E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 80,
+     "end": 86,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c6",
+    "page": 10,
+    "quote": "Gross profit $0.36M",
+    "statement": "Forecast gross profit is $0.36M in 2025A.",
+    "kind": "revenue",
+    "metric": "forecast_gross_profit",
+    "value": 360000,
+    "unit": "usd",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 87,
+     "end": 106,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c7",
+    "page": 10,
+    "quote": "$1.19M",
+    "statement": "Forecast gross profit is $1.19M in 2026E.",
+    "kind": "revenue",
+    "metric": "forecast_gross_profit",
+    "value": 1190000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 107,
+     "end": 113,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c8",
+    "page": 10,
+    "quote": "$3.63M",
+    "statement": "Forecast gross profit is $3.63M in 2027E.",
+    "kind": "revenue",
+    "metric": "forecast_gross_profit",
+    "value": 3630000,
+    "unit": "usd",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 114,
+     "end": 120,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c9",
+    "page": 10,
+    "quote": "$8.32M",
+    "statement": "Forecast gross profit is $8.32M in 2028E.",
+    "kind": "revenue",
+    "metric": "forecast_gross_profit",
+    "value": 8320000,
+    "unit": "usd",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 121,
+     "end": 127,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c10",
+    "page": 10,
+    "quote": "$16.04M",
+    "statement": "Forecast gross profit is $16.04M in 2029E.",
+    "kind": "revenue",
+    "metric": "forecast_gross_profit",
+    "value": 16040000,
+    "unit": "usd",
+    "period": "2029E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 128,
+     "end": 135,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c11",
+    "page": 10,
+    "quote": "Gross margin 74%",
+    "statement": "Forecast gross margin is 74% in 2025A.",
+    "kind": "unit_economics",
+    "metric": "forecast_gross_margin",
+    "value": 74,
+    "unit": "percent",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 136,
+     "end": 152,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c12",
+    "page": 10,
+    "quote": "78%",
+    "statement": "Forecast gross margin is 78% in 2026E.",
+    "kind": "unit_economics",
+    "metric": "forecast_gross_margin",
+    "value": 78,
+    "unit": "percent",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 153,
+     "end": 156,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c13",
+    "page": 10,
+    "quote": "79%",
+    "statement": "Forecast gross margin is 79% in 2027E.",
+    "kind": "unit_economics",
+    "metric": "forecast_gross_margin",
+    "value": 79,
+    "unit": "percent",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 157,
+     "end": 160,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c14",
+    "page": 10,
+    "quote": "80%",
+    "statement": "Forecast gross margin is 80% in 2028E.",
+    "kind": "unit_economics",
+    "metric": "forecast_gross_margin",
+    "value": 80,
+    "unit": "percent",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 161,
+     "end": 164,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c15",
+    "page": 10,
+    "quote": "81%",
+    "statement": "Forecast gross margin is 81% in 2029E.",
+    "kind": "unit_economics",
+    "metric": "forecast_gross_margin",
+    "value": 81,
+    "unit": "percent",
+    "period": "2029E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 165,
+     "end": 168,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c20",
+    "page": 10,
+    "quote": "$1.4M",
+    "statement": "Forecast net income (loss) is $1.4M in 2029E.",
+    "kind": "revenue",
+    "metric": "forecast_net_income",
+    "value": 1400000,
+    "unit": "usd",
+    "period": "2029E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 219,
+     "end": 224,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c21",
+    "page": 10,
+    "quote": "Net burn (Nov 2026): $205K/month",
+    "statement": "Net burn is $205K per month as of Nov 2026.",
+    "kind": "burn_runway",
+    "metric": "burn_monthly",
+    "value": 205000,
+    "unit": "usd",
+    "period": "Nov 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 225,
+     "end": 257,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c22",
+    "page": 10,
+    "quote": "Runway at current burn: 22 months",
+    "statement": "Runway at current burn is 22 months.",
+    "kind": "burn_runway",
+    "metric": "runway_months",
+    "value": 22,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 258,
+     "end": 291,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c1",
+    "page": 11,
+    "quote": "a 4-location dental group",
+    "statement": "Dana Velikova ran the front office of a 4-location dental group.",
+    "kind": "team",
+    "metric": "team_experience_locations",
+    "value": 4,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "fuzzy",
+     "page": 11,
+     "start": 48,
+     "end": 74,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c2",
+    "page": 11,
+    "quote": "group for 9 years.",
+    "statement": "Dana Velikova ran the front office of a dental group for 9 years.",
+    "kind": "team",
+    "metric": "team_experience_years",
+    "value": 9,
+    "unit": "years",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 69,
+     "end": 87,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c3",
+    "page": 11,
+    "quote": "Built a 20-person inside sales",
+    "statement": "Ifeoma Castellan built a 20-person inside sales team.",
+    "kind": "team",
+    "metric": "team_experience_team_size",
+    "value": 20,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 208,
+     "end": 238,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c4",
+    "page": 11,
+    "quote": "24 employees: 11 engineering,",
+    "statement": "There are 24 employees, of which 11 are in engineering.",
+    "kind": "team",
+    "metric": "headcount",
+    "value": 24,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 274,
+     "end": 303,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c5",
+    "page": 11,
+    "quote": "24 employees: 11 engineering, 9 sales and customer success,",
+    "statement": "There are 9 employees in sales and customer success.",
+    "kind": "team",
+    "metric": "headcount_sales_cs",
+    "value": 9,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 274,
+     "end": 333,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c6",
+    "page": 11,
+    "quote": "success, 4 operations and finance",
+    "statement": "There are 4 employees in operations and finance.",
+    "kind": "team",
+    "metric": "headcount_ops_finance",
+    "value": 4,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 325,
+     "end": 358,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c7",
+    "page": 11,
+    "quote": "owner of 3 independent clinics",
+    "statement": "Dr. Halvard Mence is the owner of 3 independent clinics.",
+    "kind": "team",
+    "metric": "advisor_clinics_owned",
+    "value": 3,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 392,
+     "end": 422,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c1",
+    "page": 12,
+    "quote": "Raising $8M Series A",
+    "statement": "The company is raising an $8M Series A.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 8000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 0,
+     "end": 20,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c2",
+    "page": 12,
+    "quote": "$2.4M ARR",
+    "statement": "Current ARR is $2.4M.",
+    "kind": "traction",
+    "metric": "arr",
+    "value": 2400000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 21,
+     "end": 30,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c3",
+    "page": 12,
+    "quote": "$2.9M cash on hand (Nov\n2026)",
+    "statement": "Cash on hand is $2.9M as of Nov 2026.",
+    "kind": "burn_runway",
+    "metric": "cash",
+    "value": 2900000,
+    "unit": "usd",
+    "period": "Nov 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 39,
+     "end": 68,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c4",
+    "page": 12,
+    "quote": "Goal: 1,100 clinics live by end of 2027",
+    "statement": "The goal is 1,100 clinics live by the end of 2027.",
+    "kind": "users",
+    "metric": "target_customer_count",
+    "value": 1100,
+    "unit": "count",
+    "period": "end of 2027",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 87,
+     "end": 126,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c5",
+    "page": 12,
+    "quote": "Product and engineering: 45% ($3.6M)",
+    "statement": "Product and engineering use of funds share is 45%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 45,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 140,
+     "end": 176,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c6",
+    "page": 12,
+    "quote": "Product and engineering: 45% ($3.6M)",
+    "statement": "Product and engineering use of funds amount is $3.6M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 3600000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 140,
+     "end": 176,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c7",
+    "page": 12,
+    "quote": "Sales and marketing: 35% ($2.8M)",
+    "statement": "Sales and marketing use of funds share is 35%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 35,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 177,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c8",
+    "page": 12,
+    "quote": "Sales and marketing: 35% ($2.8M)",
+    "statement": "Sales and marketing use of funds amount is $2.8M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 2800000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 177,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c9",
+    "page": 12,
+    "quote": "Customer success: 15% ($1.2M)",
+    "statement": "Customer success use of funds share is 15%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 15,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 210,
+     "end": 239,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c10",
+    "page": 12,
+    "quote": "Customer success: 15% ($1.2M)",
+    "statement": "Customer success use of funds amount is $1.2M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 1200000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 210,
+     "end": 239,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c11",
+    "page": 12,
+    "quote": "General and administrative: 15% ($1.2M)",
+    "statement": "General and administrative use of funds share is 15%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 15,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 240,
+     "end": 279,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c12",
+    "page": 12,
+    "quote": "General and administrative: 15% ($1.2M)",
+    "statement": "General and administrative use of funds amount is $1.2M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 1200000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 240,
+     "end": 279,
+     "score": 1
+    }
+   }
+  ],
+  "rejected": [
+   {
+    "id": "p2-c2",
+    "page": 2,
+    "quote": "1 in 6 claims is denied on first submission [1]",
+    "statement": "1 in 6 claims is denied on first submission.",
+    "kind": "traction",
+    "metric": "denial_rate",
+    "value": 16.666666666666668,
+    "unit": "percent",
+    "period": null,
+    "source": "Molarline survey of 212 US independent dental clinics, May 2026.",
+    "from": "text",
+    "verification": {
+     "status": "rejected",
+     "reason": "value_not_in_quote",
+     "page": 2,
+     "start": 124,
+     "end": 171,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c16",
+    "page": 10,
+    "quote": "Net income (loss) ($1.9M)",
+    "statement": "Forecast net income (loss) is -$1.9M in 2025A.",
+    "kind": "revenue",
+    "metric": "forecast_net_income",
+    "value": -1900000,
+    "unit": "usd",
+    "period": "2025A",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "rejected",
+     "reason": "value_not_in_quote",
+     "page": 10,
+     "start": 169,
+     "end": 194,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c17",
+    "page": 10,
+    "quote": "($2.3M)",
+    "statement": "Forecast net income (loss) is -$2.3M in 2026E.",
+    "kind": "revenue",
+    "metric": "forecast_net_income",
+    "value": -2300000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "rejected",
+     "reason": "value_not_in_quote",
+     "page": 10,
+     "start": 195,
+     "end": 202,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c18",
+    "page": 10,
+    "quote": "($3.9M)",
+    "statement": "Forecast net income (loss) is -$3.9M in 2027E.",
+    "kind": "revenue",
+    "metric": "forecast_net_income",
+    "value": -3900000,
+    "unit": "usd",
+    "period": "2027E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "rejected",
+     "reason": "value_not_in_quote",
+     "page": 10,
+     "start": 203,
+     "end": 210,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c19",
+    "page": 10,
+    "quote": "($2.2M)",
+    "statement": "Forecast net income (loss) is -$2.2M in 2028E.",
+    "kind": "revenue",
+    "metric": "forecast_net_income",
+    "value": -2200000,
+    "unit": "usd",
+    "period": "2028E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "rejected",
+     "reason": "value_not_in_quote",
+     "page": 10,
+     "start": 211,
+     "end": 218,
+     "score": 1
+    }
+   }
+  ],
+  "passed": [],
+  "unreadPages": [],
+  "notChecked": [],
+  "counts": {
+   "high": 7,
+   "medium": 2,
+   "low": 1
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "hidden_text": {
+    "status": "done",
+    "summary": "0 found"
+   },
+   "reader": {
+    "status": "done",
+    "summary": "98 claims"
+   },
+   "verify": {
+    "status": "done",
+    "summary": "93 kept · 0 visual · 5 rejected"
+   },
+   "rules": {
+    "status": "done",
+    "summary": "7 checks · 9 findings"
+   },
+   "auditor": {
+    "status": "done",
+    "summary": "3 tool calls · 1 findings"
+   },
+   "merge": {
+    "status": "done",
+    "summary": "10 findings"
+   },
+   "skeptic": {
+    "status": "done",
+    "summary": "off"
+   },
+   "report": {
+    "status": "done",
+    "summary": "7 high · 2 medium"
+   }
+  },
+  "calls": [
+   {
+    "id": 1,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372397436,
+    "endedAt": 1796372397437,
+    "inputTokens": 1563,
+    "outputTokens": 2365,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 2,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372397436,
+    "endedAt": 1796372397437,
+    "inputTokens": 1595,
+    "outputTokens": 3643,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 3,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372397437,
+    "endedAt": 1796372397437,
+    "inputTokens": 1808,
+    "outputTokens": 5417,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 4,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372397441,
+    "endedAt": 1796372397442,
+    "inputTokens": 7721,
+    "outputTokens": 45,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 5,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372397442,
+    "endedAt": 1796372397443,
+    "inputTokens": 7923,
+    "outputTokens": 43,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 6,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372397443,
+    "endedAt": 1796372397444,
+    "inputTokens": 8096,
+    "outputTokens": 34,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   },
+   {
+    "id": 7,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1796372397444,
+    "endedAt": 1796372397445,
+    "inputTokens": 8181,
+    "outputTokens": 141,
+    "retries": [],
+    "cached": false,
+    "status": "ok"
+   }
+  ],
+  "totals": {
+   "calls": 7,
+   "inputTokens": 36887,
+   "outputTokens": 11688,
+   "retries": 0,
+   "ms": 9
+  }
+ },
+ "opts": {
+  "asOfYear": 2026,
+  "skeptic": false
+ },
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.2.5",
+ "replayed": true,
+ "liveCallsThisSession": 0
+}
