@@ -6,6 +6,8 @@
 
 **Live demo:** https://khozhijon.github.io/backsolve/
 
+![A finding in Backsolve: the slide with the quoted numbers outlined, what the deck's own numbers imply, the working and the investor question](docs/images/report.png)
+
 > **On decks it had never seen**, the full pipeline found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. Details in [Evaluation](#evaluation).
 
 > **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real model answers, so they use no quota and make no live call.
