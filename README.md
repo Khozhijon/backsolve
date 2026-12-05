@@ -33,7 +33,7 @@ Browser (static site)
  ├─ Skeptic       Gemini, structured output → question + fix per finding, must cite finding ids
  └─ Report        severity by code, coverage, not-checked list, JSON export, per-call trace
           │
-          ▼  Firebase AI Logic (App Check)  →  Gemini
+          ▼  Firebase AI Logic (App Check in monitoring mode)  →  Gemini
 ```
 
 The orchestrator (`src/orchestrator/`) runs these steps as a graph. Hidden text and the Reader start in parallel. It also handles:
