@@ -1,0 +1,62 @@
+import type { Report } from '../pipeline/pipeline';
+import type { Finding, Severity } from '../schema/finding';
+import { fmtPages, plural } from './format';
+
+/** Plain words for the severity levels, shown to people instead of high/medium/low. */
+export const SEVERITY_WORD: Record<Severity, string> = { high: 'Serious', medium: 'Check', low: 'Minor' };
+
+export interface Verdict {
+  /** bad: serious problems; warn: smaller ones only; ok: the numbers add up; unknown: not enough was checked to say. */
+  tone: 'bad' | 'warn' | 'ok' | 'unknown';
+  title: string;
+  detail: string;
+}
+
+/** The one-line answer at the top of a report. It never says "adds up" unless the pipeline marked the report clean. */
+export function verdictOf(report: Pick<Report, 'counts' | 'coverage' | 'clean'>): Verdict {
+  const { high, medium, low } = report.counts;
+  const read = `Backsolve read ${report.coverage.read} of ${report.coverage.total} numbers on the slides.`;
+  if (high > 0) {
+    return {
+      tone: 'bad',
+      title: `${plural(high, 'serious problem')} in this deck`,
+      detail: `${medium + low > 0 ? `Plus ${plural(medium + low, 'smaller point')}. ` : ''}${read}`,
+    };
+  }
+  if (medium + low > 0) {
+    return { tone: 'warn', title: `${plural(medium + low, 'point')} to check before you send it`, detail: `No serious math problems. ${read}` };
+  }
+  if (report.clean) {
+    return { tone: 'ok', title: 'The numbers add up', detail: `No math problems found. ${read} This is not a verdict on the business.` };
+  }
+  return { tone: 'unknown', title: 'Not enough was checked to say', detail: `${read} See what was not checked below.` };
+}
+
+export type Audience = 'investor' | 'founder';
+
+/** Where a finding comes from, in words a reader can weigh. */
+export function originText(f: Pick<Finding, 'origin' | 'grounded'>): string {
+  if (f.origin === 'rules' || f.origin === 'consistency') return 'Proven by code.';
+  if (f.origin === 'hidden_text') return 'Found by the hidden-text check.';
+  return f.grounded ? 'Model-found, recomputed by code from quoted numbers.' : 'Model judgement; not every input was found on a slide.';
+}
+
+/** The questions (investor) or fixes (founder) as a numbered list, ready to paste. */
+export function questionList(report: Pick<Report, 'questions'>, audience: Audience): string {
+  return report.questions.map((q, i) => `${i + 1}. ${audience === 'investor' ? q.question : q.fix}`).join('\n');
+}
+
+/** The whole report as Markdown: something a founder can keep or send. */
+export function reportMarkdown(report: Report, audience: Audience): string {
+  const v = verdictOf(report);
+  const out = [`# Backsolve report: ${report.deck.name}`, '', `**${v.title}.** ${v.detail}`, ''];
+  for (const f of report.findings) {
+    out.push(`## ${f.id}. ${f.title}`, '', `${SEVERITY_WORD[f.severity]} · ${fmtPages(f.pages)} · ${originText(f)}`, '', f.explanation, '');
+    for (const q of report.questions.filter((x) => x.findingIds.includes(f.id))) {
+      out.push(audience === 'investor' ? `**Investor will ask:** ${q.question}` : `**How to fix it:** ${q.fix}`, '');
+    }
+  }
+  if (report.notChecked.length > 0) out.push('## Not checked', '', ...report.notChecked.map((n) => `- ${n}`), '');
+  out.push('---', '', `Backsolve checks whether a deck agrees with itself, not whether its market data is true. Model: ${report.model}. Pipeline ${report.pipelineVersion}.`, '');
+  return out.join('\n');
+}

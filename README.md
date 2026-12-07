@@ -19,7 +19,8 @@
 - **Backsolves.** Every check also returns what the deck's own numbers imply. Examples: "the claimed 6.4× LTV:CAC needs 1.6 % monthly churn, the deck says 2.5 %"; "14 months of runway needs $136K burn, the deck says $210K".
 - **Checks slides against each other.** The same metric stated twice, for the same period, more than 2 % apart, is a conflict.
 - **Catches text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
-- **Investor or founder view.** Each finding comes with an investor question and a founder fix.
+- **Investor or founder view.** Each finding comes with an investor question and a founder fix. Copy the whole list in one click, or download the report as Markdown.
+- **Shows the evidence.** The report opens with a plain verdict. Each problem has its slide with the numbers outlined, a close-up of them, and "deck says" next to "its own math".
 - **Says what it did not check.** The report lists unread slides, a coverage line ("read 24 of 168 numbers") and rejected quotes. It shows a clean card only when the read actually worked.
 
 ## How it works
@@ -33,7 +34,7 @@ Browser (static site)
  ├─ Rules         code: every calculator whose inputs are unambiguous by metric key
  ├─ Auditor       Gemini + function calling → calculators; findings via submit_findings
  ├─ Skeptic       Gemini, structured output → question + fix per finding, must cite finding ids
- └─ Report        severity by code, coverage, not-checked list, JSON export, per-call trace
+ └─ Report        severity by code, coverage, not-checked list, Markdown + JSON export, per-call trace
           │
           ▼  Firebase AI Logic (App Check in monitoring mode)  →  Gemini
 ```
