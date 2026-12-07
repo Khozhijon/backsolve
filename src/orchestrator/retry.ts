@@ -12,6 +12,12 @@ export interface RetryPolicy {
 
 export const DEFAULT_RETRY: RetryPolicy = { maxRetries: 3, baseDelayMs: 1000, maxDelayMs: 30_000 };
 
+/**
+ * A 429 that names no wait is a per-minute limit: retries a few seconds apart all land inside the same
+ * minute and the slides are lost. Wait at least this long, doubling (still capped by `maxDelayMs`).
+ */
+export const RATE_LIMIT_WAIT_MS = 15_000;
+
 export interface RetryRecord {
   attempt: number;
   kind: EngineError['kind'];
@@ -54,7 +60,8 @@ export async function withRetry<T>(
       if (!err.retryable || attempt >= policy.maxRetries) {
         throw Object.assign(err, { retries });
       }
-      const waitMs = backoffDelay(attempt, policy, deps.random, err.retryAfterMs);
+      const floor = err.retryAfterMs ?? (err.kind === 'rate_limit' ? RATE_LIMIT_WAIT_MS * 2 ** attempt : undefined);
+      const waitMs = backoffDelay(attempt, policy, deps.random, floor);
       const rec: RetryRecord = { attempt: attempt + 1, kind: err.kind, waitMs, message: err.message };
       retries.push(rec);
       deps.onRetry?.(rec);

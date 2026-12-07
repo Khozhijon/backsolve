@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { EngineError } from '../src/engine/types';
+import { DEFAULT_RETRY, withRetry } from '../src/orchestrator/retry';
 import { ltvCacRatio, revenueMath, marketFunnel, unitEconomics } from '../src/tools/calculators';
 import { parseWrittenChain } from '../src/verify/equation';
 import { locateTableCell, verifyClaim } from '../src/verify/quote';
@@ -53,5 +55,22 @@ describe('no card where nothing disagrees', () => {
     expect(revenueMath({ mrr: 142_000, arr: 2_100_000 }).implied[0]).toMatchObject({ value: 1_704_000, deckValue: 2_100_000 });
     expect(revenueMath({ mrr: 100, arr: 1200 }).implied).toEqual([]);
     expect(marketFunnel({ tam: 3.1e9, sam: 3.64e9, som: 36e6 }).implied).toEqual([]);
+  });
+});
+
+describe('a rate limit with no wait named', () => {
+  it('waits long enough to leave the minute, not a few seconds', async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const out = await withRetry(
+      async () => {
+        if (calls++ < 3) throw new EngineError('rate_limit', '429');
+        return 'ok';
+      },
+      DEFAULT_RETRY,
+      { sleep: async (ms) => void waits.push(ms), random: () => 0 },
+    );
+    expect(out.value).toBe('ok');
+    expect(waits).toEqual([15_000, 30_000, 30_000]);
   });
 });
