@@ -28,8 +28,8 @@ flowchart LR
 | Ingest (`src/ingest`) | code | Text with positions and font sizes; a JPEG only for slides with almost no text | no |
 | Hidden-text check | code | Tiny (under 3 pt), off-slide or instruction-like text | no |
 | Reader (`src/agents/reader.ts`) | model | Lists numeric claims with a verbatim quote, 4 slides per call | no: every claim is checked next |
-| Verify (`src/verify`) | code | Quote must be on the slide (exact, or 80% fuzzy with every number exact); value must be in the quote | no |
-| Rules (`src/audit/rules.ts`) | code | Runs every calculator whose inputs are unambiguous; finds cross-slide conflicts | no |
+| Verify (`src/verify`) | code | Quote must be on the slide (exact, 80% fuzzy with every number exact, or a table cell as row label + value in the claim's year column); value must be in the quote | no |
+| Rules (`src/audit/rules.ts`) | code | Runs every calculator whose inputs are unambiguous; recomputes multiplications a slide writes out; finds cross-slide conflicts | no |
 | Auditor (`src/agents/auditor.ts`) | model + tools | Looks for what rules missed; asks the calculators; at most 6 rounds | no: findings need a tool result, repeats of code findings are dropped |
 | Skeptic (`src/agents/skeptic.ts`) | model | One investor question and one founder fix per finding; must cite finding ids | no: uncited or unknown ids are dropped |
 | Report (`src/pipeline`) | code | Severity from origin, verdict and grounding; what was read and what was not | no |

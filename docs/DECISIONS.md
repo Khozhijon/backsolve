@@ -28,17 +28,17 @@ Short records of the choices that shape Backsolve. Each says what was decided, w
 
 ## 4. Firebase AI Logic instead of a shipped API key
 
-**Decision.** The page calls Gemini through Firebase AI Logic. The Gemini key stays on Google's side, and App Check (reCAPTCHA Enterprise) limits calls to the real site. App Check starts in monitor mode and is enforced once proven on the live domain. The localhost debug token is never committed.
+**Decision.** The page calls Gemini through Firebase AI Logic. The Gemini key stays on Google's side, which is the place for App Check to limit calls to the real site. Today App Check is only monitoring: it is **not** enforced, so it does not yet stop other callers. Enforcing it needs a reCAPTCHA Enterprise key and is the first step before real use. A localhost debug token is never committed.
 
 **Why.** A static site cannot hide a key. A proxy server would bring back everything decision 2 removes.
 
 **Cost.** The project depends on Firebase's free tier and its rate limits. If the quota runs out, the UI says so, and the bundled sample decks can still be opened from cached reports.
 
-**Model, pinned.** `gemini-3.8-flash` (stable since 2 Sep 2026, Gemini Developer API, free tier), set in `src/engine/firebase.ts`. A floating alias or a model that Google reroutes (the 2.5 models are rerouted from 1 Dec 2026) could change behaviour between the dev run and the held-out run. `temperature` is not sent: Gemini 3.x ignores it. Thinking tokens count as output tokens in the trace.
+**Model, pinned.** `gemini-3.5-flash-lite` (`src/engine/firebase.ts`). The plan was `gemini-3.8-flash`, but on 2 and 3 Dec it answered HTTP 500 "high demand" or ran out of its free daily quota within a few calls, so the lighter model that answered was pinned for the samples and the held-out run (decision 11). The public app falls back to other models when the pinned one cannot answer; the evaluation never does. `temperature` is not sent: Gemini 3.x ignores it. Thinking tokens count as output tokens in the trace.
 
-**What the engine adds to the model's turns.** Gemini 3 attaches a `thoughtSignature` to each function call and wants it back with that call; it is carried through `FunctionCall` and the Auditor's history. Tool results go back in a `function` turn. Errors are mapped to our kinds: 429 with a retry hint is `rate_limit`, a daily-quota 429 is `quota` (never retried), 5xx is `server`, 400 goes to the repair path, 401/403 is `auth`, a safety block is `safety`.
+**What the engine adds to the model's turns.** Gemini 3 attaches a `thoughtSignature` to each function call and wants it back with that call; it is carried through `FunctionCall` and the Auditor's history. Tool results go back in a `user` turn (the Gemini Developer API rejects role `function`). Errors are mapped to our kinds: 429 with a retry hint is `rate_limit`, a daily-quota 429 is `quota` (never retried), 5xx is `server`, 400 goes to the repair path, 401/403 is `auth`, a safety block is `safety`.
 
-**App Check state (2 Dec).** The Firebase AI Logic setup wizard switches App Check to "Basic - Enforced" by itself, so a call without a valid token is refused with 401. The code supports a reCAPTCHA Enterprise key (`RECAPTCHA_ENTERPRISE_SITE_KEY` in `src/engine/firebase-config.ts`, debug provider on localhost); with no key it runs without App Check. See the build log for which way the project went.
+**App Check state.** The setup wizard switched App Check to "Basic - Enforced" by itself, which refused every call with 401; it was set back to monitoring on 2 Dec. The code supports a reCAPTCHA Enterprise key (`RECAPTCHA_ENTERPRISE_SITE_KEY` in `src/engine/firebase-config.ts`); none is set, so the app runs without App Check. Google enforces it automatically on 21 Jan 2027 unless it is switched off or a key is added.
 
 ## 5. Precision over recall
 
@@ -69,7 +69,7 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 - **Hidden-text catch:** yes or no.
 - **Cost:** calls, tokens, seconds and retries per deck, from the exported trace.
 - **Ablation configs** (`ABLATION` in `src/pipeline/pipeline.ts`):
-  - `rules`: no model at all. Without the Reader there are no claims, so only the hidden-text check runs. This is what code alone catches.
+  - `rules`: no model at all. Without the Reader there are no claims, so only what code reads straight from the slides runs: the hidden-text check and, from 0.3.0, written-out multiplications. This is what code alone catches.
   - `reader`: + Reader, quote check, calculators and the slide-to-slide check.
   - `auditor`: + Auditor.
   - `full`: + Skeptic. The Skeptic only writes questions, so its recall equals `auditor`; it shows up in cost.
@@ -148,3 +148,15 @@ Recorded again (the Reader's answers replayed, only the changed requests asked l
 - Without a model the app finds only the hidden text.
 
 **Not done, on purpose:** no prompt, threshold or tool change after seeing the numbers, and no second run. The misses are listed by id only.
+
+## 14. Fixes made after the held-out run are not measured by it
+
+**Decision.** The held-out numbers in the README were measured once, on pipeline 0.2.5, and stay exactly as they were. A review on 7 Dec found real faults on the public development samples; 0.3.0 fixes them. The held-out set was not opened, not re-run and not used to choose or tune any of these fixes, so there is no held-out figure for 0.3.0.
+
+**What changed in 0.3.0.**
+- Table cells quoted as row label + value ("Revenue $1.4M") are accepted when the label starts a table row and the value sits in the claim's year column. They were rejected before.
+- LTV is rebuilt from yearly contract value and yearly churn when the deck works per year; the model no longer converts periods itself. LTV ÷ CAC is checked even when LTV cannot be rebuilt. Before, the Siltbeacon sample reported 5.4× where its own figures give 5.7×.
+- A multiplication a slide writes out with a share or three factors ("3,200 × 18% × $4,900 = $4.1M") is recomputed by code.
+- "Deck says" is shown only for a figure that is on the deck, and a comparison card only where something disagrees.
+
+**Cost.** The measured numbers describe the previous version. A new held-out set would be needed to measure this one.

@@ -62,3 +62,49 @@ export function writtenEquationsOnPage(pageText: string): string[] {
   }
   return found;
 }
+
+/** A written chain with a share or three or more factors: "3,200 farms × 18% × $4,900 = $4.1M". */
+export interface WrittenChain {
+  factors: Array<{ value: number; kind: 'currency' | 'percent' | 'count' }>;
+  claimed: number;
+  monthly: boolean;
+}
+
+/**
+ * Strict on purpose: every part between the "×" signs holds exactly one number, at most one of them is
+ * money, none is a multiple, and the result is of the same kind. Anything less clear is left to the Auditor.
+ */
+export function parseWrittenChain(equation: string): WrittenChain | null {
+  const text = equation.replace(/\([^()]*\)/g, ' ');
+  const equals = text.indexOf('=');
+  if (equals < 0 || text.indexOf('=', equals + 1) >= 0) return null;
+  const parts = text.slice(0, equals).split(TIMES);
+  // Lines above the first factor belong to something else: keep from the last line that holds a number.
+  const lead = parts[0]!.split('\n');
+  let last = lead.length - 1;
+  while (last >= 0 && spotNumbers(0, lead[last]!).length === 0) last--;
+  if (last < 0) return null;
+  parts[0] = lead.slice(last).join('\n');
+  const factors: WrittenChain['factors'] = [];
+  for (const part of parts) {
+    const spans = spotNumbers(0, part.replace(/\s+/g, ' '));
+    const [only] = spans;
+    if (spans.length !== 1 || !only || (only.kind !== 'currency' && only.kind !== 'percent' && only.kind !== 'count') || only.rangeWith !== undefined) return null;
+    factors.push({ value: only.value, kind: only.kind });
+  }
+  const money = factors.filter((f) => f.kind === 'currency').length;
+  if (money > 1 || !(factors.length >= 3 || (factors.length === 2 && factors.some((f) => f.kind === 'percent')))) return null;
+  const result = spotNumbers(0, text.slice(equals + 1))[0];
+  if (!result || result.kind !== (money ? 'currency' : 'count')) return null;
+  return { factors, claimed: result.value, monthly: /\/\s?mo\b|month/i.test(text) };
+}
+
+/** Every chain a slide writes out, once per result: the reading with the most factors. */
+export function writtenChainsOnPage(pageText: string): WrittenChain[] {
+  const byResult = new Map<number, WrittenChain>();
+  for (const equation of writtenEquationsOnPage(pageText)) {
+    const chain = parseWrittenChain(equation);
+    if (chain && chain.factors.length > (byResult.get(chain.claimed)?.factors.length ?? 0)) byResult.set(chain.claimed, chain);
+  }
+  return [...byResult.values()];
+}

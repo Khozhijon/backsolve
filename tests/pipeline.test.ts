@@ -44,7 +44,9 @@ describe('auditDeck end to end (mock engine, real dev PDFs)', () => {
     const { report } = await auditDeck(deck, scriptedModel([]), { asOfYear: 2026 });
     const hidden = report!.findings.filter((f) => f.category === 'hidden_text');
     expect(hidden).toHaveLength(1);
-    expect(hidden[0]).toMatchObject({ severity: 'high', pages: [9], id: 'F1' });
+    expect(hidden[0]).toMatchObject({ severity: 'high', pages: [9] });
+    // Code alone also catches the pipeline sum the slide writes out wrong (3,200 × 18% × $4,900 is $2.8M, not $4.1M).
+    expect(report!.findings.find((f) => f.tool === 'written_product')).toMatchObject({ pages: [5], severity: 'high' });
   });
 
   it('lessonmoor (clean deck): its traps raise no finding, so a clean card and no Skeptic call', async () => {

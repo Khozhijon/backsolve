@@ -1,6 +1,6 @@
 # Backsolve
 
-**The math audit for pitch decks.** Drop a deck PDF. AI agents trace every number to its slide, code recomputes the math, and the slides are checked against each other. The report lists what does not add up, shows what the deck's own numbers imply, and gives the question an investor will ask about each problem.
+**The math audit for pitch decks.** Drop a deck PDF. AI agents read its numbers and quote each one from its slide, code checks the quote and recomputes the math, and the slides are checked against each other. The report lists what does not add up, shows what the deck's own numbers imply, and gives the question an investor will ask about each problem.
 
 [![CI](https://github.com/Khozhijon/backsolve/actions/workflows/ci.yml/badge.svg)](https://github.com/Khozhijon/backsolve/actions/workflows/ci.yml)
 
@@ -8,14 +8,14 @@
 
 ![A Backsolve report: the verdict, the list of problems, and one problem with its slide, a close-up of the numbers, what the deck's own math gives and the question an investor will ask](docs/images/report.png)
 
-> **On decks it had never seen**, the full pipeline found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. Details in [Evaluation](#evaluation).
+> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.3.0 adds fixes found on the sample decks and has not been re-measured on that set. Details in [Evaluation](#evaluation).
 
 > **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real model answers, so they use no quota and make no live call.
 
 ## What it does
 
-- **Traces every number.** The Reader agent returns each figure with the verbatim quote it came from. Code checks the quote is on that slide and the number is in the quote. Anything else is rejected and shown as rejected, never used.
-- **Recomputes instead of trusting.** Growth rates, market funnels, bottom-up market size, LTV and LTV:CAC, CAC payback, runway, MRR × 12 vs ARR, users × conversion × price, use-of-funds sums and projection shape are 8 deterministic calculators. The model only decides which numbers go together.
+- **Traces each number it uses.** The Reader agent returns each figure with the verbatim quote it came from. It does not catch every figure on a slide: the report says how many it read. Code checks the quote is on that slide and the number is in the quote. Anything else is rejected and shown as rejected, never used.
+- **Recomputes instead of trusting.** Growth rates, market funnels, bottom-up market size, LTV and LTV:CAC, CAC payback, runway, MRR × 12 vs ARR, users × conversion × price, use-of-funds sums and projection shape are 8 deterministic calculators. The model only decides which numbers go together. A multiplication a slide writes out itself is recomputed straight from the slide text.
 - **Backsolves.** Every check also returns what the deck's own numbers imply. Examples: "the claimed 6.4× LTV:CAC needs 1.6 % monthly churn, the deck says 2.5 %"; "14 months of runway needs $136K burn, the deck says $210K".
 - **Checks slides against each other.** The same metric stated twice, for the same period, more than 2 % apart, is a conflict.
 - **Catches text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
@@ -73,6 +73,8 @@ The held-out set (3 fictional decks, 19 planted issues, 23 clean items including
 Because of the free-tier limit, each deck was run live **once**, and every model answer was recorded. The ablation rows replay that record (the configurations are prefixes of the full pipeline, so they ask the same questions); nothing is asked twice and the replay makes no live call (`tests/recording.test.ts`). The run used one pinned model with no fallback. See decision 8 and the amendments in the pre-registration.
 
 ### Held-out results
+
+These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0; the held-out set was not opened or run again for them, so 0.3.0 has no held-out figure (decision 14).
 
 Run once on **4 Dec 2026** (03:18 to 03:23 ET), at commit `167d706`, pipeline **0.2.5**, model **`gemini-3.5-flash-lite`**. This is a **lite** model. All three decks went through in one pass: 23 live calls, no retries, no fallback. Nothing was tuned after seeing them.
 

@@ -44,7 +44,7 @@ export function traceRows(run: Pick<RunResult, 'calls'>): TraceRow[] {
 }
 
 /** Per-call trace under the report: what was called, when, how long, how many tokens, what was retried. */
-export function TraceView({ run }: { run: RunResult }) {
+export function TraceView({ run, replayed = false }: { run: RunResult; replayed?: boolean }) {
   const rows = traceRows(run);
   if (rows.length === 0) return null;
   const errors = rows.filter((r) => r.status === 'error').length;
@@ -61,8 +61,8 @@ export function TraceView({ run }: { run: RunResult }) {
               <th scope="col">#</th>
               <th scope="col">Step</th>
               <th scope="col">Agent</th>
-              <th scope="col">Start</th>
-              <th scope="col">Took</th>
+              {!replayed && <th scope="col">Start</th>}
+              {!replayed && <th scope="col">Took</th>}
               <th scope="col">Tokens in / out</th>
               <th scope="col">Retries</th>
               <th scope="col">Result</th>
@@ -74,8 +74,8 @@ export function TraceView({ run }: { run: RunResult }) {
                 <td>{r.id}</td>
                 <td>{r.step}</td>
                 <td>{r.agent}</td>
-                <td>+{fmtMs(r.atMs)}</td>
-                <td>{fmtMs(r.ms)}</td>
+                {!replayed && <td>+{fmtMs(r.atMs)}</td>}
+                {!replayed && <td>{fmtMs(r.ms)}</td>}
                 <td>
                   {r.inputTokens.toLocaleString('en-US')} / {r.outputTokens.toLocaleString('en-US')}
                 </td>
@@ -86,6 +86,7 @@ export function TraceView({ run }: { run: RunResult }) {
           </tbody>
         </table>
       </div>
+      {replayed && <p class="muted small">These are the model’s recorded answers and token counts. Times are left out: a replay reads them from a file.</p>}
       <p class="muted small">Steps: {Object.entries(run.steps).map(([id, s]) => `${id} ${s.status}`).join(' · ')}</p>
     </details>
   );

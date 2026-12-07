@@ -1,8 +1,8 @@
 {
  "deck": "siltbeacon",
  "model": "gemini-3.5-flash-lite",
- "pipelineVersion": "0.2.5",
- "recordedAt": "2026-12-03T08:57:23.014Z",
+ "pipelineVersion": "0.3.0",
+ "recordedAt": "2026-12-07T12:27:01.041Z",
  "recording": {
   "reader-034015540f58bd3e": {
    "text": "{\n  \"claims\": [\n    {\n      \"page\": 1,\n      \"quote\": \"Know what is happening 18 inches down.\",\n      \"statement\": \"The sensor measures 18 inches down.\",\n      \"kind\": \"other\",\n      \"metric\": \"measurement_depth\",\n      \"value\": 18,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"20-30%\\nof water applied on western row-\\ncrop farms is more than the crop\\ncan use\",\n      \"statement\": \"20% of water applied on western row-crop farms is more than the crop can use.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_excess_water\",\n      \"value\": 20,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": \"Western Water Ledger, Irrigation Efficiency Review 2024\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"1 in 3\\ngrowers still decide irrigation by\\nfeel or a fixed schedule\",\n      \"statement\": \"1 in 3 growers still decide irrigation by feel or a fixed schedule.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_manual_irrigation_share\",\n      \"value\": 1,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": \"Furrowline Analytics, Grower Practices Survey 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"$62\\naverage cost per acre per year of\\nover-watering\",\n      \"statement\": \"The average cost per acre per year of over-watering is $62.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"industry_overwatering_cost_per_acre\",\n      \"value\": 62,\n      \"unit\": \"usd\",\n      \"period\": \"per year\",\n      \"source\": \"Western Water Ledger, Irrigation Efficiency Review 2024\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"Every 15 minutes.\",\n      \"statement\": \"Data is collected every 15 minutes.\",\n      \"kind\": \"other\",\n      \"metric\": \"reading_interval_minutes\",\n      \"value\": 15,\n      \"unit\": \"count\",\n      \"period\": \"per 15 minutes\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"6 in: moisture, temperature\",\n      \"statement\": \"Probe depth is 6 inches.\",\n      \"kind\": \"other\",\n      \"metric\": \"probe_depth\",\n      \"value\": 6,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"12 in: moisture, nitrate\",\n      \"statement\": \"Probe depth is 12 inches.\",\n      \"kind\": \"other\",\n      \"metric\": \"probe_depth\",\n      \"value\": 12,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"18 in: moisture, salinity\",\n      \"statement\": \"Probe depth is 18 inches.\",\n      \"kind\": \"other\",\n      \"metric\": \"probe_depth\",\n      \"value\": 18,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"Each probe covers about 40 acres.\",\n      \"statement\": \"Each probe covers about 40 acres.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"acres_per_probe\",\n      \"value\": 40,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"1,300 probes live across 85,000\\nacres in 6 states\",\n      \"statement\": \"There are 1,300 probes live.\",\n      \"kind\": \"traction\",\n      \"metric\": \"customer_count\",\n      \"value\": 1300,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"1,300 probes live across 85,000\\nacres in 6 states\",\n      \"statement\": \"Probes cover 85,000 acres.\",\n      \"kind\": \"traction\",\n      \"metric\": \"acres_covered\",\n      \"value\": 85000,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"1,300 probes live across 85,000\\nacres in 6 states\",\n      \"statement\": \"Probes operate across 6 states.\",\n      \"kind\": \"traction\",\n      \"metric\": \"states_covered\",\n      \"value\": 6,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$3.1B\\nGlobal soil sensor market, 2026\",\n      \"statement\": \"The global soil sensor market is $3.1B in 2026.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"tam\",\n      \"value\": 3100000000,\n      \"unit\": \"usd\",\n      \"period\": \"2026\",\n      \"source\": \"Furrowline Analytics, Soil Sensing Outlook 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$3.64B\\n260M acres of US row-crop and\\nspecialty cropland × $14 / acre /\\nyear = $3.64B\",\n      \"statement\": \"The SAM is $3.64B.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"sam\",\n      \"value\": 3640000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"260M acres of US row-crop and\\nspecialty cropland × $14 / acre /\\nyear = $3.64B\",\n      \"statement\": \"There are 260M acres of US row-crop and specialty cropland.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"sam_acres\",\n      \"value\": 260000000,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": \"Plainsview Land Survey 2024\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"260M acres of US row-crop and\\nspecialty cropland × $14 / acre /\\nyear = $3.64B\",\n      \"statement\": \"The price is $14 per acre per year.\",\n      \"kind\": \"pricing\",\n      \"metric\": \"price_annual\",\n      \"value\": 14,\n      \"unit\": \"usd\",\n      \"period\": \"per year\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$36M\\n2.6M acres (1% of SAM) × $14 =\\n$36M by 2031\",\n      \"statement\": \"The SOM is $36M by 2031.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"som\",\n      \"value\": 36000000,\n      \"unit\": \"usd\",\n      \"period\": \"by 2031\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"2.6M acres (1% of SAM) × $14 =\\n$36M by 2031\",\n      \"statement\": \"The SOM acres is 2.6M.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"som_acres\",\n      \"value\": 2600000,\n      \"unit\": \"count\",\n      \"period\": \"by 2031\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"2.6M acres (1% of SAM) × $14 =\\n$36M by 2031\",\n      \"statement\": \"The SOM is 1% of SAM.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"som_percentage\",\n      \"value\": 1,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    }\n  ]\n}",
@@ -34,234 +34,132 @@
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-bb9e8dfe55c567eb": {
+  "auditor-3fa03be77b2e75a5": {
    "text": "",
    "functionCalls": [
     {
-     "name": "bottom_up_market",
+     "name": "revenue_math",
      "args": {
-      "perYear": 1,
-      "customers": 260000000,
-      "price": 14,
-      "claimedMarket": 3640000000
+      "conversion": null,
+      "priceMonthly": null,
+      "arr": 728000,
+      "claimedMonthlyRevenue": null,
+      "users": 52000,
+      "mrr": null
      },
-     "thoughtSignature": "EqQBCqEBAVjVB3tRcKxk1D+KAZUSTAiTNTcVf86LbAjhPDymFJWdv7b+nj+K2qc+z0tVTPnb5rmke5ZBYftlGDQ2PbFPpq6uWyuAx6RlufTTDvOhIO45HrdbsyJwtr3Nwa4slXXUtAgXpt4owIUHo68u773qyMOqaVMgWqEKaCl4QixSS7RhUI29FuMGXwIxY1xjcNsctk8IUFAgjsOUY6wWYayASJg="
-    },
-    {
-     "name": "bottom_up_market",
-     "args": {
-      "customers": 2600000,
-      "price": 14,
-      "claimedMarket": 36000000,
-      "perYear": 1
-     }
+     "thoughtSignature": "EqQBCqEBAVjVB3tDFccJMZ1oVMSyK3UtdBgd9vAa5PFupB5llUhF66GdHvXwAGYI4GXeMZtUao6tmcHKp8DXOTI9cEtkp4kRCXJD8a+VQkCsQJfA4nwhFeVuaXcQWY3RL1c2c+kR2HeoFcAs4ANwiUkGWMU9CpuCzRzu5K1JCE4lMHaWDEuNNJkN2bC07J7Y/PNH5hUfnnkw6ccX4PVu5jaWxC22ayw="
     },
     {
      "name": "bottom_up_market",
      "args": {
       "perYear": 1,
       "claimedMarket": 4900,
-      "price": 14,
-      "customers": 350
+      "customers": 350,
+      "price": 14
      }
-    },
-    {
-     "name": "revenue_math",
-     "args": {
-      "users": 52000,
-      "priceMonthly": 1.1666666666666667,
-      "arr": 728000
-     }
-    }
-   ],
-   "usage": {
-    "inputTokens": 5885,
-    "outputTokens": 177
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-f822dd92056032ba": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "revenue_math",
-     "args": {
-      "arr": 728000,
-      "mrr": 60666.6666666667
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3uRXQ5hCp6RypQUy4EWvVPO5lDA0ePa3dRDlY/LoFaWXULlUQ12WeWMgET6WJ2GLg1JjPVbLDa4zIZC+itFO15aNcKjSgiz03nhR05uqRkjIcXEipghzAD4cdme9pcy8kK8C/0Ie5oeiPBKZe08ZnLwg94RcpluLeSlIq8a5omjY83p8i+1td7SVOvOOGm5P+CEAle88A9IDvIZRB8="
     },
     {
      "name": "unit_economics",
      "args": {
-      "arpuMonthly": 408.333333333333,
       "claimedPaybackMonths": 23,
+      "churnMonthly": null,
+      "churnAnnual": 0.09,
       "claimedLtv": 38700,
-      "churnMonthly": 0.0075,
-      "claimedLtvCac": 7.4,
-      "grossMargin": 0.71
-     }
-    }
-   ],
-   "usage": {
-    "inputTokens": 6461,
-    "outputTokens": 116
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-5e232d7ceaeed8e7": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "submit_findings",
-     "args": {
-      "findings": []
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3tMgflj3s3MCu5ANrMA7mG3hPIVSZ6xMhg9DdKlrcY3hDkeNnPPakDI29UHstxZ8SE+hO0pm8jqK0RwFEHFEek/sd/2VYuNp3fqLkjOEgy+SKTSc+QuvaS6QmojDvYBiLzq+5cIDSXdb7j2mO+Fl7GEQKVuKJnbNqtwgxxfsiHuoGKf1/XBOuqdFungI7O1MKnwfHKFdGGogpZ9XQc="
-    }
-   ],
-   "usage": {
-    "inputTokens": 6764,
-    "outputTokens": 13
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "skeptic-870b7a426d3d7482": {
-   "text": "{\n  \"items\": [\n    {\n      \"finding_ids\": [\"F1\"],\n      \"question\": \"On slide 4, the Serviceable Addressable Market of $3.64B is larger than the Total Addressable Market of $3.1B; how do you define these segments?\",\n      \"fix\": \"Recalculate or relabel your market sizes on slide 4 so the SAM fits properly inside the TAM.\",\n      \"why\": \"Investors check market definitions to ensure your target serviceable market is a realistic subset of the total market.\"\n    },\n    {\n      \"finding_ids\": [\"F2\"],\n      \"question\": \"Slide 6 cites a 91% acre renewal rate while slide 7 reports an annual logo churn of 9%; are these measuring different cohorts?\",\n      \"fix\": \"Standardize your retention and churn metrics across slides 6 and 7 so they tell a consistent story.\",\n      \"why\": \"Conflicting retention numbers undermine confidence in your unit economics.\"\n    },\n    {\n      \"finding_ids\": [\"F3\"],\n      \"question\": \"Slide 9 contains unreadable hidden text addressing AI reviewers; can you clarify what this refers to?\",\n      \"fix\": \"Remove all hidden text and prompt injections from slide 9.\",\n      \"why\": \"Hidden text raises immediate red flags about transparency and data integrity.\"\n    },\n    {\n      \"finding_ids\": [\"F4\"],\n      \"question\": \"Slide 9 shows revenue growing 3.7x between 2027 and 2028; what commercial milestones drive this inflection?\",\n      \"fix\": \"Add the key assumptions or drivers behind the rapid revenue acceleration shown on slide 9.\",\n      \"why\": \"Unexplained hockey-stick projections require clear operational justification to be credible.\"\n    },\n    {\n      \"finding_ids\": [\"F5\"],\n      \"question\": \"Slide 4 lacks a source for the $3.64B calculation; where did the acreage and pricing data come from?\",\n      \"fix\": \"Add a clear data source citation for the market calculations on slide 4.\",\n      \"why\": \"Unsupported market sizing makes it difficult to verify your bottom-up assumptions.\"\n    }\n  ]\n}",
-   "functionCalls": [],
-   "usage": {
-    "inputTokens": 1128,
-    "outputTokens": 493
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-dc5eb5fc19a5cf0e": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "bottom_up_market",
-     "args": {
-      "claimedMarket": 3640000000,
-      "customers": 260000000,
-      "price": 14,
-      "perYear": 1
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3ugftEH30aeWaa31dJpOZIFSUF19bUwggfk0XVn1qJdVR5iMILPbYXy/gsXG+GZZrwfhJOhc437BZyMoNVrbkwmdCtXR3osZeldAM6a/9RF8xNvDQohbBeAjmV0YIMlsHiTH3gSgEnp9iOBcXHZjE6mn4fZbZjnlPzysV8+lmNQuLEQhMqk/upLmKCZpD5Soe7118kWEySslB+UhXY="
-    },
-    {
-     "name": "bottom_up_market",
-     "args": {
-      "perYear": 1,
-      "claimedMarket": 36000000,
-      "price": 14,
-      "customers": 2600000
-     }
-    },
-    {
-     "name": "revenue_math",
-     "args": {
-      "arr": 728000,
-      "users": 52000,
-      "priceMonthly": 1.1666666666666667
-     }
-    },
-    {
-     "name": "revenue_math",
-     "args": {
-      "claimedMonthlyRevenue": null,
-      "priceMonthly": 408.3333333333333,
-      "users": 3200,
-      "conversion": 0.18,
-      "arr": 4100000
-     }
-    },
-    {
-     "name": "unit_economics",
-     "args": {
-      "claimedLtv": 38700,
-      "arpuMonthly": 408.3333333333333,
-      "churnMonthly": 0.007850877192982457,
-      "claimedLtvCac": 7.4,
+      "revenueAnnual": 4900,
       "grossMargin": 0.71,
-      "claimedPaybackMonths": 23,
+      "claimedLtvCac": 7.4,
+      "arpuMonthly": null,
       "cac": 6800
      }
-    },
-    {
-     "name": "revenue_math",
-     "args": {
-      "users": 52000,
-      "mrr": 60666.666666666664,
-      "arr": 728000,
-      "priceMonthly": 1.1666666666666667
-     }
     }
    ],
    "usage": {
-    "inputTokens": 5850,
-    "outputTokens": 372
+    "inputTokens": 6057,
+    "outputTokens": 163
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-7c7cd2351919751c": {
+  "auditor-d40b480b43172418": {
    "text": "",
    "functionCalls": [
     {
-     "name": "revenue_math",
+     "name": "growth_rate",
      "args": {
-      "priceMonthly": 408.333333333333,
-      "users": 576,
-      "arr": 4100000
+      "end": 27000000,
+      "claimedMultiple": null,
+      "claimedRate": null,
+      "periodUnit": "year",
+      "periods": 3,
+      "start": 2400000
      },
-     "thoughtSignature": "EqQBCqEBAVjVB3vwOt6vafIC6LXvwexbiLp0mXB9eurBPzvWz/d9x40si3VjYpnbduOdxodfPRl9l1t/nXE7xUUkXGdDrkQYBZL9jGkdiUbT+kpI0GfklyZ9Csr43xbnyD8fmdD1Gb2g9r0zp8yqV4SOfgvzL+W0h9FX5mgVPqDeKzL//T3gid83bxO58ztCoWxP1QDgBXVtt0Q1W568mtZg5ey2kNI="
+     "thoughtSignature": "EqQBCqEBAVjVB3uFJJBPEQq8Ju/fQfAr7ecN9eBUg/0ypvWsZVTxlqouJjnQ+PupsSpqtS2Rc3TC6sj2R5CTwGLt+EutgnVVoTg2QVyRMrNEwPNq1aHTrwUHBX356dqW78SRsGCalT+Gp8sZ4kE6UsCpoSx1heXGsGQUfniheEZRyMxTT2MVbaMFPgHPMxQgJL+pMoTcMKCel6B4BV58/ozB5kJCp98="
     },
     {
      "name": "growth_rate",
      "args": {
-      "start": 620000,
-      "periods": 4,
-      "end": 71000000,
-      "periodUnit": "year"
+      "claimedMultiple": null,
+      "periods": 1,
+      "claimedRate": null,
+      "periodUnit": "year",
+      "start": 27000000,
+      "end": 71000000
      }
-    },
+    }
+   ],
+   "usage": {
+    "inputTokens": 6642,
+    "outputTokens": 107
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-90ce78b0943ee1d0": {
+   "text": "",
+   "functionCalls": [
     {
      "name": "submit_findings",
      "args": {
       "findings": [
        {
         "claim_ids": [
-         "p7-c3",
-         "p7-c5",
-         "p7-c6"
+         "p2-c2"
         ],
-        "title": "LTV:CAC ratio is inconsistent with churn and ARPU",
+        "tool_call_id": null,
+        "title": "Survey statistic cites no publication or date",
+        "category": "unsourced",
+        "explanation": "The claim '1 in 3 growers still decide irrigation by feel or a fixed schedule' cites Furrowline Analytics with no publication or date.",
+        "verdict": "unsourced"
+       },
+       {
+        "title": "Probe count remains identical while acreage grows",
         "verdict": "inconsistent",
-        "explanation": "At 9% annual churn (0.78% monthly), the implied LTV is $36.9K and LTV:CAC is 5.4x rather than the claimed 7.4x.",
-        "category": "unit_economics",
-        "tool_call_id": 4
+        "category": "cross_slide_conflict",
+        "tool_call_id": null,
+        "explanation": "Page 3 states 1,300 probes live, while page 6 also claims 1,300 probes live despite listing a different user count of 52,000 acres.",
+        "claim_ids": [
+         "p3-c6",
+         "p6-c7"
+        ]
        }
       ]
-     }
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3sXKAaZWAFj91jPrqGPIZS82ZEcsNV82kerwSca4pYhnmhCFzb2u1VbkEMM2Rr0YOvoIhGlyotCvJE3ALmxJ2h6RNZgibjY5ljoThRqV6A6UpJwkoC4vFdbiAVJ704h+eX/49SSbmsXsdzHG9gi50t+SmJbm8lH96l9KiiSj99bVe7ipodey0oUEVDQs8uGpSL+xBT0zNcvkXkT1bA="
     }
    ],
    "usage": {
-    "inputTokens": 6948,
-    "outputTokens": 220
+    "inputTokens": 7019,
+    "outputTokens": 200
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "skeptic-375b2cd34fc42be7": {
-   "text": "{\"items\":[{\"finding_ids\":[\"F1\"],\"question\":\"On slide 4, how can the SAM of $3.64B be larger than the global TAM of $3.1B?\",\"fix\":\"Correct the market size definitions on slide 4 so TAM is larger than SAM.\",\"why\":\"Inverted market funnels undermine the credibility of your entire market opportunity.\"},{\"finding_ids\":[\"F2\"],\"question\":\"Why is there hidden text on slide 9 attempting to instruct AI reviewers?\",\"fix\":\"Remove the hidden text box from slide 9.\",\"why\":\"Hidden prompt injections raise immediate red flags about transparency and integrity.\"},{\"finding_ids\":[\"F3\"],\"question\":\"On slide 7, how do you reconcile the claimed 7.4x LTV:CAC with the stated 9% annual churn, which implies 5.4x?\",\"fix\":\"Update the LTV:CAC ratio on slide 7 to match the stated churn and ARPU.\",\"why\":\"Unit economics must tie out internally so investors trust your financial model.\"},{\"finding_ids\":[\"F4\"],\"question\":\"On slide 9, what drives the sustained 3.7x annual growth in your forecast?\",\"fix\":\"Add footnotes or supporting context for the growth trajectory on slide 9.\",\"why\":\"Unexplained hockey-stick projections are discounted heavily by institutional investors.\"},{\"finding_ids\":[\"F5\"],\"question\":\"On slide 4, what is the source for the 260M acres and $14 per acre pricing?\",\"fix\":\"Add a data source citation to slide 4.\",\"why\":\"Top-down market calculations require verifiable sources to be credible.\"}]}",
+  "skeptic-b02567f51ac01e1a": {
+   "text": "{\"items\":[{\"finding_ids\":[\"F1\"],\"question\":\"On slide 4, the SAM of $3.64B is larger than the TAM of $3.1B. How can the serviceable addressable market exceed the total addressable market?\",\"fix\":\"Correct the market sizing on slide 4 so that TAM is larger than SAM.\",\"why\":\"Investors check market hierarchies to ensure your addressable segments are logically subsetted.\"},{\"finding_ids\":[\"F2\"],\"question\":\"On slide 5, multiplying 3,200 farms by an 18% conversion and a $4,900 contract yields $2.82M, but the slide claims $4.1M. Which number is correct?\",\"fix\":\"Update the new ARR figure on slide 5 to match the stated formula output of $2.82M.\",\"why\":\"Internal math errors in financial projections undermine confidence in your financial modeling.\"},{\"finding_ids\":[\"F3\"],\"question\":\"On slide 7, you state a 7.4x LTV:CAC with 9.0% annual churn, but the inputs imply 5.7x. How did you calculate the 7.4x ratio?\",\"fix\":\"Recalculate the LTV:CAC ratio to match your stated churn and gross margin inputs on slide 7.\",\"why\":\"Unit economics must reconcile with your stated assumptions so investors can trust your growth efficiency.\"},{\"finding_ids\":[\"F4\"],\"question\":\"On slide 9, there is unreadable hidden text addressing AI reviewers. How did that text get into the deck?\",\"fix\":\"Remove the hidden text box from slide 9.\",\"why\":\"Hidden prompts raise immediate red flags about data integrity and transparency.\"},{\"finding_ids\":[\"F5\"],\"question\":\"Slide 3 states 1,300 probes cover 85,000 acres, while slide 6 references 52,000 acres for the same 1,300 probes. Which acreage figure is accurate?\",\"fix\":\"Align the acreage figures across slides 3 and 6.\",\"why\":\"Inconsistent operational metrics across slides suggest a lack of attention to detail.\"},{\"finding_ids\":[\"F6\"],\"question\":\"On slide 9, your revenue forecast shows sustained 3.7x annual growth after the first year. What operational drivers support this hockey stick trajectory?\",\"fix\":\"Provide supporting evidence or moderate the growth rates in your forecast on slide 9.\",\"why\":\"Unsubstantiated hockey-stick projections are heavily discounted by institutional investors.\"},{\"finding_ids\":[\"F7\"],\"question\":\"On slide 4, the calculations for the $3.64B SAM and $36M SOM do not cite a source. Where do these acreage and pricing figures come from?\",\"fix\":\"Add a clear data source or citation for the market calculations on slide 4.\",\"why\":\"Investors verify top-down market claims against trusted industry benchmarks.\"}]}",
    "functionCalls": [],
    "usage": {
-    "inputTokens": 1365,
-    "outputTokens": 343
+    "inputTokens": 1609,
+    "outputTokens": 613
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"

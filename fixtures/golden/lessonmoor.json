@@ -1,8 +1,8 @@
 {
  "deck": "lessonmoor",
  "model": "gemini-3.5-flash-lite",
- "pipelineVersion": "0.2.5",
- "recordedAt": "2026-12-03T08:57:23.069Z",
+ "pipelineVersion": "0.3.0",
+ "recordedAt": "2026-12-07T12:27:00.840Z",
  "recording": {
   "reader-5fdcdf35aaaca4c7": {
    "text": "{\n  \"claims\": [\n    {\n      \"page\": 1,\n      \"quote\": \"$17.3M GMV run-rate (Oct 2026 × 12)\",\n      \"statement\": \"The company has a $17.3M GMV run-rate.\",\n      \"kind\": \"traction\",\n      \"metric\": \"gmv\",\n      \"value\": 17300000,\n      \"unit\": \"usd\",\n      \"period\": \"Oct 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"62% of parents say finding a vetted tutor took more than 2 weeks\",\n      \"statement\": \"62% of parents say finding a vetted tutor took more than 2 weeks.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_parent_survey_percentage\",\n      \"value\": 62,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Only 1 in 4 parents could name a way to tell whether tutoring was working\",\n      \"statement\": \"Only 1 in 4 parents could name a way to tell whether tutoring was working.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_parent_awareness_ratio\",\n      \"value\": 0.25,\n      \"unit\": \"none\",\n      \"period\": null,\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Math proficiency for grade 8 fell 7 points between 2019 and 2024\",\n      \"statement\": \"Math proficiency for grade 8 fell 7 points between 2019 and 2024.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_math_proficiency_drop\",\n      \"value\": 7,\n      \"unit\": \"count\",\n      \"period\": \"2019-2024\",\n      \"source\": \"Harlow Center for Learning Data, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Independent tutors spend about a third of their working week finding and scheduling students\",\n      \"statement\": \"Independent tutors spend about a third of their working week finding and scheduling students.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_tutor_admin_time_share\",\n      \"value\": 33.33,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Large marketplaces keep 30-40% of each lesson\",\n      \"statement\": \"Large marketplaces keep 30-40% of each lesson.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_marketplace_take_rate\",\n      \"value\": 30,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"TAM $11.6B US K-12 private tutoring spend, all subjects, in person and online\",\n      \"statement\": \"The TAM is $11.6B.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"tam\",\n      \"value\": 11600000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"SAM $2.9B 4.1M students in grades 6-12 using paid online tutoring × $708 average annual spend = $2.9B\",\n      \"statement\": \"The SAM is $2.9B.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"sam\",\n      \"value\": 2900000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"4.1M students in grades 6-12 using paid online tutoring\",\n      \"statement\": \"There are 4.1M students in grades 6-12 using paid online tutoring.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_online_tutoring_students\",\n      \"value\": 4100000,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$708 average annual spend\",\n      \"statement\": \"The average annual spend is $708.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"industry_average_annual_spend\",\n      \"value\": 708,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"SOM $87M 3% of SAM by 2030 = $87M GMV\",\n      \"statement\": \"The target SOM is $87M.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_som\",\n      \"value\": 87000000,\n      \"unit\": \"usd\",\n      \"period\": \"by 2030\",\n      \"source\": \"Lessonmoor plan; base from Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"3% of SAM by 2030 = $87M GMV\",\n      \"statement\": \"The target market share is 3% of SAM by 2030.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_market_share\",\n      \"value\": 3,\n      \"unit\": \"percent\",\n      \"period\": \"by 2030\",\n      \"source\": \"Lessonmoor plan; base from Corvane Market Monitor, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"Lessonmoor net revenue is 22% of GMV.\",\n      \"statement\": \"Lessonmoor net revenue is 22% of GMV.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 22,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"Online share of paid K-12 tutoring rose from 24% to 33% between 2022 and 2025\",\n      \"statement\": \"Online share of paid K-12 tutoring was 24% in 2022.\",\n      \"kind\": \"growth\",\n      \"metric\": \"industry_online_tutoring_share\",\n      \"value\": 24,\n      \"unit\": \"percent\",\n      \"period\": \"2022\",\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"Online share of paid K-12 tutoring rose from 24% to 33% between 2022 and 2025\",\n      \"statement\": \"Online share of paid K-12 tutoring reached 33% in 2025.\",\n      \"kind\": \"growth\",\n      \"metric\": \"industry_online_tutoring_share\",\n      \"value\": 33,\n      \"unit\": \"percent\",\n      \"period\": \"2025\",\n      \"source\": \"Brightwell Education Survey, 2025\",\n      \"from\": \"text\"\n    }\n  ]\n}",
@@ -34,41 +34,50 @@
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-8646095d481727ac": {
+  "auditor-d4c1ce589fc60fb6": {
    "text": "",
    "functionCalls": [
     {
      "name": "bottom_up_market",
      "args": {
+      "price": 708,
       "customers": 4100000,
       "claimedMarket": 2900000000,
-      "price": 708,
       "perYear": 1
      },
-     "thoughtSignature": "EqMBCqABAVjVB3uRccP+qPdHvMChDztIaRnbXqJSf9597ITND/buVjETdK54VbnmkidOuNUbNG9FZh/L0xmfWVrkgNP81xn9Ci7I4sk7KYDyAxft1hrxq0JNEzMdJlmZEh/Mw0igQfrjSfZDJQA+ynR9JDLbnWHMslsyQGCPA+PzcE8sBMVhZcTDU7Ox7dI3xtzkvsr7Ewi6PefEdsMpZ0ikaiTEBA=="
+     "thoughtSignature": "EqQBCqEBAVjVB3sGTMKw7PIjGPFqTW5TBw7gyqZ7HQ+Sr4zgzeiOuw9GGVUMcTqi2NtV1HRYK6jqXL2XSwB6em1BUh/LdO5dBDH1N+64In+fiMO2rimhX6e2s3Ib72QAmdTGABp/bxUAtRmL/RCPFT+QbVUFJ8jQjldlf8qSQe5KtSQnSNwFej7+F+6MlQljooX5UVDhp9DnBqhtcVmGNXOXLgHjv/o="
     },
     {
-     "name": "unit_economics",
+     "name": "revenue_math",
      "args": {
-      "arpuMonthly": 33.79,
-      "grossMargin": 0.7,
-      "claimedLtvCac": 4.3,
-      "churnMonthly": 0.06,
-      "claimedPaybackMonths": 3.9,
-      "cac": 92,
-      "claimedLtv": 394
+      "claimedMonthlyRevenue": 318000,
+      "mrr": 318000,
+      "arr": 3800000
      }
     },
     {
-     "name": "share_sum",
+     "name": "revenue_math",
      "args": {
-      "parts": [
-       0.35,
-       0.3,
-       0.25,
-       0.1
+      "users": 9400,
+      "priceMonthly": 48,
+      "claimedMonthlyRevenue": 1440000
+     }
+    },
+    {
+     "name": "projection_shape",
+     "args": {
+      "values": [
+       13600000,
+       24500000,
+       39100000,
+       56800000
       ],
-      "label": "Use of funds"
+      "labels": [
+       "FY2026E",
+       "FY2027E",
+       "FY2028E",
+       "FY2029E"
+      ]
      }
     },
     {
@@ -77,52 +86,46 @@
       "arr": 17300000,
       "mrr": 1440000
      }
+    }
+   ],
+   "usage": {
+    "inputTokens": 8633,
+    "outputTokens": 241
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-1f3aa72f2fb9632b": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "growth_rate",
+     "args": {
+      "end": 1440000,
+      "periodUnit": "year",
+      "start": 710000,
+      "periods": 1
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3uQutqYzpV1dOIoQUR5M6Tn6ott3tcgd55hRcKVGn3bvfp50UUY++6Jz8vgzqKa1W3fTJFnz/O+TO4UlZcmy32rgD42ELiOMnP+o53sFlGK7tv04ktSnFk3j6rtWTwpv28mkzCRrcCOjeiyEivm5ZmjFxiMhYoK4gvRRXBypIenNY8cgRG7TzAjIag+ZGfPP32exLmSQCCbguMUPis="
     },
     {
-     "name": "revenue_math",
+     "name": "market_funnel",
      "args": {
-      "mrr": 318000,
-      "arr": 3800000
+      "sam": 2900000000,
+      "som": 87000000,
+      "years": 4,
+      "tam": 11600000000
      }
     }
    ],
    "usage": {
-    "inputTokens": 8632,
-    "outputTokens": 214
+    "inputTokens": 9397,
+    "outputTokens": 93
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-66fcba3b5e7317d1": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "projection_shape",
-     "args": {
-      "labels": [
-       "FY2026E",
-       "FY2027E",
-       "FY2028E",
-       "FY2029E"
-      ],
-      "values": [
-       13600000,
-       24500000,
-       39100000,
-       56800000
-      ]
-     },
-     "thoughtSignature": "EqMBCqABAVjVB3tyr+qx+OrBcRDGtyt/cSwIvDt98oORkFIpmZMIZxuG6S6ZWUeE2IS3qXE+iK1E9kVTf8Nlm8lIpZtP3/D+LAw0aZFLRu7q38N0cBaswDi7MnpntjEe35F29IaVxa6D1MCcNfYqxgPf3Dg99eB5hTrvwwffiSa7I1XEqBqcs4B7L23UcXYZLS/Q6qmJNzPv04sNRk8/3Gd5fKEcAw=="
-    }
-   ],
-   "usage": {
-    "inputTokens": 9509,
-    "outputTokens": 86
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-02b7fa5495171a5d": {
+  "auditor-e99bddc68e7f0a7f": {
    "text": "",
    "functionCalls": [
     {
@@ -130,123 +133,12 @@
      "args": {
       "findings": []
      },
-     "thoughtSignature": "EqMBCqABAVjVB3t/FgUJvZg4jEnSFJ2Ts29RLyRoi1PFGfCOURz7BT+I+zO7q2IM/cxImpj9UTkfwOatnCB2Vj6qApXUV5WYA3VJIsaMyOE1g9n94NtkaqQFrslC8nHTjotdBPBjev24C1gYvq/CENLhJyqe+M/+po86l7pR1h9d5MOy6QAD/ALEfIJ75uRlskw4siH4mpUA2Qm2xFxMjhYAW3NimQ=="
+     "thoughtSignature": "EqQBCqEBAVjVB3uM23eMS08qLEk1I7SC9ZTXFdaR31RejZlFHkvf00wUjD0F1xbs6OpzUxM1OvI9B0CjavWLaYS9JmXy6gEeITZgNz4gaMA2pO8iWMwXXhvur5IOBd2YslNmrttuJYmriXivqFraEnt9zVbXdkCDKQXfhBCZM/2jiIXlBKXAFq+2SRXXVCwS5mFzuKRR5ccTf3x5OTMLQdLfE5Dj44g="
     }
    ],
    "usage": {
-    "inputTokens": 9789,
+    "inputTokens": 9736,
     "outputTokens": 13
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "skeptic-8add2617a0f096dd": {
-   "text": "{\n  \"items\": [\n    {\n      \"finding_ids\": [\"F1\"],\n      \"question\": \"Can you clarify the discrepancy in GMV between slide 1, which states a $17.3M run-rate, and slide 7, which shows monthly GMV at $1.44M?\",\n      \"fix\": \"Align the GMV figures across slides 1 and 7 so they tell a consistent story.\",\n      \"why\": \"Conflicting metrics undermine confidence in your financial reporting.\"\n    },\n    {\n      \"finding_ids\": [\"F2\"],\n      \"question\": \"On slides 6 and 8, the inputs for ARPU and margin yield an LTV of $560 and a 2.7-month payback rather than the stated $394 LTV and 3.9-month payback. Which numbers are correct?\",\n      \"fix\": \"Update the LTV and payback period on slide 8 to match your stated inputs.\",\n      \"why\": \"Inconsistent unit economics make it difficult to evaluate your customer acquisition efficiency.\"\n    },\n    {\n      \"finding_ids\": [\"F3\"],\n      \"question\": \"Could you explain why monthly ARPU is cited as $48 on slide 7, but drops to $33.79 on slide 8?\",\n      \"fix\": \"Use a consistent ARPU figure across slides 7 and 8.\",\n      \"why\": \"Varying revenue per user definitions distort core operating metrics.\"\n    },\n    {\n      \"finding_ids\": [\"F4\"],\n      \"question\": \"On slide 12, the use of funds percentages sum to 200% rather than 100%. What is the correct breakdown?\",\n      \"fix\": \"Recalculate the percentage allocation on slide 12 to total 100%.\",\n      \"why\": \"Incorrect allocation percentages make your capital plan look careless.\"\n    }\n  ]\n}",
-   "functionCalls": [],
-   "usage": {
-    "inputTokens": 1190,
-    "outputTokens": 432
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-254f8527b74c8549": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "bottom_up_market",
-     "args": {
-      "price": 708,
-      "claimedMarket": 2900000000,
-      "perYear": 1,
-      "customers": 4100000,
-      "explicitProduct": true
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3s/8Jl2JEa/uMDlFvdIv5A6VKx70Mk9fYxoYb8enx+MqqI8TZ/4Sb7zX3/9yZMHF6QmkBOuO5c7oIp8/Qo0kWgWD6vmg309/1AY3Jbmo2lbAU0vbBxYjKPDO1ubxNo7538rlFe8ROzxMkn52nH+NGWcWwXVNwDLQ037gAJj5kkngzqKZVMv5/i5k0vw4qOlJMn8lZlKx/AE7mT8/aU="
-    },
-    {
-     "name": "growth_rate",
-     "args": {
-      "claimedRate": null,
-      "end": 1440000,
-      "claimedMultiple": null,
-      "start": 710000,
-      "periodUnit": "year",
-      "periods": 1
-     }
-    }
-   ],
-   "usage": {
-    "inputTokens": 8535,
-    "outputTokens": 102
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-a21c2bee225ef376": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "revenue_math",
-     "args": {
-      "mrr": 318000,
-      "users": null,
-      "priceMonthly": null,
-      "conversion": null,
-      "claimedMonthlyRevenue": null,
-      "arr": 3800000
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3tnvRmzk0VASAenP3vYSPuIklZ99lx2x/F4fvfjcCyNU8anvEFJiVxsqYvMPHvPq2No1BCz3iw073O6osDzrymHTKAQduPIOpHehgFkiRSYKbZmr1c26g6AHoVfA3UMHQ/lsQMYBasBz3wcm6qQSOmRj91HR+RMXdSLbBv2JIiDBZxmVk7quphzD/4dCfjoX18A1Gz/us7SDDiqO3g="
-    },
-    {
-     "name": "share_sum",
-     "args": {
-      "label": "quarters",
-      "parts": [
-       0.53,
-       0.66,
-       0.83,
-       0.98
-      ]
-     }
-    }
-   ],
-   "usage": {
-    "inputTokens": 8893,
-    "outputTokens": 103
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-80decc4d491449ba": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "submit_findings",
-     "args": {
-      "findings": [
-       {
-        "tool_call_id": null,
-        "title": "Quarterly revenue sum equals annual figure but check was on share_sum",
-        "claim_ids": [
-         "p10-c21",
-         "p10-c22",
-         "p10-c23",
-         "p10-c24",
-         "p10-c25"
-        ],
-        "category": "arithmetic",
-        "verdict": "flag",
-        "explanation": "Summing Q1 ($0.53M), Q2 ($0.66M), Q3 ($0.83M), and Q4 ($0.98M) gives $3.0M total, but the sum of these quarterly values is 3.0M which matches the annual figure $3.0M (p10-c25). Wait, let's check: 0.53 + 0.66 + 0.83 + 0.98 = 3.0. Let's check share_sum. share_sum checked parts 0.53, 0.66, 0.83, 0.98 summing to 3.0, but share_sum expects fractions adding to 1.0."
-       }
-      ]
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3vJR2A7wrZNdTWdqJn5qsiBEUK4leoAhg2+fXkInTQgXCO28FF9Qkjdtsn9P9w+HoEs6BegKbQ0Vl3V007VrGMwViOq9MpZeq9WK+gTausR3B3oEU6bJENMx02QXnnnJw0JD7KRDNissmj337RJE/kULmPTKoaqGMtzcVbxCaV5Q6us0o28V/W4/mFJHG5Mg0zCNu+4cCcqL1d4NE8="
-    }
-   ],
-   "usage": {
-    "inputTokens": 9172,
-    "outputTokens": 284
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"

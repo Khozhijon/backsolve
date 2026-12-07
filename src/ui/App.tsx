@@ -152,7 +152,7 @@ export function App() {
           <section class="hero">
             <div class="hero-text">
               <h1>Find the math mistakes in a pitch deck before an investor does.</h1>
-              <p class="lead">Upload the PDF. AI agents trace every number to its slide, code redoes the math, and you get what does not add up and the question you will be asked about it.</p>
+              <p class="lead">Upload the PDF. AI agents read its numbers and quote each one from its slide, code redoes the math, and you get what does not add up and the question you will be asked about it.</p>
               {!engine ? (
                 <p class="note">The live model is being connected. Audits open here as soon as it is.</p>
               ) : (
@@ -219,7 +219,7 @@ export function App() {
             <h2>What happens to your deck</h2>
             <ol>
               <li>
-                <strong>Every number is traced</strong>
+                <strong>Numbers are traced</strong>
                 <p>An AI agent lists each figure with the words it came from. Code checks the words really are on that slide.</p>
               </li>
               <li>

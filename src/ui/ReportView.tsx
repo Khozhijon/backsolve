@@ -200,8 +200,9 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
       <section class="how-checked">
         <h3>How this was checked</h3>
         <p class="muted small">
-          {report.coverage.read} of {report.coverage.total} numbers read · {plural(report.rejected.length, 'quote')} rejected · {report.model} · pipeline {report.pipelineVersion} · {plural(run.totals.calls, 'model call')} · {fmtMs(run.totals.ms)}
-          {fromCache ? ' · from this browser’s cache (no new calls)' : ''}
+          {report.coverage.read} of {report.coverage.total} numbers read · {plural(report.rejected.length, 'quote')} rejected · {report.model} · pipeline {report.pipelineVersion} ·{' '}
+          {sample ? `${plural(run.totals.calls, 'recorded model call')}, replayed with no new calls` : `${plural(run.totals.calls, 'model call')} · ${fmtMs(run.totals.ms)}`}
+          {fromCache && !sample ? ' · from this browser’s cache (no new calls)' : ''}
         </p>
         {!sample && engineNote && <p class="muted small">{engineNote}</p>}
 
@@ -231,7 +232,7 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
           </details>
         )}
 
-        <TraceView run={run} />
+        <TraceView run={run} replayed={sample} />
         <button type="button" class="link small" onClick={() => download(`${base}.backsolve.json`, JSON.stringify({ report, trace: run }, null, 2), 'application/json')}>
           Export JSON
         </button>

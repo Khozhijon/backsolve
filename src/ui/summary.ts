@@ -6,13 +6,13 @@ import { fmtPages, plural } from './format';
 export const SEVERITY_WORD: Record<Severity, string> = { high: 'Serious', medium: 'Check', low: 'Minor' };
 
 export interface Verdict {
-  /** bad: serious problems; warn: smaller ones only; ok: the numbers add up; unknown: not enough was checked to say. */
+  /** bad: serious problems; warn: smaller ones only; ok: no problem found in what was read; unknown: not enough was checked to say. */
   tone: 'bad' | 'warn' | 'ok' | 'unknown';
   title: string;
   detail: string;
 }
 
-/** The one-line answer at the top of a report. It never says "adds up" unless the pipeline marked the report clean. */
+/** The one-line answer at the top of a report. It never says "no problems" unless the pipeline marked the report clean. */
 export function verdictOf(report: Pick<Report, 'counts' | 'coverage' | 'clean'>): Verdict {
   const { high, medium, low } = report.counts;
   const read = `Backsolve read ${report.coverage.read} of ${report.coverage.total} numbers on the slides.`;
@@ -27,7 +27,7 @@ export function verdictOf(report: Pick<Report, 'counts' | 'coverage' | 'clean'>)
     return { tone: 'warn', title: `${plural(medium + low, 'point')} to check before you send it`, detail: `No serious math problems. ${read}` };
   }
   if (report.clean) {
-    return { tone: 'ok', title: 'The numbers add up', detail: `No math problems found. ${read} This is not a verdict on the business.` };
+    return { tone: 'ok', title: 'No math problems found', detail: `${read} The checks that could run on them passed. This is not a verdict on the business.` };
   }
   return { tone: 'unknown', title: 'Not enough was checked to say', detail: `${read} See what was not checked below.` };
 }

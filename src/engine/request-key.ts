@@ -18,6 +18,9 @@ export function requestKey(req: EngineRequest): string {
 }
 
 export function canonicalJson(value: unknown): string {
+  // Calculator results go back to the model, and `**` can differ in the last bit between JavaScript engines:
+  // 12 significant digits keep a recording made in one browser replayable in another.
+  if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(Number(value.toPrecision(12)));
   if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
   const entries = Object.entries(value as Record<string, unknown>)

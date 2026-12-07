@@ -63,7 +63,7 @@ export const AUDITOR_SYSTEM = [
   '- market or traction statistics about the outside world with no source.',
   '',
   'Rules:',
-  '1. Use only numbers that appear in the claims. Rates are fractions in every tool (4% → 0.04).',
+  '1. Use only numbers that appear in the claims. Rates are fractions in every tool (4% → 0.04). Never convert a period yourself (annual to monthly): pass a figure in the period the deck states it.',
   '2. Do not repeat what the code checks already found or passed; add only new findings.',
   '3. Every finding cites the claim ids it is about. If a tool proves it, give that tool\'s call_id; if it is a judgement without a tool, use tool_call_id null and verdict "flag".',
   '4. Use at most 6 rounds of tool calls, then call submit_findings. If nothing new is wrong, submit an empty list.',
@@ -127,9 +127,14 @@ function toolResponse(log: ToolCallLog): Record<string, unknown> {
 }
 
 /** True when every figure passed to the tool equals a value of one of the cited claims. */
+/** True when some verified claim holds this figure. */
+function onDeck(x: number, claims: VerifiedClaim[]): boolean {
+  return claims.some((c) => (c.value !== null && valuesClose(c.value, x)) || valuesClose(normaliseClaim(c)?.value ?? NaN, x));
+}
+
 export function isGrounded(log: ToolCallLog, cited: VerifiedClaim[]): boolean {
   if (!log.outcome.ok || !isToolName(log.name)) return false;
-  const skip = new Set(structuralArgs(log.name as ToolName));
+  const skip = new Set(structuralArgs(log.name));
   const allowed: number[] = [];
   for (const c of cited) {
     if (c.value !== null) allowed.push(c.value);
@@ -202,7 +207,8 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
       grounded = isGrounded(call, claims);
       tool = r.tool;
       working = r.working;
-      implied = r.implied;
+      // "Deck says" only for a figure that is on the deck: a number the model converted itself is not.
+      implied = r.implied.map(({ deckValue, ...rest }) => (deckValue !== undefined && onDeck(deckValue, [...byId.values()]) ? { ...rest, deckValue } : rest));
       explanation = r.explanation;
     } else if (verdict !== 'aggressive') {
       verdict = 'flag';
@@ -224,16 +230,18 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
       continue;
     }
 
+    const pages = [...new Set(claims.map((c) => c.verification.page))].sort((a, b) => a - b);
     findings.push({
       id: '',
       category: f.category,
       severity: assignSeverity({ origin: 'auditor', category: f.category, verdict, grounded }),
       origin: 'auditor',
       verdict,
-      title: f.title,
+      // With no calculator behind a cross-slide judgement, the headline says only what is certain: which slides.
+      title: tool === undefined && f.category === 'cross_slide_conflict' && pages.length > 1 ? `Slides ${pages.join(' and ')} do not agree` : f.title,
       explanation,
       claimIds: f.claim_ids,
-      pages: [...new Set(claims.map((c) => c.verification.page))].sort((a, b) => a - b),
+      pages,
       ...(tool ? { tool } : {}),
       working,
       implied,

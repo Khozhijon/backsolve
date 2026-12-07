@@ -19,6 +19,9 @@ import {
  * Rates are fractions in every tool (4% → 0.04).
  */
 
+/** `written_product` is code-only: it reads the slide itself, so the model cannot call it. */
+export type ModelTool = Exclude<ToolName, 'written_product'>;
+
 const num = z.number().finite();
 const optNum = num.nullable().optional();
 const rate = 'a fraction, e.g. 4% → 0.04';
@@ -99,9 +102,11 @@ export const TOOLS = {
   }),
   unit_economics: entry({
     schema: z.object({
-      arpuMonthly: num,
+      arpuMonthly: optNum,
+      revenueAnnual: optNum,
       grossMargin: optNum,
-      churnMonthly: num,
+      churnMonthly: optNum,
+      churnAnnual: optNum,
       cac: optNum,
       claimedLtv: optNum,
       claimedLtvCac: optNum,
@@ -111,19 +116,20 @@ export const TOOLS = {
     run: unitEconomics,
     decl: {
       name: 'unit_economics',
-      description: 'Recompute LTV = ARPU × gross margin ÷ monthly churn, LTV:CAC and CAC payback, and compare with claimed values.',
+      description: 'Recompute LTV = revenue per customer × gross margin ÷ churn, LTV:CAC and CAC payback, and compare with claimed values. Give one pair, as the deck states it: arpuMonthly with churnMonthly, or revenueAnnual with churnAnnual. Never convert a period yourself.',
       parameters: {
         type: 'object',
         properties: {
-          arpuMonthly: p('number', 'Average revenue per customer per month'),
+          arpuMonthly: p('number', 'Average revenue per customer per month', { nullable: true }),
+          revenueAnnual: p('number', 'Annual contract value or annual revenue per customer', { nullable: true }),
           grossMargin: p('number', `Gross margin, ${rate}`, { nullable: true }),
-          churnMonthly: p('number', `Monthly churn, ${rate}. Convert only if the deck states the period explicitly.`),
+          churnMonthly: p('number', `Monthly churn, ${rate}`, { nullable: true }),
+          churnAnnual: p('number', `Annual churn, ${rate}`, { nullable: true }),
           cac: p('number', 'Customer acquisition cost', { nullable: true }),
           claimedLtv: p('number', 'LTV the deck claims', { nullable: true }),
           claimedLtvCac: p('number', 'LTV:CAC the deck claims, e.g. 6.4', { nullable: true }),
           claimedPaybackMonths: p('number', 'CAC payback in months the deck claims', { nullable: true }),
         },
-        required: ['arpuMonthly', 'churnMonthly'],
       },
     },
   }),
@@ -192,11 +198,11 @@ export const TOOLS = {
       },
     },
   }),
-} satisfies Record<ToolName, Entry<z.ZodTypeAny>>;
+} satisfies Record<ModelTool, Entry<z.ZodTypeAny>>;
 
-export const TOOL_NAMES = Object.keys(TOOLS) as ToolName[];
+export const TOOL_NAMES = Object.keys(TOOLS) as ModelTool[];
 
-export function isToolName(name: string): name is ToolName {
+export function isToolName(name: string): name is ModelTool {
   return name in TOOLS;
 }
 
@@ -217,6 +223,6 @@ export function callTool(name: string, args: Record<string, unknown>): ToolCallO
   }
 }
 
-export function structuralArgs(name: ToolName): string[] {
+export function structuralArgs(name: ModelTool): string[] {
   return TOOLS[name].structural;
 }

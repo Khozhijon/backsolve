@@ -3,18 +3,22 @@ import type { Finding, FindingCategory } from '../schema/finding';
 import {
   bottomUpMarket,
   CONSISTENCY_BAND,
+  fmtUsd,
   marketFunnel,
   projectionShape,
   revenueMath,
   runway,
   shareSum,
   growthRate,
+  ltvCacRatio,
   unitEconomics,
+  writtenProduct,
   type ToolResult,
 } from '../tools/calculators';
 import { claimMetric, findConflicts } from '../verify/consistency';
-import { parseWrittenProduct, writtenEquationsOnPage } from '../verify/equation';
+import { parseWrittenProduct, writtenChainsOnPage, writtenEquationsOnPage } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
+import { valuesClose } from '../verify/quote';
 import { assignSeverity } from './severity';
 
 /**
@@ -167,27 +171,42 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     }
   }
 
-  // LTV, LTV:CAC, payback.
+  // LTV, LTV:CAC, payback. In the deck's own period: monthly ARPU and churn, or yearly contract value and churn.
   const arpu = pick.one('arpu_monthly');
   const churn = pick.one('churn_monthly', 'ratio');
-  if (isMoney(arpu) && churn) {
-    const near = [arpu!.claim.verification.page, churn.claim.verification.page];
+  const claimedLtvAt = pick.one('ltv');
+  const ltvPage = claimedLtvAt ? [claimedLtvAt.claim.verification.page] : [];
+  const monthly = isMoney(arpu) && churn !== undefined;
+  const yearlyRevenue = monthly ? undefined : (pick.one('acv', undefined, ltvPage) ?? pick.one('arpu_annual', undefined, ltvPage));
+  const yearlyChurn = monthly ? undefined : pick.one('churn_annual', 'ratio', ltvPage);
+  const yearly = isMoney(yearlyRevenue) && yearlyChurn !== undefined;
+  if (monthly || yearly) {
+    const revenue = (monthly ? arpu : yearlyRevenue)!;
+    const lost = (monthly ? churn : yearlyChurn)!;
+    const near = [revenue.claim.verification.page, lost.claim.verification.page];
     const gm = pick.one('gross_margin', 'ratio', near);
     const cac = pick.one('cac', undefined, near);
     const ltv = pick.one('ltv', undefined, near);
     const ltvCac = pick.one('ltv_cac', 'multiple', near);
     const payback = pick.one('payback_months', undefined, near);
-    if (sameCurrency(arpu, cac, ltv)) {
+    if (sameCurrency(revenue, cac, ltv)) {
       const r = unitEconomics({
-        arpuMonthly: arpu!.t.value,
+        ...(monthly ? { arpuMonthly: revenue.t.value, churnMonthly: lost.t.value } : { revenueAnnual: revenue.t.value, churnAnnual: lost.t.value }),
         grossMargin: gm?.t.value ?? null,
-        churnMonthly: churn.t.value,
         cac: isMoney(cac) ? cac!.t.value : null,
         claimedLtv: isMoney(ltv) ? ltv!.t.value : null,
         claimedLtvCac: ltvCac?.t.value ?? null,
         claimedPaybackMonths: payback?.t.value ?? null,
       });
-      runs.push(run(r, [arpu, gm, churn, cac, ltv, ltvCac, payback], 'unit_economics'));
+      runs.push(run(r, [revenue, gm, lost, cac, ltv, ltvCac, payback], 'unit_economics'));
+    }
+  }
+  // With no churn to rebuild LTV from, the ratio still has to be LTV ÷ CAC.
+  if (!runs.some((r) => r.result.tool === 'unit_economics') && isMoney(claimedLtvAt)) {
+    const cac = pick.one('cac', undefined, ltvPage);
+    const ltvCac = pick.one('ltv_cac', 'multiple', ltvPage);
+    if (isMoney(cac) && ltvCac && sameCurrency(claimedLtvAt, cac)) {
+      runs.push(run(ltvCacRatio({ ltv: claimedLtvAt!.t.value, cac: cac!.t.value, claimed: ltvCac.t.value }), [claimedLtvAt, cac, ltvCac], 'unit_economics'));
     }
   }
 
@@ -234,6 +253,16 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     }
   }
 
+  // Longer sums a slide writes out ("3,200 farms × 18% × $4,900 = $4.1M"), read from its text alone.
+  for (const slide of opts.pages ?? []) {
+    for (const chain of writtenChainsOnPage(slide.text)) {
+      const figures = [chain.claimed, ...chain.factors.map((f) => (f.kind === 'percent' ? f.value / 100 : f.value))];
+      const used = tcs.filter((tc) => tc.claim.verification.page === slide.page && figures.some((x) => valuesClose(tc.t.value, x)));
+      const r = run(writtenProduct(chain), used, 'arithmetic');
+      runs.push({ ...r, pages: [slide.page] });
+    }
+  }
+
   // Use of funds: shares sum to 100%; amounts sum to the raise.
   // A "Total" row is the sum of the others, not one more use of the money.
   const isTotalRow = (tc: TypedClaim) => /^\W*total\b/i.test(tc.claim.quote);
@@ -249,7 +278,7 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   const allAmounts = pick.all('use_of_funds_amount').filter(isMoney);
   const amounts = allAmounts.filter((tc) => !isTotalRow(tc) && !(allAmounts.length > 2 && isMoney(raise) && Math.abs(tc.t.value - raise!.t.value) <= 0.005 * raise!.t.value));
   if (amounts.length >= 2 && isMoney(raise) && sameCurrency(raise, ...amounts) && !raise!.t.range) {
-    const r = shareSum({ label: `Use-of-funds amounts against the ${raise!.claim.quote} raise`, parts: amounts.map((a) => a.t.value / raise!.t.value) });
+    const r = shareSum({ label: `Use-of-funds amounts against the ${fmtUsd(raise!.t.value)} raise`, parts: amounts.map((a) => a.t.value / raise!.t.value) });
     const amountsSum = (r.result as { sum?: number }).sum;
     // The same slide error seen twice (shares add to 105%, amounts add to 105% of the raise) is one finding.
     const sameAsShares = r.verdict === 'inconsistent' && sharesSum !== undefined && amountsSum !== undefined && Math.abs(amountsSum - sharesSum) < 0.01;
@@ -350,6 +379,8 @@ function titleFor(r: ToolRun): string {
       return 'Forecast is a hockey stick';
     case 'bottom_up_market':
       return 'Market size does not multiply out';
+    case 'written_product':
+      return 'A sum written on the slide does not multiply out';
     default:
       return r.result.explanation.slice(0, 80);
   }

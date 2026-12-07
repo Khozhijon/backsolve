@@ -73,6 +73,41 @@ export function locateQuote(page: PageText, quote: string): Located | null {
   return best;
 }
 
+/**
+ * A table cell quoted as "row label + value" ("Revenue $1.4M"): in the text layer the other columns sit
+ * between the two, so no substring matches. Accepted when the label is the whole start of a line, the rest
+ * of that line is numbers (a table row), the value is one of them and, when the claim names a year and the
+ * table has a header row of years, it sits in that year's column. `value*` is the quoted cell alone.
+ */
+export function locateTableCell(page: PageText, quote: string, period: string | null = null): (Located & { valueStart: number }) | null {
+  const q = tokenize(quote).map((t) => t.t);
+  const cell = q.at(-1);
+  const label = q.slice(0, -1);
+  if (!cell || !/\d/.test(cell) || label.length === 0 || label.some((t) => /\d/.test(t))) return null;
+  const year = period ? /(?:19|20)\d\d/.exec(period)?.[0] : undefined;
+  let offset = 0;
+  const lines = page.text.split('\n').map((text) => {
+    const line = { offset, tokens: tokenize(text) };
+    offset += text.length + 1;
+    return line;
+  });
+  for (const [i, line] of lines.entries()) {
+    const cells = line.tokens.slice(label.length);
+    if (cells.length < 2 || !label.every((t, k) => line.tokens[k]?.t === t) || !cells.every((c) => /\d/.test(c.t))) continue;
+    // The nearest line above with one year per column is the header.
+    const header = lines
+      .slice(0, i)
+      .reverse()
+      .map((l) => l.tokens.flatMap((t) => /(?:19|20)\d\d/.exec(t.t)?.[0] ?? []))
+      .find((years) => years.length === cells.length);
+    const hits = cells.map((c, k) => ({ c, k })).filter(({ c }) => c.t === cell);
+    const hit = year && header ? hits.find(({ k }) => header[k] === year) : hits.length === 1 ? hits[0] : undefined;
+    if (!hit) continue;
+    return { status: 'fuzzy', start: line.offset + line.tokens[0]!.start, end: line.offset + hit.c.end, score: 1, valueStart: line.offset + hit.c.start };
+  }
+  return null;
+}
+
 /** Share of `quote` tokens found in `window` (multiset, order-insensitive). */
 function overlap(quote: string[], window: string[]): number {
   if (quote.length === 0) return 1;
@@ -113,10 +148,12 @@ export function verifyClaim(claim: Claim, pages: PageText[]): Verification {
   for (const n of order) {
     const page = pages[n - 1];
     if (!page) continue;
-    const loc = locateQuote(page, claim.quote);
+    const found = locateQuote(page, claim.quote);
+    const cell = found ? null : locateTableCell(page, claim.quote, claim.period);
+    const loc = found ?? cell;
     if (!loc) continue;
-    // Ground the value against what is really on the slide, not the model's copy.
-    const onSlide = page.text.slice(loc.start, loc.end);
+    // Ground the value against what is really on the slide, not the model's copy. In a table, against that one cell.
+    const onSlide = page.text.slice(cell ? cell.valueStart : loc.start, loc.end);
     if (claim.value !== null && !valueInText(claim.value, claim.unit, onSlide)) {
       return { status: 'rejected', reason: 'value_not_in_quote', page: n, start: loc.start, end: loc.end, score: loc.score };
     }
