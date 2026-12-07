@@ -170,3 +170,21 @@ A review found two false findings on the public samples ("no source" beside a pr
 **Also in 0.4.0.** The quote check no longer trusts the model's `from: "image"` (a made-up figure marked that way passed before); findings built on picture slides are at most MEDIUM.
 
 **Cost.** A model can now remove a finding it should have kept. On the dev decks it has challenged nothing so far, so the benefit is not shown by any measurement, and the held-out numbers are from before this change.
+
+## 16. The rehearsal: a model asks, code limits what it may conclude (7 Dec)
+
+A list of errors stops where a founder's real problem starts: saying something about them in the room. The Investor
+agent judges a typed answer and asks the next question. Left alone, a model is easy to talk round and happy to supply
+numbers, so code decides three things it cannot: figures in the answer are sorted before the model sees them; a reply
+with a figure nothing backs is sent back; and the best verdict is not available when the answer rests on a new figure,
+cites no slide, or argues with a sum code redid. When the agent cannot finish within its rounds, code writes the reply
+and says so. These rules are covered by tests, not by a measurement: how good the questions are has not been scored.
+The audit prompts did not change, so the pipeline stays 0.4.0.
+
+## 17. Memory across drafts is code, and stays in the browser (7 Dec)
+
+A later draft is recognised when at least half of the figures of the smaller audit reappear. A problem is "the same"
+when its kind and title match, which is plain and predictable but would call a problem fixed and a new one added if a
+check changed its title. No model call is needed, so the comparison costs no quota. The sample's second draft is a
+separate deck in `fixtures/versions/`, outside the dev and held-out sets, so no evaluation figure depends on it.
+

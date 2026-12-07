@@ -18,7 +18,11 @@ flowchart LR
   Merge --> Skeptic[Skeptic<br/>Gemini: challenges model findings, then question and fix]
   Merge --> Report[Report<br/>severity by code, coverage,<br/>not-checked list, trace, JSON]
   Skeptic --> Report
-  Reader & Auditor & Skeptic -.-> Firebase[Firebase AI Logic] -.-> Gemini[Gemini Developer API]
+  Report --> Investor[Investor<br/>Gemini + function calling,<br/>on each answer you give]
+  Investor <--> Tools
+  Report --> Memory[(Memory in the browser<br/>drafts, answers, set-aside notes)]
+  Memory --> Report
+  Reader & Auditor & Skeptic & Investor -.-> Firebase[Firebase AI Logic] -.-> Gemini[Gemini Developer API]
 ```
 
 ## Who does what
@@ -33,6 +37,9 @@ flowchart LR
 | Auditor (`src/agents/auditor.ts`) | model + tools | Looks for what rules missed; asks the calculators; at most 6 rounds | no: findings need a tool result, repeats of code findings are dropped |
 | Skeptic (`src/agents/skeptic.ts`) | model | Argues against findings that rest on model judgement or a source line, then one investor question and one founder fix per finding | no: uncited or unknown ids are dropped; a challenge counts only if code allows that finding and the quoted words are on its slide |
 | Report (`src/pipeline`) | code | Severity from origin, verdict and grounding; what was read and what was not | no |
+| Figures (`src/agents/figures.ts`) | code | Sorts each figure in a founder's answer: on a slide (and which), computed from the slides, or new | no |
+| Investor (`src/agents/investor.ts`) | model + tools | Judges an answer and asks the next question; calculators and `read_slide`; at most 4 rounds | no: a reply with an unbacked figure is sent back; quotes must be on the slide; code can lower its verdict |
+| Memory (`src/memory`) | code | Recognises a later draft by its figures; fixed / still there / new; keeps answers and set-aside reasons | no |
 
 Calculators (`src/tools`): `growth_rate`, `market_funnel`, `bottom_up_market`, `unit_economics`, `runway`,
 `revenue_math`, `share_sum`, `projection_shape`.
@@ -62,13 +69,13 @@ One interface (`src/engine/types.ts`), four implementations:
 |---|---|
 | Firebase (live Gemini) | the public app |
 | Fallback | next model when one model's free daily quota is used up, stays silent for 60 s, or fails twice with a server error (never in the evaluation) |
-| Recording | record each live answer once; replay the sample decks and the ablation rows with no live call |
+| Recording | record each live answer once; replay the sample decks, the suggested rehearsal answers and the ablation rows with no live call |
 | Mock / scripted | tests and local development; not in the production build |
 
 ## Quotas
 
 The free Gemini tier allows about 20 requests a day per model and 5 a minute, for the whole project. One audit is
-6 to 10 requests. See decisions 7 and 8.
+6 to 10 requests, and one rehearsal answer 1 to 4 more. See decisions 7 and 8.
 
 ## Security and privacy
 
@@ -77,7 +84,7 @@ The free Gemini tier allows about 20 requests a day per model and 5 a minute, fo
 - The web config in the bundle is public by design (it identifies the project). Access control is Firebase App Check:
   currently in monitoring mode; enforcing it needs a reCAPTCHA Enterprise key, which this project does not have yet.
 - No server of ours receives or stores the deck. Slide text and images of image-only slides go to Gemini; on the free
-  tier Google may use them to improve its products. Hidden text is found by font size, position and instruction wording; text coloured like its background is not detected. Reports are cached only in the visitor's browser (IndexedDB).
+  tier Google may use them to improve its products. Hidden text is found by font size, position and instruction wording; text coloured like its background is not detected. Reports are cached only in the visitor's browser (IndexedDB), and rehearsal answers and notes in its local storage.
 
 ## Failure handling and tests
 

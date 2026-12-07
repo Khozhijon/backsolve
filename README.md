@@ -1,6 +1,6 @@
 # Backsolve
 
-**The math audit for pitch decks.** Drop a deck PDF. AI agents read its numbers and quote each one from its slide, code checks the quote and recomputes the math, and the slides are checked against each other. The report lists what does not add up, shows what the deck's own numbers imply, and gives the question an investor will ask about each problem.
+**The math audit for pitch decks.** Drop a deck PDF. AI agents read its numbers and quote each one from its slide, code checks the quote and recomputes the math, and the slides are checked against each other. The report lists what does not add up, shows what the deck's own numbers imply, and gives the question an investor will ask about each problem. Then you answer it: an Investor agent checks your answer against your slides and presses you. Load your next draft and it shows what is fixed, what is still there and what is new.
 
 [![CI](https://github.com/Khozhijon/backsolve/actions/workflows/ci.yml/badge.svg)](https://github.com/Khozhijon/backsolve/actions/workflows/ci.yml)
 
@@ -10,7 +10,7 @@
 
 > **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.0 adds fixes found on the sample decks and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
 
-> **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real model answers, so they use no quota and make no live call.
+> **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. Each rehearsal answer you type is 1 to 4 more requests. The three sample decks, the Platewren second draft and the suggested rehearsal answers replay recordings of real model answers, so they use no quota and make no live call.
 
 ## What it does
 
@@ -22,6 +22,9 @@
 - **Catches text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
 - **Investor or founder view.** Each finding comes with an investor question and a founder fix. Copy the whole list in one click, or download the report as Markdown.
 - **Shows the evidence.** The report opens with a plain verdict. Each problem has its slide with the numbers outlined, a close-up of them, and "deck says" next to "its own math".
+- **Lets you rehearse.** Under each problem you can type your answer, up to three in a row. Code first sorts every figure in it: on a slide, computed from the slides, or new. The Investor agent can run the calculators and re-read a slide, then replies with a verdict and a follow-up question. It cannot say "That holds up" when your answer rests on a figure no slide shows, when no words on a slide support it, or when code proved the problem from the slide's own sum.
+- **Remembers your drafts.** A later PDF of the same deck (at least half its figures reappear) is compared with the last audit: fixed, still there, new. No model call is involved. Your earlier answer comes back on a problem you did not fix.
+- **Takes "that is not a mistake".** Set a finding aside with your reason; the counts update, the reason stays with the deck across drafts, and one click puts it back.
 - **Says what it did not check.** The report lists unread slides, a coverage line ("read 24 of 168 numbers") and rejected quotes. It shows a clean card only when the read actually worked.
 
 ## How it works
@@ -36,7 +39,10 @@ Browser (static site)
  ├─ Auditor       Gemini + function calling → calculators; findings via submit_findings
  ├─ Skeptic       Gemini, structured output → argues down model-judged findings (code decides which
  │                may be challenged and checks the quoted words), then a question + fix per finding
- └─ Report        severity by code, coverage, not-checked list, Markdown + JSON export, per-call trace
+ ├─ Report        severity by code, coverage, not-checked list, Markdown + JSON export, per-call trace
+ ├─ Investor      Gemini + function calling → calculators, read_slide, respond; runs when you answer a
+ │                question; code checks your figures first and may overrule its verdict
+ └─ Memory        code: which earlier audit this deck is, and what became of each problem (browser only)
           │
           ▼  Firebase AI Logic (App Check in monitoring mode)  →  Gemini
 ```
@@ -59,6 +65,8 @@ Diagram, data contracts and security: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 |---|---|---|
 | Model quotes text that is not on the slide | Claim rejected, listed under "rejected quotes", never used | `tests/quote.test.ts`, `tests/pipeline.test.ts` |
 | Model reads the number wrong | Value grounding rejects it (`value_not_in_quote`) | `tests/quote.test.ts` |
+| The Investor states a figure that no slide, calculator or founder gave | The reply is sent back; if it cannot finish properly, code writes the reply | `tests/investor.test.ts` |
+| A founder talks their way out of a proven error | "That holds up" is not available for a sum code redid from the slide | `tests/investor.test.ts` |
 | Model invents a finding | HIGH needs a code-proven, grounded recomputation; model judgement is MEDIUM at most | `tests/rules.test.ts`, `tests/auditor.test.ts` |
 | Hidden prompt injection in the deck | Flagged HIGH by code, not by a model; deck text is delimited data | `tests/hidden-text.test.ts`, `tests/fixtures.test.ts` |
 | Rate limit (429) | Backoff with retry-after; the shared limiter pauses every caller | `tests/orchestrator.test.ts`, `tests/rate-limit.test.ts` |
@@ -67,6 +75,22 @@ Diagram, data contracts and security: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 | Reader returns nothing usable | No clean card; the report explains why | `tests/pipeline.test.ts` |
 | Same deck audited again | Served from cache, 0 calls | `tests/cache.test.ts` |
 | Free daily quota of a model used up | Next model is tried; if none is left the run says so; samples replay recordings | `tests/firebase-engine.test.ts`, `tests/recording.test.ts`, `tests/golden.test.ts` |
+
+## How it differs from other deck checkers
+
+Checking the numbers in a deck is not new. [Macabacus Deck Check AIR](https://macabacus.com/features/deckcheck-air) and [UpSlide AI Consistency Check](https://upslide.com/features/ai-powerpoint-consistency-check/) look for miscalculations and inconsistencies across slides; as their own pages describe them (read 7 Dec 2026, we have not tried either), they are add-ins for finance teams working in PowerPoint. Backsolve is aimed at a different person and moment: a founder, before sending the deck.
+
+- A PDF in the browser: no add-in, no account, no IT rollout.
+- Startup math (LTV and CAC, runway, bottom-up market, growth claims), recomputed by code, with what the deck's own numbers imply.
+- It does not stop at the list: it asks the investor's question and pushes back on your answer.
+
+A general chatbot can also review a deck. We have not measured Backsolve against a single prompt, so we claim no better recall than one. What differs is checkable in the code: every number used is traced to words on a slide, the arithmetic is done by code, and a model cannot raise a severity.
+
+## Who it is for (a plan, not yet tested)
+
+- **First user:** a pre-seed or seed founder in the week before sending the deck, and the programmes that coach them (accelerators, university founder clubs) before a demo day.
+- **Possible business:** free for the founder's own drafts; a paid plan per cohort for programmes, running on the paid Gemini tier so that real decks are not used for training. On the held-out decks one audit took about 51,000 tokens, so the model cost per deck is small, but we have not set or tested a price.
+- **What is missing before that:** real users (none yet), a server-side key with App Check enforced, and a test on real published decks.
 
 ## Evaluation
 
@@ -107,7 +131,7 @@ Counts and ids, as the script prints them: [eval/results/heldout/run1-score.json
 ```bash
 npm ci
 npm run dev        # http://localhost:5173/backsolve/
-npm run ci         # typecheck + lint + 190+ tests
+npm run ci         # typecheck + lint + 240+ tests
 npm run build
 ```
 
@@ -115,11 +139,11 @@ Evaluation run: `npm run dev`, open `http://localhost:5173/backsolve/?eval`, pic
 
 Something not working in your browser? Open `?health` on the app's address: it checks SHA-256, canvas, IndexedDB and the PDF reader locally, with no network and no deck read.
 
-The sample decks in `fixtures/decks/` are fictional, with answer keys. Rebuild them with `node tools/build-fixtures.mjs`, and check every answer-key quote against the PDF with `node tools/check-answer-keys.mjs fixtures/decks`.
+The sample decks in `fixtures/decks/` are fictional, with answer keys. Rebuild them with `node tools/build-fixtures.mjs`, and check every answer-key quote against the PDF with `node tools/check-answer-keys.mjs fixtures/decks`. The second Platewren draft is in `fixtures/versions/` (rebuild with `node tools/build-fixtures.mjs fixtures/versions`); the evaluation never runs it.
 
 ## Privacy
 
-The PDF is read in your browser. Only slide text and the images of image-only slides are sent to Gemini through Firebase AI Logic. On the free tier Google may use inputs to improve its products, so do not upload confidential decks; use the samples. Nothing is stored on any server. Reports are cached only in your own browser.
+The PDF is read in your browser. Only slide text and the images of image-only slides are sent to Gemini through Firebase AI Logic, plus, when you rehearse, your typed answer. On the free tier Google may use inputs to improve its products, so do not upload confidential decks; use the samples. Nothing is stored on any server. Reports, rehearsal answers and set-aside notes are kept only in your own browser.
 
 ## Credits
 
