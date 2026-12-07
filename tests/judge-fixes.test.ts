@@ -4,7 +4,9 @@ import { EngineError } from '../src/engine/types';
 import { DEFAULT_RETRY, withRetry } from '../src/orchestrator/retry';
 import { ltvCacRatio, revenueMath, marketFunnel, unitEconomics } from '../src/tools/calculators';
 import { parseWrittenChain } from '../src/verify/equation';
+import { findConflicts } from '../src/verify/consistency';
 import { locateTableCell, verifyClaim } from '../src/verify/quote';
+import type { VerifiedClaim } from '../src/schema/claim';
 import type { Claim } from '../src/schema/claim';
 
 const TABLE = 'Financials\n2025A 2026E 2027E 2028E\nRevenue $0.49M $1.4M $3.6M $7.9M\nGross margin 58% 62% 66% 70%\nRunway: 14 months';
@@ -81,5 +83,19 @@ describe('an overloaded model answering 429', () => {
     const err = { message: '[429] Gemini Developer API is overloaded. Please try again later.', customErrorData: { status: 429, errorDetails: [{ reason: 'GEMINI_DEVELOPER_OVERLOADED' }] } };
     expect(mapGeminiError(err).kind).toBe('server');
     expect(mapGeminiError({ message: 'slow down', customErrorData: { status: 429 } }).kind).toBe('rate_limit');
+  });
+});
+
+describe('numbers in a team bio', () => {
+  const said = (id: string, page: number, kind: Claim['kind'], metric: string, value: number): VerifiedClaim => ({
+    ...claim({ id, page, kind, metric, value, unit: 'count', period: null, quote: `${value}`, statement: 's' }),
+    verification: { status: 'exact', page },
+  });
+  it('are not a second statement of the company’s own figure', () => {
+    expect(findConflicts([said('a', 1, 'traction', 'customer_count', 768), said('b', 11, 'team', 'customer_count', 40)])).toEqual([]);
+  });
+  it('still compare team size, which the team slide does state', () => {
+    const [c] = findConflicts([said('a', 2, 'traction', 'headcount', 12), said('b', 11, 'team', 'headcount', 19)]);
+    expect(c?.explanation).toBe('Headcount is 12 on p.2 but 19 on p.11 (36.8% apart).');
   });
 });

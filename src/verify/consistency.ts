@@ -37,6 +37,13 @@ const ALIASES: Record<string, string> = {
 const NOT_ACTUAL = /\b(targets?|goals?|forecasts?|projected|projections?|benchmarks?|medians?|industry|competitors?|average restaurant)\b|^(target|forecast|industry|competitor)_/i;
 const isNotActual = (c: VerifiedClaim) => NOT_ACTUAL.test(c.statement) || NOT_ACTUAL.test(c.metric);
 
+/**
+ * A number in a team bio ("ran finance for a 40-location group") is about a person's past, not a second
+ * statement of the company's own figure. Team size is the exception: the team slide does state it.
+ */
+const TEAM_SIZE = /^(?:headcount|team_size|employees|employee_count|fte|ftes)$/;
+const isBioFigure = (c: VerifiedClaim, metric: string) => c.kind === 'team' && !TEAM_SIZE.test(metric);
+
 export function canonicalMetric(metric: string): string {
   const k = metric.trim().toLowerCase().replace(/[\s-]+/g, '_');
   return ALIASES[k] ?? k;
@@ -54,6 +61,15 @@ export function claimMetric(c: Pick<VerifiedClaim, 'metric' | 'quote' | 'period'
   if (/arpu/.test(k) && PER_UNIT.test(`${c.quote} ${c.period ?? ''}`)) return 'unit_price';
   if (/churn/.test(k) && /\b(?:renewal|retention|retained)\b/i.test(c.quote) && !/churn/i.test(c.quote)) return 'retention_rate';
   return k;
+}
+
+const ACRONYMS = new Set(['arr', 'mrr', 'tam', 'sam', 'som', 'cac', 'ltv', 'arpu', 'acv']);
+/** A metric key in words: "runway_months" → "runway months", "arr" → "ARR". */
+export function metricName(key: string): string {
+  return key
+    .split('_')
+    .map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w))
+    .join(' ');
 }
 
 export interface Conflict {
@@ -94,7 +110,7 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
   const typed = claims
     .filter((c) => c.verification.status !== 'rejected')
     .map((c) => ({ c, t: normaliseClaim(c), metric: claimMetric(c) }))
-    .filter((x): x is { c: VerifiedClaim; t: TypedValue; metric: string } => x.t !== null);
+    .filter((x): x is { c: VerifiedClaim; t: TypedValue; metric: string } => x.t !== null && !isBioFigure(x.c, x.metric));
 
   const conflicts: Conflict[] = [];
   const seen = new Set<string>();
@@ -116,13 +132,14 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
       const denom = Math.max(Math.abs(a.t.value), Math.abs(b.t.value));
       const gap = Math.abs(a.t.value - b.t.value) / denom;
       const show = (t: TypedValue) => (t.unit === 'ratio' ? fmtPct(t.value) : fmtNum(t.value));
+      const name = metricName(a.metric).replace(/^./, (ch) => ch.toUpperCase());
       conflicts.push({
         metric: a.metric,
         claimIds: [a.c.id, b.c.id],
         pages: [a.c.verification.page, b.c.verification.page],
         values: [a.t.value, b.t.value],
         gap,
-        explanation: `${a.metric.toUpperCase()} is ${show(a.t)} on p.${a.c.verification.page} but ${show(b.t)} on p.${b.c.verification.page} (${fmtPct(gap)} apart).`,
+        explanation: `${name} is ${show(a.t)} on p.${a.c.verification.page} but ${show(b.t)} on p.${b.c.verification.page} (${fmtPct(gap)} apart).`,
       });
     }
   }

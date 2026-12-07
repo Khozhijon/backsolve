@@ -15,7 +15,7 @@ import {
   writtenProduct,
   type ToolResult,
 } from '../tools/calculators';
-import { claimMetric, findConflicts } from '../verify/consistency';
+import { claimMetric, findConflicts, metricName } from '../verify/consistency';
 import { parseWrittenProduct, writtenChainsOnPage, writtenEquationsOnPage } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
@@ -359,15 +359,6 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   }
 
   return { findings, passed, ambiguous: [...pick.ambiguous], runs };
-}
-
-const ACRONYMS = new Set(['arr', 'mrr', 'tam', 'sam', 'som', 'cac', 'ltv', 'arpu', 'acv']);
-/** A metric key in words: "runway_months" → "runway months", "arr" → "ARR". */
-export function metricName(key: string): string {
-  return key
-    .split('_')
-    .map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w))
-    .join(' ');
 }
 
 function titleFor(r: ToolRun): string {
