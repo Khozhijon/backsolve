@@ -1,8 +1,13 @@
-import { useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
+import type { RehearsalTurn } from '../agents/investor';
+import type { PageText } from '../ingest/types';
+import { browserNotebook, type Note } from '../memory/notebook';
+import { compareVersions, fingerprint, type Earlier } from '../memory/versions';
 import type { RunResult } from '../orchestrator/runner';
 import type { Report } from '../pipeline/pipeline';
 import type { Finding } from '../schema/finding';
 import { fmtImplied, fmtMs, fmtPages, plural } from './format';
+import { Rehearsal, type RehearsalSetup } from './Rehearsal';
 import { FindingSlides, type Slides } from './SlideThumbs';
 import { originText, questionList, reportMarkdown, SEVERITY_WORD, verdictOf, type Audience } from './summary';
 import { TraceView } from './TraceView';
@@ -43,6 +48,8 @@ function Compare({ implied }: { implied: Finding['implied'] }) {
   );
 }
 
+const notebook = browserNotebook();
+
 /** Why code turned down something the Auditor submitted. */
 const TURNED_DOWN: Record<string, string> = {
   invalid: 'it did not match the schema',
@@ -54,13 +61,79 @@ const TURNED_DOWN: Record<string, string> = {
   duplicate: 'already found',
 };
 
-export function ReportView({ report, run, engineNote, sample = false, fromCache, reopened = false, slides, onBack }: { report: Report; run: RunResult; engineNote?: string; sample?: boolean; fromCache: boolean; reopened?: boolean; slides?: Slides; onBack: () => void }) {
+export function ReportView({
+  report: full,
+  run,
+  engineNote,
+  sample = false,
+  fromCache,
+  reopened = false,
+  slides,
+  pages,
+  rehearsal,
+  previous,
+  focus,
+  onBack,
+  onNextDraft,
+}: {
+  report: Report;
+  run: RunResult;
+  engineNote?: string;
+  sample?: boolean;
+  fromCache: boolean;
+  reopened?: boolean;
+  slides?: Slides;
+  /** Slide text, needed to check a rehearsal answer; absent on a report reopened without its PDF. */
+  pages?: PageText[];
+  rehearsal?: RehearsalSetup;
+  /** The last audit of an earlier version of this deck. */
+  previous?: Earlier;
+  /** Category of the finding to open first. */
+  focus?: string;
+  onBack: () => void;
+  /** Present on a sample that has a later draft bundled with it. */
+  onNextDraft?: () => void;
+}) {
+  const scope = `${full.deck.sha256}${sample ? ':sample' : ''}`;
+  const [version, setVersion] = useState(0);
+  /** What the founder said about each problem: on this file, and on the version before it. */
+  const notes = useMemo(() => {
+    const out = new Map<string, { now: Note; before: Note }>();
+    for (const f of full.findings) {
+      const key = fingerprint(f);
+      out.set(key, { now: notebook.read(scope, key), before: previous ? notebook.read(`${previous.report.deck.sha256}${previous.sample ? ':sample' : ''}`, key) : {} });
+    }
+    return out;
+  }, [full, previous, version]);
+  const noteOf = (f: Finding) => notes.get(fingerprint(f)) ?? { now: {}, before: {} };
+  const save = (f: Finding, note: Note) => {
+    notebook.write(scope, fingerprint(f), note);
+    setVersion((v) => v + 1);
+  };
+  // An empty string on this version means "put back", and it outranks what was said on the last one.
+  const reasonOf = (f: Finding) => noteOf(f).now.setAside ?? noteOf(f).before.setAside;
+
+  const aside = full.findings.filter((f) => reasonOf(f));
+  const report = useMemo(() => {
+    if (aside.length === 0) return full;
+    const findings = full.findings.filter((f) => !aside.includes(f));
+    const counts = { high: 0, medium: 0, low: 0 };
+    for (const f of findings) counts[f.severity]++;
+    return { ...full, findings, counts, questions: full.questions.filter((q) => q.findingIds.some((id) => findings.some((f) => f.id === id))), clean: false };
+  }, [full, notes]);
+  const diff = previous ? compareVersions(previous.report, full) : undefined;
+
   const [audience, setAudience] = useState<Audience>('investor');
-  const [selected, setSelected] = useState<string | undefined>(undefined);
+  const [selected, setSelected] = useState<string | undefined>(() => full.findings.find((f) => f.category === focus)?.id);
   const [copied, setCopied] = useState<string | undefined>(undefined);
   const detail = useRef<HTMLElement>(null);
 
-  const verdict = verdictOf(report);
+  const verdict =
+    aside.length > 0 && report.findings.length === 0
+      ? { tone: 'unknown' as const, title: 'Nothing left after what you set aside', detail: 'Your reasons are listed below. Code still stands by what it found.' }
+      : verdictOf(report);
+  const answered = report.findings.filter((f) => noteOf(f).now.turns?.length).length;
+  const [reason, setReason] = useState<string | undefined>(undefined);
   const found = report.findings.findIndex((f) => f.id === selected);
   const index = found < 0 ? 0 : found;
   const current = report.findings[index];
@@ -68,12 +141,16 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
 
   const pick = (id: string) => {
     setSelected(id);
+    setReason(undefined);
     // On a narrow screen the detail sits under the list, so bring it into view.
     if (window.matchMedia('(max-width: 820px)').matches) detail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   const move = (by: number) => {
     const next = report.findings[index + by];
-    if (next) setSelected(next.id);
+    if (next) {
+      setSelected(next.id);
+      setReason(undefined);
+    }
   };
   const copy = async () => {
     try {
@@ -105,7 +182,7 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
               {copied ?? (audience === 'investor' ? 'Copy questions' : 'Copy fix list')}
             </button>
           )}
-          <button type="button" class="btn" onClick={() => download(`${base}.backsolve.md`, reportMarkdown(report, audience), 'text/markdown')}>
+          <button type="button" class="btn" onClick={() => download(`${base}.backsolve.md`, reportMarkdown(report, audience, aside.map((f) => ({ title: f.title, reason: reasonOf(f)! })), report.findings.flatMap((f) => (noteOf(f).now.turns ?? []).map((t) => ({ title: f.title, turn: t })))), 'text/markdown')}>
             Download report
           </button>
         </div>
@@ -136,6 +213,34 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
       </div>
 
       {sample && engineNote && <p class="pill">{engineNote}</p>}
+
+      {onNextDraft && (
+        <p class="next-draft">
+          The founder fixed some of this and sent a second draft.{' '}
+          <button type="button" class="link" onClick={onNextDraft}>
+            Open draft 2 and see what changed →
+          </button>
+        </p>
+      )}
+
+      {previous && diff && (
+        <details class="versions" open>
+          <summary>
+            Since your last version ({new Date(previous.savedAt).toLocaleDateString()}): <strong class="ok">{diff.fixed.length} fixed</strong> · <strong>{diff.still.length} still there</strong> · <strong class={diff.added.length ? 'bad' : ''}>{diff.added.length} new</strong>
+          </summary>
+          <ul>
+            {diff.fixed.map((f) => (
+              <li key={`x${f.id}`}>Fixed: {f.title}</li>
+            ))}
+            {diff.still.map((f) => (
+              <li key={`s${f.id}`}>Still there: {f.title}</li>
+            ))}
+            {diff.added.map((f) => (
+              <li key={`n${f.id}`}>New: {f.title}</li>
+            ))}
+          </ul>
+        </details>
+      )}
       {reopened && !slides && <p class="note small">Saved audits keep the report, not your PDF, so slide images are not shown here. Load the deck again to see them; the cached report is reused with no new calls.</p>}
 
       {report.notChecked.length > 0 && (
@@ -161,10 +266,16 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
                       <span class="muted small">{fmtPages(f.pages)}</span>
                     </span>
                     <span class="fitem-title">{f.title}</span>
+                    {noteOf(f).now.turns?.length ? <span class={`rehearsed ${noteOf(f).now.turns!.at(-1)!.outcome}`}>Rehearsed</span> : null}
                   </button>
                 </li>
               ))}
             </ol>
+            {rehearsal && pages && (
+              <p class="muted small progress">
+                {answered} of {report.findings.length} rehearsed
+              </p>
+            )}
           </nav>
 
           <article class={`detail ${current.severity}`} key={current.id} ref={detail}>
@@ -179,7 +290,10 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
                 {current.implied.length > 0 && <Compare implied={current.implied} />}
               </FindingSlides>
             ) : (
-              current.implied.length > 0 && <Compare implied={current.implied} />
+              <>
+                {pages && <div class="slide-wait">Drawing the slide…</div>}
+                {current.implied.length > 0 && <Compare implied={current.implied} />}
+              </>
             )}
 
             {report.questions
@@ -191,6 +305,21 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
                 </div>
               ))}
 
+            {rehearsal && pages && (
+              <Rehearsal
+                key={fingerprint(current)}
+                finding={current}
+                problem={fingerprint(current)}
+                question={report.questions.find((q) => q.findingIds.includes(current.id))?.question ?? `How do you explain this: ${current.explanation}`}
+                claims={report.claims}
+                pages={pages}
+                turns={noteOf(current).now.turns ?? []}
+                earlier={(noteOf(current).before.turns ?? []).map((t: RehearsalTurn) => t.answer)}
+                setup={rehearsal}
+                onTurns={(turns) => save(current, { ...noteOf(current).now, turns })}
+              />
+            )}
+
             {current.working.length > 0 && (
               <details class="working">
                 <summary>Show the working</summary>
@@ -198,6 +327,30 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
               </details>
             )}
             <p class="muted small origin">{originText(current)}</p>
+            {reason === undefined ? (
+              <button type="button" class="link small" onClick={() => setReason('')}>
+                Not a mistake? Say why
+              </button>
+            ) : (
+              <form
+                class="aside-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!reason.trim()) return;
+                  save(current, { ...noteOf(current).now, setAside: reason.trim() });
+                  setReason(undefined);
+                  setSelected(undefined);
+                }}
+              >
+                <input aria-label="Why it is not a mistake" maxLength={200} placeholder="For example: the two figures are from different months" value={reason} onInput={(e) => setReason((e.target as HTMLInputElement).value)} />
+                <button type="submit" class="btn ghost" disabled={!reason.trim()}>
+                  Set aside
+                </button>
+                <button type="button" class="link small" onClick={() => setReason(undefined)}>
+                  Cancel
+                </button>
+              </form>
+            )}
 
             <div class="detail-nav">
               <button type="button" class="btn ghost" disabled={index === 0} onClick={() => move(-1)}>
@@ -209,6 +362,22 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
             </div>
           </article>
         </div>
+      )}
+
+      {aside.length > 0 && (
+        <section class="yours">
+          <h3>Set aside by you</h3>
+          <ul>
+            {aside.map((f) => (
+              <li key={f.id}>
+                <strong>{f.title}</strong> ({fmtPages(f.pages)}): “{reasonOf(f)}” <span class="muted small">{noteOf(f).now.setAside ? '' : 'from your last version '}</span>
+                <button type="button" class="link small" onClick={() => save(f, { ...noteOf(f).now, setAside: '' })}>
+                  Put back
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <section class="how-checked">
@@ -283,7 +452,7 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
         )}
 
         <TraceView run={run} replayed={sample} />
-        <button type="button" class="link small" onClick={() => download(`${base}.backsolve.json`, JSON.stringify({ report, trace: run }, null, 2), 'application/json')}>
+        <button type="button" class="link small" onClick={() => download(`${base}.backsolve.json`, JSON.stringify({ report: full, trace: run, notes: Object.fromEntries([...notes].map(([k, v]) => [k, v.now])) }, null, 2), 'application/json')}>
           Export JSON
         </button>
       </section>

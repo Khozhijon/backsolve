@@ -1,0 +1,190 @@
+{
+ "deck": "platewren",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.4.0",
+ "recordedAt": "2026-12-07T23:13:22.646Z",
+ "recording": {
+  "investor-5c5e8e8c70e86b54": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "respond",
+     "args": {
+      "verdict": "fix_slide",
+      "reply": "The slides restrict the count to 214,000 independent restaurants, so adding bars and cafés to reach 260,000 is not supported on the slide.",
+      "evidence": [
+       {
+        "page": 4,
+        "quote": "214,000 independent restaurants in our 12 metros"
+       }
+      ],
+      "follow_up": "Where does 260,000 come from, and how does including bars and cafés affect your restaurant count source?"
+     },
+     "thoughtSignature": "EqMBCqABAVjVB3tB1cRGaS25mFUhy7JGLCrCyPfPPh/lDp5aJPdcBYpITG3Z964sExsBrjoUnTlyVtIF2Vy0Lw2HJHsTlD7WiEQS/d0gd4A4Fb/TjIWHRIY9fn33YWe0W+VKZE322bu+2idLpw82Dz02XTwLkZDWcr/IgqNIvdlYUHx6pZAhfTjnpAiEFt0+mOO8wa2ZpSGLPGmTaBKvhq59Ccaiyg=="
+    }
+   ],
+   "usage": {
+    "inputTokens": 4482,
+    "outputTokens": 121
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "investor-47adf641510149e5": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "respond",
+     "args": {
+      "reply": "Telling investors to trust you does not resolve the mathematical discrepancy on slide 4.",
+      "evidence": [
+       {
+        "quote": "$575M",
+        "page": 4
+       }
+      ],
+      "verdict": "does_not_hold",
+      "follow_up": ""
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3sbYkog8dVihqkhNhJm3mfDgFjBBQHNhs/dqXuMN+P1sYwBmDIq9HyjzCJE8gIPstBOE6EoYHqzXEHHnXlBZIBXWKhclr8ucxz0UdOn5kz3r6/JN/UnEMgpkksg2CpBRPSyXAEtbP6WGnmRyh7iYhRT1XQyE6KD4p3r0uVli4NinD9yCTUOkjkfzpb+YDCgKFC9L5OhJWTIIdeDx48="
+    }
+   ],
+   "usage": {
+    "inputTokens": 4487,
+    "outputTokens": 65
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "investor-121b536f981ac2d4": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "respond",
+     "args": {
+      "reply": "Telling investors to trust you does not resolve the mathematical discrepancy on slide 4.",
+      "evidence": [
+       {
+        "page": 4,
+        "quote": "$575M"
+       }
+      ],
+      "verdict": "does_not_hold",
+      "follow_up": "What customer or pricing data do you have to back up that estimate?"
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3sk03Z55fPEKMEQ79nRcWuUaLzeGXaEnEJ/OR3K/3xicTG+JlcxbaaJ01pkOiOrwuKuq/YHZxWmEmcsVVBskATruIlErlk080nliHDZs8g/cWkZ3a1581Bi1W9EcgwR7tGe0klootM+3FE2ycH8oU0HRWOXkC9WoRkkyazxf8thQ7O7adDuGa/xxi8uaKbUhxV/BAupGlYE6+/Kjlk="
+    }
+   ],
+   "usage": {
+    "inputTokens": 4587,
+    "outputTokens": 79
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "investor-d0a581209d19517c": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "respond",
+     "args": {
+      "follow_up": "How does updating the SAM to $475M affect your SOM of $24M and your target market share?",
+      "evidence": [
+       {
+        "quote": "$575M",
+        "page": 4
+       },
+       {
+        "page": 4,
+        "quote": "214,000 independent restaurants in our 12 metros × $2,220 annual ARPU = $575M"
+       }
+      ],
+      "verdict": "fix_slide",
+      "reply": "Fixing that typo on slide 4 to $475M corrects the arithmetic, but what does that lower SAM change about your projected market share or your SOM target?"
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3vmFOKwgLBtVYzFN7zGL3RG3iHF9oX8cVNr5cWJHVxgjDvSRoF9FQ3KzcrZ/6zGVwwK5sawLZ0ZgwrT5wSMAJo8yskLzKgCT31FMgHn/uehMV7MYwV6v5BR90nmz4ysd2oCa3lFjdTatts85z5l7EcZ5yIRzHIoNT5tA/NIKz5WnX9Q/srLLlO59fsIfdGwsWy1dcjYRliVdX9aguE="
+    }
+   ],
+   "usage": {
+    "inputTokens": 4414,
+    "outputTokens": 146
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "investor-84dc1fe9ac3f6f1f": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "read_slide",
+     "args": {
+      "page": 10
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3v2gCNRH5n9ZttU+G2/LRiV0xwYypDF+ofzhT+e9H5/F66+TCBLPdCtJUtFk7l46c/E453/NMHD9G8Fqcpfl94hB0oCbYgfDK/mHJiwB8CciQXKy+fhZHsBkX+JnpnvN6dCoxdaUycjw/babjLVeinTgWvyORBsxGAm6QBzkkANY3xXwQteqdKBHGtdXoZc5VU67ByrYl9ez+ECZbs="
+    }
+   ],
+   "usage": {
+    "inputTokens": 4402,
+    "outputTokens": 15
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "investor-4a4b66570691dbd0": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "respond",
+     "args": {
+      "verdict": "fix_slide",
+      "reply": "Slide 10 still lists your net burn as $210K per month alongside 14 months of runway, so cutting burn to $135K in January needs to be explicitly reflected on that slide.",
+      "follow_up": "What specific headcount or operating expenses are you cutting starting in January to reach that $135K monthly burn, and how does that reduction affect your 2027 growth targets?",
+      "evidence": [
+       {
+        "page": 10,
+        "quote": "Net burn: $210K / month"
+       },
+       {
+        "page": 10,
+        "quote": "Runway: 14 months"
+       }
+      ]
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3s0FCzERZWG4oRcfG9YRifNqsHhqH/0L2CV75RvgMNYBaaHeBWLz0z8edysVfYHoV8/lRAJB2b5/0PhGaYvhDXRR4W820T2mbqRcyY7EU24cqDKfO2m24ZzoSJfZZSLA4Ieu7svc2hNfx9u2vWFcnUUfqj8fGNaSg3YLRW/HF4xUTZE4coiLF4tRqUAZwQdEdwml+cefvBxTGS1uAM="
+    }
+   ],
+   "usage": {
+    "inputTokens": 4577,
+    "outputTokens": 152
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "investor-99fdbb7a0c74238b": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "respond",
+     "args": {
+      "verdict": "does_not_hold",
+      "follow_up": "How do you reconcile calculating LTV on gross revenue when slide 8 explicitly factors in a 62% gross margin for your CAC payback calculation?",
+      "evidence": [
+       {
+        "quote": "Gross margin 62%",
+        "page": 8
+       }
+      ],
+      "reply": "Your answer relies on gross revenue while slide 8 explicitly states a 62% gross margin."
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3sgmyhzbqf4vYIqGvu3OJZY6c7DZ5h+OY/bl/+w7U/axFqWISt4bPN+ZTH2WIBL4oIrLfFAzsVqNJ9hoiVyhDoXJ5JkQ6HZCfrDSr/On7E4g1UHkzlv9phMqexT/O3idfy/ndOn5LcAgJkZboSpwpA2N+cbIMrNUISk+pM8Psi9CpGcfw4ScwrAM4x0SO1cY0OwtY54HUS7dy2o5Bg="
+    }
+   ],
+   "usage": {
+    "inputTokens": 4596,
+    "outputTokens": 99
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  }
+ }
+}

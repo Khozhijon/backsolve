@@ -55,7 +55,7 @@ describe('report text', () => {
   it('keeps what was not checked and where a finding comes from', () => {
     const md = reportMarkdown(report, 'investor');
     expect(md).toContain('## Not checked');
-    expect(md).toContain('Proven by code.');
+    expect(md).toContain('Code redid this sum from words quoted off the slides.');
     expect(originText({ origin: 'auditor', grounded: false })).toContain('Model judgement');
   });
 });

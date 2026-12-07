@@ -2,16 +2,22 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import lessonmoorUrl from '../../fixtures/decks/lessonmoor/deck.pdf?url';
 import platewrenUrl from '../../fixtures/decks/platewren/deck.pdf?url';
 import siltbeaconUrl from '../../fixtures/decks/siltbeacon/deck.pdf?url';
+import platewrenDraft2Url from '../../fixtures/versions/platewren-v2/deck.pdf?url';
 import { noLiveEngine, RecordingEngine } from '../engine/recording';
 import { browserCache, type CachedAudit, type CacheKeyParts } from '../cache/report-cache';
 import { TokenBucket } from '../orchestrator/rate-limit';
+import type { Engine } from '../engine/types';
+import type { Deck, PageText } from '../ingest/types';
+import { previousVersion, type Earlier } from '../memory/versions';
 import type { RunResult } from '../orchestrator/runner';
 import { auditDeck, type Report } from '../pipeline/pipeline';
 import { PIPELINE_VERSION } from '../version';
 import { engineChoices, type EngineChoice } from './engines';
 import { loadGolden } from './golden';
-import { loadDeckFile, loadSample, type LoadedDeck } from './load-deck';
+import { loadDeckFile, loadSample, type LoadedDeck, type Thumbs } from './load-deck';
+import type { RehearsalSetup } from './Rehearsal';
 import { ReportView } from './ReportView';
+import { loadRehearsal, SAMPLE_ANSWERS } from './sample-rehearsal';
 import { initialRunState, reduceRun, RunView, type RunState } from './RunView';
 import type { Slides } from './SlideThumbs';
 
@@ -19,13 +25,13 @@ type Phase =
   | { kind: 'idle' }
   | { kind: 'loading'; name: string }
   | { kind: 'running'; state: RunState }
-  | { kind: 'report'; report: Report; run: RunResult; fromCache: boolean; sample?: boolean; engineNote?: string; reopened?: boolean }
+  | { kind: 'report'; report: Report; run: RunResult; fromCache: boolean; sample?: boolean; engineNote?: string; reopened?: boolean; previous?: Earlier }
   | { kind: 'error'; message: string };
 
 /** Our own fictional dev decks, bundled as samples. */
 const SAMPLES = [
-  { name: 'platewren.pdf', url: platewrenUrl, company: 'Platewren', what: 'Restaurant fintech, seed round', shows: 'Numbers that do not multiply out' },
-  { name: 'siltbeacon.pdf', url: siltbeaconUrl, company: 'Siltbeacon', what: 'Farm technology', shows: 'A hidden message to AI reviewers' },
+  { name: 'platewren.pdf', url: platewrenUrl, company: 'Platewren', what: 'Restaurant fintech, seed round', shows: 'Numbers that do not multiply out', focus: 'bottom_up_market' },
+  { name: 'siltbeacon.pdf', url: siltbeaconUrl, company: 'Siltbeacon', what: 'Farm technology', shows: 'A hidden message to AI reviewers', focus: 'hidden_text' },
   { name: 'lessonmoor.pdf', url: lessonmoorUrl, company: 'Lessonmoor', what: 'Education software', shows: 'A deck that checks out' },
 ];
 
@@ -34,6 +40,9 @@ const REPO = 'https://github.com/Khozhijon/backsolve';
 /** One limiter for the whole tab, so two audits in a row share the quota. */
 const limiter = new TokenBucket();
 const cache = browserCache();
+
+/** Dev server only: keeps each live answer for a sample, so it can be replayed in the built app. */
+const recordSample = (run: string, slug: string) => (key: string, response: unknown) => void fetch(`/__eval/record?set=dev&run=${run}&slug=${slug}`, { method: 'POST', body: JSON.stringify({ key, response }) });
 
 function Logo() {
   return (
@@ -53,8 +62,14 @@ export function App() {
   const abort = useRef<AbortController | null>(null);
   /** True while a recording is replayed: it makes no call, so nothing paces it. */
   const replaying = useRef(false);
+  /** Counts decks read, so a slow render of an earlier one is ignored. */
+  const reading = useRef(0);
   /** Thumbnails of the deck read last; shown only on a report for the same file (same SHA-256). */
   const [slides, setSlides] = useState<Slides | undefined>();
+  /** Slide text of the deck read last, with its file hash. */
+  const [text, setText] = useState<{ sha256: string; pages: PageText[] } | undefined>();
+  /** Slug of the sample on screen, and what its rehearsal has recorded. */
+  const sampleSlug = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     void cache.recent().then(setRecent);
@@ -73,16 +88,26 @@ export function App() {
     if (phase.kind === 'running' || phase.kind === 'report') window.scrollTo(0, 0);
   }, [phase.kind]);
 
-  /** `sample`: the id of a bundled sample deck; when a recording of real answers exists for it, it is replayed instead of calling the model. */
-  async function start(load: () => Promise<LoadedDeck>, name: string, sample?: string) {
+  /**
+   * `sample`: the id of a bundled sample deck; when a recording of real answers exists for it, it is replayed instead of calling the model.
+   * `before`: the audit this deck is the next draft of, when the app knows it.
+   */
+  async function start(load: (onSlide: (deck: Deck, thumbs: Thumbs) => void) => Promise<LoadedDeck>, name: string, sample?: string, before?: Earlier) {
     if (!engine) return;
     setPhase({ kind: 'loading', name });
     try {
-      const { deck, images, thumbs } = await load();
       setSlides(undefined);
-      void thumbs.then((t) => setSlides({ deck, thumbs: t }));
+      const mine = ++reading.current;
+      const { deck, images } = await load((d, thumbs) => {
+        // A slide from a deck that has since been replaced is not shown.
+        if (mine === reading.current) setSlides({ deck: d, thumbs });
+      });
+      setText({ sha256: deck.sha256, pages: deck.pages });
+      sampleSlug.current = sample;
       const golden = sample ? await loadGolden(sample) : undefined;
-      const eng = golden ? new RecordingEngine(noLiveEngine('firebase', golden.model), golden.recording) : await engine.create();
+      let eng: Engine = golden ? new RecordingEngine(noLiveEngine('firebase', golden.model), golden.recording) : await engine.create();
+      // On the dev server, a sample with no recording yet is audited live and its answers are kept for one.
+      if (sample && !golden && import.meta.env.DEV && engine.id.startsWith('firebase')) eng = new RecordingEngine(eng, {}, recordSample(`sample-${PIPELINE_VERSION.replaceAll('.', '')}`, sample));
       const note = golden ? `Sample report: real ${golden.model} answers recorded on ${golden.recordedAt.slice(0, 10)}, replayed without a live call. Upload your own deck for a live audit.` : engine.note;
       const isSample = golden !== undefined;
       // A replay uses the year it was recorded in: the year is part of the requests, and judging runs into 2027.
@@ -90,7 +115,7 @@ export function App() {
       const parts: CacheKeyParts = { sha256: deck.sha256, engine: golden ? `replay:${eng.id}` : eng.id, model: eng.model, pipelineVersion: PIPELINE_VERSION, opts };
       const hit = await cache.get(parts);
       if (hit) {
-        setPhase({ kind: 'report', report: hit.report, run: hit.run, fromCache: true, sample: isSample, engineNote: note });
+        setPhase({ kind: 'report', report: hit.report, run: hit.run, fromCache: true, sample: isSample, engineNote: note, ...(before ? { previous: before } : {}) });
         return;
       }
       let state = initialRunState(deck.name, deck.pageCount, golden ? `Recording (${golden.model})` : engine.label, Date.now());
@@ -111,15 +136,51 @@ export function App() {
         return;
       }
       await cache.put(parts, report, run);
-      setPhase({ kind: 'report', report, run, fromCache: false, sample: isSample, engineNote: note });
+      setPhase({ kind: 'report', report, run, fromCache: false, sample: isSample, engineNote: note, ...(before ? { previous: before } : {}) });
     } catch (err) {
       setPhase({ kind: 'error', message: err instanceof Error ? err.message : String(err) });
     }
   }
 
   const onFile = (file: File | undefined) => {
-    if (file) void start(() => loadDeckFile(file), file.name);
+    if (file) void start((onSlide) => loadDeckFile(file, onSlide), file.name);
   };
+
+  /** Who answers a rehearsal: the recording for a sample answer, the live model for anything else. */
+  const rehearsalFor = (isSample: boolean): RehearsalSetup | undefined => {
+    const chosen = engine;
+    if (!chosen) return undefined;
+    const slug = isSample ? sampleSlug.current : undefined;
+    const answers = slug ? (SAMPLE_ANSWERS[slug] ?? []) : [];
+    return {
+      engine: async () => {
+        let live: Promise<Engine> | undefined;
+        const lazy: Engine = { id: 'firebase', model: chosen.id, generate: async (req, signal) => (await (live ??= chosen.create())).generate(req, signal) };
+        const recorded = slug ? await loadRehearsal(slug) : undefined;
+        if (!slug) return chosen.create();
+        const keep = import.meta.env.DEV ? recordSample(`rehearsal-${PIPELINE_VERSION.replaceAll('.', '')}`, slug) : undefined;
+        return new RecordingEngine(lazy, { ...(recorded?.recording ?? {}) }, keep);
+      },
+      limiter,
+      // A second-turn answer is recorded after the first suggestion only, so it is offered only after that one.
+      suggestions: (problem, said) => {
+        const forProblem = answers.filter((a) => a.problem === problem);
+        if (said.length > 0 && said[0] !== forProblem.find((a) => a.turn === 0)?.answer) return [];
+        return forProblem.filter((a) => a.turn === said.length).map((a) => a.answer);
+      },
+      note: 'Your answer and these slides go to Gemini.',
+      ...(slug ? { chipsNote: 'The suggested answers replay real model replies. Your own words go to Gemini, live.' } : {}),
+    };
+  };
+
+  const previousOf = (report: Report): Earlier | undefined => previousVersion(report, recent);
+  const rehearsal = phase.kind === 'report' ? rehearsalFor(phase.sample === true) : undefined;
+  const previous = phase.kind !== 'report' ? undefined : (phase.previous ?? (phase.sample ? undefined : previousOf(phase.report)));
+  const nextDraft =
+    phase.kind === 'report' && phase.sample && phase.report.deck.name === 'platewren.pdf'
+      ? () => void start((onSlide) => loadSample(platewrenDraft2Url, 'platewren-v2.pdf', onSlide), 'platewren-v2.pdf', 'platewren-v2', { report: phase.report, savedAt: Date.now(), sample: true })
+      : undefined;
+  const focus = phase.kind === 'report' && phase.sample ? SAMPLES.find((s) => s.name === phase.report.deck.name)?.focus : undefined;
 
   const home = phase.kind === 'idle' || phase.kind === 'error' || phase.kind === 'loading';
 
@@ -152,7 +213,7 @@ export function App() {
           <section class="hero">
             <div class="hero-text">
               <h1>Find the math mistakes in a pitch deck before an investor does.</h1>
-              <p class="lead">Upload the PDF. AI agents read its numbers and quote each one from its slide, code redoes the math, and you get what does not add up and the question you will be asked about it.</p>
+              <p class="lead">Upload the PDF. AI agents read its numbers, code redoes the math, and you get what does not add up. Then rehearse: answer the investor’s question and get pressed on it, with every figure checked against your slides.</p>
               {!engine ? (
                 <p class="note">The live model is being connected. Audits open here as soon as it is.</p>
               ) : (
@@ -166,7 +227,7 @@ export function App() {
                 >
                   <input type="file" accept="application/pdf,.pdf" aria-label="Choose a pitch deck PDF" onChange={(e) => onFile((e.target as HTMLInputElement).files?.[0])} />
                   <span class="btn big">{phase.kind === 'loading' ? `Reading ${phase.name}…` : 'Check my deck'}</span>
-                  <span class="muted small">or drop a PDF here · up to 30 slides · read in your browser</span>
+                  <span class="muted small">or drop a PDF here · up to 30 slides · slide text goes to Google’s Gemini, so no confidential decks on this free version</span>
                 </label>
               )}
               {phase.kind === 'error' && (
@@ -203,7 +264,7 @@ export function App() {
               <p class="muted small">Three fictional companies. Opens in seconds.</p>
               <div class="sample-grid">
                 {SAMPLES.map((s) => (
-                  <button key={s.name} type="button" class="sample" data-sample={s.name.replace('.pdf', '')} disabled={phase.kind === 'loading'} onClick={() => void start(() => loadSample(s.url, s.name), s.name, s.name.replace('.pdf', ''))}>
+                  <button key={s.name} type="button" class="sample" data-sample={s.name.replace('.pdf', '')} disabled={phase.kind === 'loading'} onClick={() => void start((onSlide) => loadSample(s.url, s.name, onSlide), s.name, s.name.replace('.pdf', ''))}>
                     <strong>{s.shows}</strong>
                     <span class="muted small">
                       {s.company} · {s.what}
@@ -227,8 +288,8 @@ export function App() {
                 <p>Market size, growth, unit economics, runway and use of funds are recomputed by code, then compared across slides.</p>
               </li>
               <li>
-                <strong>You get the hard questions</strong>
-                <p>Each problem comes with the slide marked up, what the deck's own numbers imply, and a fix.</p>
+                <strong>You rehearse the hard questions</strong>
+                <p>Answer each one. An investor agent presses you, using your slides and the same calculators. Fix the deck, load it again, and see what is solved.</p>
               </li>
             </ol>
           </section>
@@ -271,6 +332,11 @@ export function App() {
           reopened={phase.reopened === true}
           {...(phase.engineNote ? { engineNote: phase.engineNote } : {})}
           {...(slides && slides.deck.sha256 === phase.report.deck.sha256 ? { slides } : {})}
+          {...(text && text.sha256 === phase.report.deck.sha256 ? { pages: text.pages } : {})}
+          {...(rehearsal ? { rehearsal } : {})}
+          {...(previous ? { previous } : {})}
+          {...(focus ? { focus } : {})}
+          {...(nextDraft ? { onNextDraft: nextDraft } : {})}
           onBack={() => setPhase({ kind: 'idle' })} />
       )}
 

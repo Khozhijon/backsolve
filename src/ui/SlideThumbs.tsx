@@ -58,7 +58,14 @@ export function FindingSlides({ finding, claims, slides, children }: { finding: 
   const pages = [...new Set([...finding.pages, ...boxes.keys()])].sort((a, b) => a - b).filter((n) => slides.thumbs.has(n));
   // Open on a slide that has something marked, not merely the first one cited.
   const current = picked !== undefined && pages.includes(picked) ? picked : (pages.find((n) => boxes.has(n)) ?? pages[0]);
-  if (current === undefined) return <div class="proofrow">{children}</div>;
+  if (current === undefined) {
+    return (
+      <div class="proofrow">
+        {finding.pages.length > 0 && <div class="slide-wait">Drawing the slide…</div>}
+        {children}
+      </div>
+    );
+  }
 
   const page = slides.deck.pages[current - 1]!;
   const marks = boxes.get(current) ?? [];

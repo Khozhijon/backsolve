@@ -1,3 +1,4 @@
+import { OUTCOME_WORDS } from '../agents/investor';
 import type { Report } from '../pipeline/pipeline';
 import type { Finding, Severity } from '../schema/finding';
 import { fmtPages, plural } from './format';
@@ -36,7 +37,7 @@ export type Audience = 'investor' | 'founder';
 
 /** Where a finding comes from, in words a reader can weigh. */
 export function originText(f: Pick<Finding, 'origin' | 'grounded' | 'tool'>): string {
-  if (f.origin === 'rules' || f.origin === 'consistency') return f.grounded ? 'Proven by code.' : 'Computed by code from numbers the model read off a slide picture; check them by eye.';
+  if (f.origin === 'rules' || f.origin === 'consistency') return f.grounded ? 'Code redid this sum from words quoted off the slides. It cannot know whether two figures were meant to share a date or a scope.' : 'Computed by code from numbers the model read off a slide picture; check them by eye.';
   if (f.origin === 'hidden_text') return 'Found by the hidden-text check.';
   if (f.grounded) return 'Model-found, recomputed by code from quoted numbers.';
   return f.tool ? 'Model-found; a calculator ran, but not only on numbers quoted from the slides.' : 'Model judgement; no calculator proves it.';
@@ -48,7 +49,12 @@ export function questionList(report: Pick<Report, 'questions'>, audience: Audien
 }
 
 /** The whole report as Markdown: something a founder can keep or send. */
-export function reportMarkdown(report: Report, audience: Audience): string {
+export function reportMarkdown(
+  report: Report,
+  audience: Audience,
+  aside: { title: string; reason: string }[] = [],
+  rehearsed: { title: string; turn: { answer: string; reply: string; outcome: keyof typeof OUTCOME_WORDS } }[] = [],
+): string {
   const v = verdictOf(report);
   const out = [`# Backsolve report: ${report.deck.name}`, '', `**${v.title}.** ${v.detail}`, ''];
   for (const f of report.findings) {
@@ -57,6 +63,8 @@ export function reportMarkdown(report: Report, audience: Audience): string {
       out.push(audience === 'investor' ? `**Investor will ask:** ${q.question}` : `**How to fix it:** ${q.fix}`, '');
     }
   }
+  if (rehearsed.length > 0) out.push('## Your rehearsal', '', ...rehearsed.map((r) => `- **${r.title}** · you: “${r.turn.answer}” · ${OUTCOME_WORDS[r.turn.outcome]}: ${r.turn.reply}`), '');
+  if (aside.length > 0) out.push('## Set aside by you', '', ...aside.map((a) => `- ${a.title}: ${a.reason}`), '');
   if (report.notChecked.length > 0) out.push('## Not checked', '', ...report.notChecked.map((n) => `- ${n}`), '');
   out.push('---', '', `Backsolve checks whether a deck agrees with itself, not whether its market data is true. Model: ${report.model}. Pipeline ${report.pipelineVersion}.`, '');
   return out.join('\n');

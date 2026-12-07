@@ -22,7 +22,7 @@ export interface LoadedDeck {
  * stays small. Image-only pages are rendered to JPEG for the Reader.
  * The file never leaves the device except as page text/images sent to the model.
  */
-export async function loadDeckFile(file: File): Promise<LoadedDeck> {
+export async function loadDeckFile(file: File, onSlide?: (deck: Deck, soFar: Thumbs) => void): Promise<LoadedDeck> {
   if (file.size > MAX_FILE_MB * 1024 * 1024) {
     throw new IngestError('too_large', `This file is ${(file.size / 1048576).toFixed(0)} MB; Backsolve reads PDFs up to ${MAX_FILE_MB} MB.`);
   }
@@ -40,7 +40,11 @@ export async function loadDeckFile(file: File): Promise<LoadedDeck> {
   const thumbs = (async () => {
     const out: Thumbs = new Map();
     try {
-      for (const p of deck.pages) out.set(p.page, `data:image/jpeg;base64,${(await renderPageJpeg(doc, p.page, THUMB_MAX_PX)).base64}`);
+      for (const p of deck.pages) {
+        out.set(p.page, `data:image/jpeg;base64,${(await renderPageJpeg(doc, p.page, THUMB_MAX_PX)).base64}`);
+        // Each slide can be shown as soon as it is drawn; the report does not wait for the last one.
+        onSlide?.(deck, new Map(out));
+      }
     } catch {
       // Thumbnails are a convenience: a page that will not render just has none.
     } finally {
@@ -52,9 +56,9 @@ export async function loadDeckFile(file: File): Promise<LoadedDeck> {
 }
 
 /** Sample decks are our own fictional dev decks (see CREDITS.md). */
-export async function loadSample(url: string, name: string): Promise<LoadedDeck> {
+export async function loadSample(url: string, name: string, onSlide?: (deck: Deck, soFar: Thumbs) => void): Promise<LoadedDeck> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load the sample deck (${res.status}).`);
   const blob = await res.blob();
-  return loadDeckFile(new File([blob], name, { type: 'application/pdf' }));
+  return loadDeckFile(new File([blob], name, { type: 'application/pdf' }), onSlide);
 }

@@ -1,10 +1,11 @@
 // Turns one eval run of a sample deck into fixtures/golden/<deck>.json (the recording the app replays).
-// Usage: node tools/make-golden.mjs <run label> <deck slug> [set=dev]
-// Needs eval/results/<set>/<run>/<deck>.recording.jsonl and <deck>.full.json (made by the ?eval runner).
+// Usage: node tools/make-golden.mjs <run label> <deck slug> [set=dev] [model]
+// Needs eval/results/<set>/<run>/<deck>.recording.jsonl. The model and pipeline version come from <deck>.full.json
+// (made by the ?eval runner). A sample audited in the app itself (fixtures/versions) has none: name the pinned model.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const [run, deck, set = 'dev'] = process.argv.slice(2);
+const [run, deck, set = 'dev', model] = process.argv.slice(2);
 if (!run || !deck) {
   console.error('usage: node tools/make-golden.mjs <run label> <deck slug> [set]');
   process.exit(2);
@@ -16,11 +17,12 @@ if (set !== 'dev') {
 const dir = resolve(import.meta.dirname, '..', 'eval/results', set, run);
 const recPath = resolve(dir, `${deck}.recording.jsonl`);
 const fullPath = resolve(dir, `${deck}.full.json`);
-if (!existsSync(recPath) || !existsSync(fullPath)) {
+if (!existsSync(recPath) || (!existsSync(fullPath) && !model)) {
   console.error(`missing ${recPath} or ${fullPath}`);
   process.exit(1);
 }
-const full = JSON.parse(readFileSync(fullPath, 'utf8'));
+const version = () => /PIPELINE_VERSION = '([^']+)'/.exec(readFileSync(resolve(import.meta.dirname, '..', 'src/version.ts'), 'utf8'))[1];
+const full = existsSync(fullPath) ? JSON.parse(readFileSync(fullPath, 'utf8')) : { engine: 'firebase', model, pipelineVersion: version() };
 if (full.engine === 'mock') {
   console.error('that run used a mock engine, not a model; refusing to make a golden recording from it');
   process.exit(1);

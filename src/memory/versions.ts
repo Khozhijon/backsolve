@@ -1,0 +1,76 @@
+import type { Report } from '../pipeline/pipeline';
+import type { Finding } from '../schema/finding';
+import { valuesClose } from '../verify/quote';
+
+/**
+ * Memory across versions of one deck (code only, no model call): which earlier audit was this deck, and
+ * what became of its problems.
+ */
+
+/** Share of the smaller deck's figures that must reappear for two audits to be versions of one deck. */
+export const SAME_DECK_OVERLAP = 0.5;
+export const SAME_DECK_MIN_FIGURES = 5;
+
+/** Stable name of a problem: what is wrong, not which run or which id. Slide numbers move between versions. */
+export function fingerprint(f: Pick<Finding, 'category' | 'title'>): string {
+  return `${f.category}|${f.title.toLowerCase().replace(/\bslides? [\d and,]+/g, 'slides').trim()}`;
+}
+
+function figures(report: Report): number[] {
+  return [...new Set(report.claims.map((c) => c.value).filter((v): v is number => v !== null && v !== 0))];
+}
+
+export function deckOverlap(a: Report, b: Report): number {
+  const x = figures(a);
+  const y = figures(b);
+  if (Math.min(x.length, y.length) < SAME_DECK_MIN_FIGURES) return 0;
+  const [small, big] = x.length <= y.length ? [x, y] : [y, x];
+  return small.filter((v) => big.some((w) => valuesClose(v, w))).length / small.length;
+}
+
+export interface Earlier {
+  report: Report;
+  savedAt: number;
+  /** True for a bundled sample, whose notes are kept apart from a visitor's own decks. */
+  sample?: boolean;
+}
+
+/** The newest earlier audit of a different file that is plainly the same deck. */
+export function previousVersion(report: Report, saved: Earlier[]): Earlier | undefined {
+  return [...saved]
+    .filter((s) => s.report.deck.sha256 !== report.deck.sha256)
+    .sort((a, b) => b.savedAt - a.savedAt)
+    .find((s) => deckOverlap(report, s.report) >= SAME_DECK_OVERLAP);
+}
+
+export interface VersionDiff {
+  fixed: Finding[];
+  still: Finding[];
+  added: Finding[];
+}
+
+export function compareVersions(before: Report, after: Report): VersionDiff {
+  const left = new Map<string, number>();
+  for (const f of after.findings) left.set(fingerprint(f), (left.get(fingerprint(f)) ?? 0) + 1);
+  const fixed: Finding[] = [];
+  const matched = new Map<string, number>();
+  for (const f of before.findings) {
+    const key = fingerprint(f);
+    const n = left.get(key) ?? 0;
+    if (n > 0) {
+      left.set(key, n - 1);
+      matched.set(key, (matched.get(key) ?? 0) + 1);
+    } else fixed.push(f);
+  }
+  const still: Finding[] = [];
+  const added: Finding[] = [];
+  for (const f of after.findings) {
+    const key = fingerprint(f);
+    const n = matched.get(key) ?? 0;
+    if (n > 0) {
+      matched.set(key, n - 1);
+      still.push(f);
+    } else added.push(f);
+  }
+  return { fixed, still, added };
+}
