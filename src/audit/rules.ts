@@ -329,7 +329,7 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
       severity: 'high',
       origin: 'consistency',
       verdict: 'inconsistent',
-      title: `${c.metric.toUpperCase()} differs across slides`,
+      title: `Slides disagree on ${metricName(c.metric)}`,
       explanation: c.explanation,
       claimIds: c.claimIds,
       pages: c.pages,
@@ -359,6 +359,15 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   }
 
   return { findings, passed, ambiguous: [...pick.ambiguous], runs };
+}
+
+const ACRONYMS = new Set(['arr', 'mrr', 'tam', 'sam', 'som', 'cac', 'ltv', 'arpu', 'acv']);
+/** A metric key in words: "runway_months" → "runway months", "arr" → "ARR". */
+export function metricName(key: string): string {
+  return key
+    .split('_')
+    .map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w))
+    .join(' ');
 }
 
 function titleFor(r: ToolRun): string {
