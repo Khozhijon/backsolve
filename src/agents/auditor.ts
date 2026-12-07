@@ -153,6 +153,12 @@ export function isGrounded(log: ToolCallLog, cited: VerifiedClaim[]): boolean {
   return figures.length > 0 && figures.every((x) => allowed.some((a) => valuesClose(a, x)));
 }
 
+/** The model sometimes adds up things that are not parts of one whole (four quarters' revenue as "shares"). */
+export function notShares(r: { tool: string; result: unknown }): boolean {
+  const sum = (r.result as { sum?: number } | undefined)?.sum;
+  return r.tool === 'share_sum' && sum !== undefined && (sum > 1.5 || sum < 0.5);
+}
+
 /** Categories that are pure arithmetic: a calculator exists, so a finding without one of its results is dropped. */
 const CALCULATED: ReadonlySet<string> = new Set(['arithmetic', 'unit_economics', 'runway', 'share_sum', 'bottom_up_market', 'growth', 'market_funnel']);
 
@@ -194,7 +200,7 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
         dropped.push({ submitted: raw, reason: 'tool_says_consistent' });
         continue;
       }
-      if (r.verdict === 'unverifiable') {
+      if (r.verdict === 'unverifiable' || notShares(r)) {
         dropped.push({ submitted: raw, reason: 'tool_unverifiable' });
         continue;
       }

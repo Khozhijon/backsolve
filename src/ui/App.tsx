@@ -220,7 +220,7 @@ export function App() {
             <ol>
               <li>
                 <strong>Numbers are traced</strong>
-                <p>An AI agent lists each figure with the words it came from. Code checks the words really are on that slide.</p>
+                <p>An AI agent lists the figures it finds with the words they came from. Code checks the words really are on that slide.</p>
               </li>
               <li>
                 <strong>The math is redone</strong>

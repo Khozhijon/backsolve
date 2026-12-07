@@ -15,7 +15,10 @@ function download(name: string, text: string, type: string) {
   URL.revokeObjectURL(a.href);
 }
 
-/** What the deck states next to what its own numbers give. */
+/** Cards where the second figure is what the claim would require, not what the deck's numbers produce. */
+const NEEDED = /^implied_(?:rate|annual_spend|churn_monthly|churn_annual|monthly_burn|conversion|cagr)$/;
+
+/** What the deck states next to what its own numbers give, or what its claim would need. */
 function Compare({ implied }: { implied: Finding['implied'] }) {
   return (
     <div class="compare">
@@ -30,7 +33,7 @@ function Compare({ implied }: { implied: Finding['implied'] }) {
               </div>
             )}
             <div class="own">
-              <dt>Its own math</dt>
+              <dt>{NEEDED.test(i.key) ? 'Claim needs' : 'Its own math'}</dt>
               <dd>{fmtImplied(i, i.value)}</dd>
             </div>
           </dl>

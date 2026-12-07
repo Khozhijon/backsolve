@@ -16,7 +16,7 @@ Short records of the choices that shape Backsolve. Each says what was decided, w
 
 **Why.** Decks stay on the user's machine except for the slide text and images sent to the model. Nothing to host, nothing that stores decks, no server bottleneck: each visitor's browser is its own worker.
 
-**Cost.** All visitors share one model quota. A shared token-bucket limiter (`src/orchestrator/rate-limit.ts`) paces calls, a 429 pauses every caller, and finished reports are cached by deck hash so a repeat costs no calls. The orchestrator is plain TypeScript with the engine injected, so it can move into a queue worker unchanged if that ever becomes necessary.
+**Cost.** All visitors share one model quota. A token-bucket limiter in each browser tab (`src/orchestrator/rate-limit.ts`) paces that tab's calls (it knows nothing of other visitors), a 429 pauses every caller in the tab, and finished reports are cached by deck hash so a repeat costs no calls. The orchestrator is plain TypeScript with the engine injected, so it can move into a queue worker unchanged if that ever becomes necessary.
 
 ## 3. Every claim is grounded twice: quote and value
 

@@ -59,7 +59,7 @@ export function reduceRun(s: RunState, e: RunEvent): RunState {
 
 /** The four workers a person can follow; each covers one or more pipeline steps. */
 export const STAGES = [
-  { name: 'Reader', kind: 'AI agent', does: 'Lists every number with the exact words it came from', steps: ['reader'], agent: 'reader' },
+  { name: 'Reader', kind: 'AI agent', does: 'Lists the numbers it finds, each with the exact words it came from', steps: ['reader'], agent: 'reader' },
   { name: 'Checker', kind: 'Code', does: 'Confirms each quote is on its slide, then redoes the math', steps: ['hidden_text', 'verify', 'rules'], agent: '' },
   { name: 'Auditor', kind: 'AI agent', does: 'Looks for what the checks missed, using the calculators', steps: ['auditor'], agent: 'auditor' },
   { name: 'Skeptic', kind: 'AI agent', does: 'Argues against the model’s findings, then writes the questions', steps: ['merge', 'skeptic', 'report'], agent: 'skeptic' },

@@ -14,6 +14,7 @@
 
 ## What it does
 
+- **Knows where its market check stops.** A market size is recomputed exactly only when the slide writes the sum out ("214,000 × $2,220 = $575M"); otherwise only a gap of 3× or more is reported.
 - **Traces each number it uses.** The Reader agent returns each figure with the verbatim quote it came from. It does not catch every figure on a slide: the report says how many it read. Code checks the quote is on that slide and the number is in the quote. Anything else is rejected and shown as rejected, never used.
 - **Recomputes instead of trusting.** Growth rates, market funnels, bottom-up market size, LTV and LTV:CAC, CAC payback, runway, MRR × 12 vs ARR, users × conversion × price, use-of-funds sums and projection shape are 8 deterministic calculators. The model only decides which numbers go together. A multiplication a slide writes out itself is recomputed straight from the slide text.
 - **Backsolves.** Every check also returns what the deck's own numbers imply. Examples: "the claimed 6.4× LTV:CAC needs 1.6 % monthly churn, the deck says 2.5 %"; "14 months of runway needs $136K burn, the deck says $210K".

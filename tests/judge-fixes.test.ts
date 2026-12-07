@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { notShares, type ToolCallLog } from '../src/agents/auditor';
 import { parseChallenges, parseSkepticOutput } from '../src/agents/skeptic';
+import { describeCall } from '../src/pipeline/pipeline';
+import { bottomUpMarket, shareSum } from '../src/tools/calculators';
 import { hasAttribution } from '../src/audit/rules';
 import { capVisual } from '../src/audit/severity';
 import type { Finding } from '../src/schema/finding';
@@ -142,5 +145,17 @@ describe('shares written in words', () => {
     expect(valueInText(25, 'percent', 'Only 1 in 4 parents could name a way')).toBe(true);
     expect(valueInText(33, 'percent', 'spend about a third of their week')).toBe(true);
     expect(valueInText(40, 'percent', 'Only 1 in 4 parents')).toBe(false);
+  });
+});
+
+describe('calculator calls the model should not be believed on', () => {
+  const call = (result: ReturnType<typeof shareSum>) => ({ id: 0, name: result.tool, args: {}, outcome: { ok: true as const, result } }) as ToolCallLog;
+  it('ignores a "share sum" of things that are not shares, and keeps a real 105%', () => {
+    expect(notShares(shareSum({ label: 'Quarterly revenue', parts: [0.53, 0.66, 0.83, 0.98] }))).toBe(true);
+    expect(notShares(shareSum({ label: 'Use of funds', parts: [0.45, 0.3, 0.15, 0.15] }))).toBe(false);
+  });
+  it('does not call a 21% gap "consistent" in the log', () => {
+    const r = bottomUpMarket({ customers: 214_000, price: 2220, perYear: 1, claimedMarket: 575_000_000 });
+    expect(describeCall(call(r)).verdict).toBe('not flagged');
   });
 });

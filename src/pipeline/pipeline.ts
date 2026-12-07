@@ -1,4 +1,5 @@
-import { runAuditor, type AuditorOutput } from '../agents/auditor';
+import { notShares, runAuditor, type AuditorOutput, type ToolCallLog } from '../agents/auditor';
+import { BOTTOM_UP_MAX_GAP, fmtPct, REL_TOLERANCE } from '../tools/calculators';
 import { runReader, type ReaderOutput } from '../agents/reader';
 import { runSkeptic, type Question, type SkepticOutput } from '../agents/skeptic';
 import { runRules, type RulesOutput, type ToolRun } from '../audit/rules';
@@ -58,6 +59,17 @@ export interface AgentLog {
   toolCalls: { id: number; name: string; args: Record<string, unknown>; verdict: string; explanation: string }[];
   turnedDown: { title: string; reason: string }[];
   challengesRefused: number;
+}
+
+/** A calculator result in words a reader will not mistake: "consistent" within a wide tolerance says so. */
+export function describeCall(c: ToolCallLog): { verdict: string; explanation: string } {
+  if (!c.outcome.ok) return { verdict: 'error', explanation: c.outcome.error };
+  const r = c.outcome.result;
+  if (notShares(r)) return { verdict: 'ignored', explanation: 'These parts are far from one whole, so they are probably not shares of anything. Code takes no finding from this call.' };
+  if (r.tool === 'bottom_up_market' && r.verdict === 'consistent' && (r.gap ?? 0) > REL_TOLERANCE) {
+    return { verdict: 'not flagged', explanation: `The two figures are ${fmtPct(r.gap!)} apart. When a slide does not write the sum out, only a gap of ${BOTTOM_UP_MAX_GAP}× or more counts, so this call proves nothing either way.` };
+  }
+  return { verdict: r.verdict, explanation: r.explanation };
 }
 
 export interface PipelineContext {
@@ -209,13 +221,7 @@ function buildReport(ctx: PipelineContext): Report {
   const findings = ctx.findings.filter((f) => !challenges.has(f.id));
   const setAside = ctx.findings.flatMap((f) => (challenges.has(f.id) ? [{ finding: f, quote: challenges.get(f.id)!.quote, reason: challenges.get(f.id)!.reason }] : []));
   const agentLog = {
-    toolCalls: (ctx.auditor?.toolCalls ?? []).map((c) => ({
-      id: c.id,
-      name: c.name,
-      args: c.args,
-      verdict: c.outcome.ok ? c.outcome.result.verdict : 'error',
-      explanation: c.outcome.ok ? c.outcome.result.explanation : c.outcome.error,
-    })),
+    toolCalls: (ctx.auditor?.toolCalls ?? []).map((c) => ({ id: c.id, name: c.name, args: c.args, ...describeCall(c) })),
     turnedDown: (ctx.auditor?.dropped ?? []).map((d) => ({ title: String((d.submitted as { title?: unknown } | null)?.title ?? '(unreadable)'), reason: d.reason })),
     challengesRefused: ctx.skeptic?.challengesRefused ?? 0,
   };
