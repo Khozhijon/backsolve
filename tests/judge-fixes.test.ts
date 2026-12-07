@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { mapGeminiError } from '../src/engine/firebase';
 import { EngineError } from '../src/engine/types';
 import { DEFAULT_RETRY, withRetry } from '../src/orchestrator/retry';
 import { ltvCacRatio, revenueMath, marketFunnel, unitEconomics } from '../src/tools/calculators';
@@ -72,5 +73,13 @@ describe('a rate limit with no wait named', () => {
     );
     expect(out.value).toBe('ok');
     expect(waits).toEqual([15_000, 30_000, 30_000]);
+  });
+});
+
+describe('an overloaded model answering 429', () => {
+  it('counts as a server error, so the chain can move to another model', () => {
+    const err = { message: '[429] Gemini Developer API is overloaded. Please try again later.', customErrorData: { status: 429, errorDetails: [{ reason: 'GEMINI_DEVELOPER_OVERLOADED' }] } };
+    expect(mapGeminiError(err).kind).toBe('server');
+    expect(mapGeminiError({ message: 'slow down', customErrorData: { status: 429 } }).kind).toBe('rate_limit');
   });
 });

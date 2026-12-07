@@ -190,6 +190,11 @@ export function mapGeminiError(err: unknown, signal?: AbortSignal): EngineError 
   if (e.code === 'api-not-enabled' || /api.*not.*enabled|has not been used in project|SERVICE_DISABLED/i.test(message)) {
     return new EngineError('auth', 'Firebase AI Logic is not enabled for this project. Enable the Gemini Developer API in the Firebase console.', opts());
   }
+  // The same 429 also means the model itself is full ("GEMINI_DEVELOPER_OVERLOADED"). Waiting for our own limit
+  // does not help then; as a server error the fallback chain moves on to another model.
+  if (status === 429 && /overloaded/i.test(`${JSON.stringify(details ?? [])} ${message}`)) {
+    return new EngineError('server', 'Gemini is overloaded right now.', opts(parseRetryDelayMs(details, message)));
+  }
   if (status === 429) {
     if (mentionsDailyQuota(details, message)) return new EngineError('quota', 'The free daily quota for Gemini is used up. Try again tomorrow, or open a sample from the recent audits.', opts());
     return new EngineError('rate_limit', 'Gemini rate limit reached; waiting before the next call.', opts(parseRetryDelayMs(details, message)));
