@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { parseChallenges, parseSkepticOutput } from '../src/agents/skeptic';
+import { hasAttribution } from '../src/audit/rules';
+import { capVisual } from '../src/audit/severity';
+import type { Finding } from '../src/schema/finding';
 import { mapGeminiError } from '../src/engine/firebase';
 import { EngineError } from '../src/engine/types';
 import { DEFAULT_RETRY, withRetry } from '../src/orchestrator/retry';
 import { ltvCacRatio, revenueMath, marketFunnel, unitEconomics } from '../src/tools/calculators';
 import { parseWrittenChain } from '../src/verify/equation';
 import { findConflicts } from '../src/verify/consistency';
-import { locateTableCell, verifyClaim } from '../src/verify/quote';
+import { locateTableCell, valueInText, verifyClaim } from '../src/verify/quote';
 import type { VerifiedClaim } from '../src/schema/claim';
 import type { Claim } from '../src/schema/claim';
 
@@ -97,5 +101,46 @@ describe('numbers in a team bio', () => {
   it('still compare team size, which the team slide does state', () => {
     const [c] = findConflicts([said('a', 2, 'traction', 'headcount', 12), said('b', 11, 'team', 'headcount', 19)]);
     expect(c?.explanation).toBe('Headcount is 12 on p.2 but 19 on p.11 (36.8% apart).');
+  });
+});
+
+describe('the Skeptic’s challenges are gated by code', () => {
+  const f = (id: string, over: Partial<Finding>): Finding => ({ id, category: 'cross_slide_conflict', severity: 'medium', origin: 'auditor', verdict: 'flag', title: 't', explanation: 'e', claimIds: [], pages: [1], working: [], implied: [], grounded: false, ...over });
+  const findings = [f('F1', {}), f('F2', { origin: 'rules', category: 'runway', verdict: 'inconsistent', grounded: true, tool: 'runway' }), f('F3', { origin: 'hidden_text', category: 'hidden_text' })];
+  const pages = [{ page: 1, text: 'GMV $17.3M run-rate\nNet revenue $318K a month' }] as never;
+  const say = (finding_id: string, quote: string) => ({ finding_id, quote, reason: 'These two figures measure different things.' });
+  it('accepts one that quotes the finding’s own slide and drops its question', () => {
+    const out = parseSkepticOutput(JSON.stringify({ challenges: [say('F1', 'Net revenue $318K a month')], items: [{ finding_ids: ['F1'], question: 'Which figure is right here?', fix: 'Say which.', why: 'It matters.' }] }), findings, pages);
+    expect(out.challenges.map((c) => c.findingId)).toEqual(['F1']);
+    expect(out.questions).toEqual([]);
+  });
+  it('refuses to touch code-proven math or hidden text, and refuses words that are not on the slide', () => {
+    const r = parseChallenges([say('F2', 'Net revenue $318K a month'), say('F3', 'Net revenue $318K a month'), say('F1', 'Source: a survey nobody printed'), say('F9', 'GMV $17.3M run-rate')], findings, pages);
+    expect(r).toEqual({ challenges: [], refused: 4 });
+  });
+});
+
+describe('a source printed on the slide', () => {
+  it('is seen even when the Reader leaves it out', () => {
+    expect(hasAttribution('SAM $575M\nRestaurant count: county business-license data, 2026')).toBe(true);
+    expect(hasAttribution('SAM $3.64B\nAcreage: Plainsview Land Survey 2024')).toBe(true);
+    expect(hasAttribution('Source: our own estimate')).toBe(true);
+    expect(hasAttribution('TAM $4B\nOur data platform serves 2026 farms')).toBe(false);
+  });
+});
+
+describe('findings built on numbers read off a picture', () => {
+  it('are never HIGH or called proven', () => {
+    const claims = [{ id: 'v', verification: { status: 'visual', page: 1 } }] as never;
+    const [out] = capVisual([{ id: '', severity: 'high', grounded: true, origin: 'rules', claimIds: ['v'] } as never], claims);
+    expect(out).toMatchObject({ severity: 'medium', grounded: false });
+  });
+});
+
+describe('shares written in words', () => {
+  it('match the percentage the model read', () => {
+    expect(valueInText(25, 'percent', 'Only 1 in 4 parents could name a way')).toBe(true);
+    expect(valueInText(33, 'percent', 'spend about a third of their week')).toBe(true);
+    expect(valueInText(40, 'percent', 'Only 1 in 4 parents')).toBe(false);
   });
 });

@@ -8,7 +8,7 @@
 
 ![A Backsolve report: the verdict, the list of problems, and one problem with its slide, a close-up of the numbers, what the deck's own math gives and the question an investor will ask](docs/images/report.png)
 
-> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.3.0 adds fixes found on the sample decks and has not been re-measured on that set. Details in [Evaluation](#evaluation).
+> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.0 adds fixes found on the sample decks and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
 
 > **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. The three sample decks open from recordings of real model answers, so they use no quota and make no live call.
 
@@ -33,7 +33,8 @@ Browser (static site)
  ├─ Verify        code: quote on page (exact / 80 % fuzzy) + value in quote → keep or reject
  ├─ Rules         code: every calculator whose inputs are unambiguous by metric key
  ├─ Auditor       Gemini + function calling → calculators; findings via submit_findings
- ├─ Skeptic       Gemini, structured output → question + fix per finding, must cite finding ids
+ ├─ Skeptic       Gemini, structured output → argues down model-judged findings (code decides which
+ │                may be challenged and checks the quoted words), then a question + fix per finding
  └─ Report        severity by code, coverage, not-checked list, Markdown + JSON export, per-call trace
           │
           ▼  Firebase AI Logic (App Check in monitoring mode)  →  Gemini
@@ -74,7 +75,7 @@ Because of the free-tier limit, each deck was run live **once**, and every model
 
 ### Held-out results
 
-These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0; the held-out set was not opened or run again for them, so 0.3.0 has no held-out figure (decision 14).
+These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0 and 0.4.0 (which also lets the Skeptic argue down model-judged findings); the held-out set was not opened or run again for them, so neither has a held-out figure (decision 14).
 
 Run once on **4 Dec 2026** (03:18 to 03:23 ET), at commit `167d706`, pipeline **0.2.5**, model **`gemini-3.5-flash-lite`**. This is a **lite** model. All three decks went through in one pass: 23 live calls, no retries, no fallback. Nothing was tuned after seeing them.
 
@@ -95,7 +96,7 @@ How to read this:
 
 - The false flag is **one** finding: it matches no planted item and it sits on a clean item. The full run also raised one low-severity finding that matched nothing; decision 6 does not count it.
 - Matching is by script (same page, same category family), which is lenient, so recall may be generous. The findings have not been re-read by hand and **no manual calls** were made.
-- It is one run on 19 planted issues, so one issue is about 5 points. On the dev decks, which the pipeline was tuned on, it found 10 of 13.
+- It is one run on 19 planted issues, so one issue is about 5 points. On the dev decks, which the pipeline was tuned on, 0.4.0 found 11 of 13 with no clean item flagged; one miss, an acreage conflict only the model can pair, it found in an earlier run.
 - Replayed rows reuse the recorded answers, so their calls and tokens are real but they have no latency of their own.
 
 Counts and ids, as the script prints them: [eval/results/heldout/run1-score.json](eval/results/heldout/run1-score.json). Exported reports and recorded answers: [eval/results/heldout/run1/](eval/results/heldout/run1/).

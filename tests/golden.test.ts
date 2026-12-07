@@ -33,4 +33,11 @@ describe('golden recordings (replay of real model answers)', () => {
     expect(report!.model).toBe(g.model);
     expect(engine.live).toBe(0);
   });
+
+  it('the question on the home page is the one in the Platewren recording, word for word', () => {
+    const app = readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8');
+    const shown = /<strong>An investor will ask:<\/strong> (.+)/.exec(app)![1]!.trim();
+    const recording = readFileSync(new URL('platewren.json', dir), 'utf8');
+    expect(recording).toContain(JSON.stringify(shown).slice(1, -1));
+  });
 });

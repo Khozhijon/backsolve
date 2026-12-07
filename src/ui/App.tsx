@@ -107,7 +107,7 @@ export function App() {
       });
       abort.current = null;
       if (!report) {
-        setPhase({ kind: 'error', message: run.status === 'cancelled' ? 'Audit stopped.' : 'The audit did not finish. See the steps above for what failed.' });
+        setPhase({ kind: 'error', message: run.status === 'cancelled' ? 'Audit stopped.' : 'The audit did not finish. The free model may be busy: try again in a few minutes, or open a sample deck.' });
         return;
       }
       await cache.put(parts, report, run);
@@ -191,7 +191,7 @@ export function App() {
               <p class="example-work">214,000 restaurants × $2,220 a year = $475M</p>
               {/* The question exactly as the model wrote it in the Platewren sample's recording. */}
               <p class="example-q">
-                <strong>An investor will ask:</strong> On slide 4, multiplying your 214K customers by $2,220 yields $475.08M rather than the $575M market size stated. Can you explain the gap?
+                <strong>An investor will ask:</strong> On slide 4, your SAM calculation multiplies 214K customers by a $2,220 ARPU to get $575M, but the math equals $475.08M; can you explain the discrepancy?
               </p>
               <p class="muted small">From the Platewren sample below (a fictional company).</p>
             </figure>
@@ -235,7 +235,7 @@ export function App() {
 
           <section class="proof">
             <p>
-              <strong>Tested on decks it had never seen:</strong> found 12 of 19 planted problems with 1 false alarm, on a lite model. <a href={`${REPO}#evaluation`}>How we measured it</a>
+              <strong>Tested on decks it had never seen:</strong> found 12 of 19 planted problems with 1 false alarm, on a lite model (version 0.2.5; later fixes are not measured). <a href={`${REPO}#evaluation`}>How we measured it</a>
             </p>
             {engine && <p class="muted small">{engine.note}</p>}
           </section>

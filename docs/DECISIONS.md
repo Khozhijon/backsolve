@@ -160,3 +160,13 @@ Recorded again (the Reader's answers replayed, only the changed requests asked l
 - "Deck says" is shown only for a figure that is on the deck, and a comparison card only where something disagrees.
 
 **Cost.** The measured numbers describe the previous version. A new held-out set would be needed to measure this one.
+
+## 15. The Skeptic may argue a finding down; code decides which (7 Dec, pipeline 0.4.0)
+
+A review found two false findings on the public samples ("no source" beside a printed source) and an unreadable one written by the Auditor. Writing questions about whatever it was given, the Skeptic could not stop any of them.
+
+**Decision.** In its one call the Skeptic first challenges findings that rest on model judgement (the Auditor's, unless a calculator proved them from quoted numbers) or on the model's reading of a source line. A challenge needs words copied from one of the finding's slides; code checks they are there. Arithmetic proven from quoted numbers and hidden text cannot be challenged, so text planted in a deck cannot talk the audit out of them. A finding argued down leaves the list but stays in the report with the argument. The same version fixes the causes directly: code looks for a citation on the slide before saying there is none, and a cross-slide judgement shows the quoted lines instead of the model's sentence.
+
+**Also in 0.4.0.** The quote check no longer trusts the model's `from: "image"` (a made-up figure marked that way passed before); findings built on picture slides are at most MEDIUM.
+
+**Cost.** A model can now remove a finding it should have kept. On the dev decks it has challenged nothing so far, so the benefit is not shown by any measurement, and the held-out numbers are from before this change.

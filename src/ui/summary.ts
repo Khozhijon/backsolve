@@ -35,10 +35,11 @@ export function verdictOf(report: Pick<Report, 'counts' | 'coverage' | 'clean'>)
 export type Audience = 'investor' | 'founder';
 
 /** Where a finding comes from, in words a reader can weigh. */
-export function originText(f: Pick<Finding, 'origin' | 'grounded'>): string {
-  if (f.origin === 'rules' || f.origin === 'consistency') return 'Proven by code.';
+export function originText(f: Pick<Finding, 'origin' | 'grounded' | 'tool'>): string {
+  if (f.origin === 'rules' || f.origin === 'consistency') return f.grounded ? 'Proven by code.' : 'Computed by code from numbers the model read off a slide picture; check them by eye.';
   if (f.origin === 'hidden_text') return 'Found by the hidden-text check.';
-  return f.grounded ? 'Model-found, recomputed by code from quoted numbers.' : 'Model judgement; not every input was found on a slide.';
+  if (f.grounded) return 'Model-found, recomputed by code from quoted numbers.';
+  return f.tool ? 'Model-found; a calculator ran, but not only on numbers quoted from the slides.' : 'Model judgement; no calculator proves it.';
 }
 
 /** The questions (investor) or fixes (founder) as a numbered list, ready to paste. */

@@ -198,9 +198,10 @@ export function bottomUpMarket(i: BottomUpInput): ToolResult {
   const factor = Math.max(computed / i.claimedMarket, i.claimedMarket / computed);
   const working = [`${fmtNum(i.customers)} customers × ${fmtUsd(i.price)} × ${i.perYear}/yr = ${fmtUsd(computed)}`, `claimed: ${fmtUsd(i.claimedMarket)} (${factor.toFixed(1)}× apart)`];
   const impliedPrice = i.claimedMarket / (i.customers * i.perYear);
-  const implied: Implied[] = [
-    { key: 'implied_annual_spend', label: 'Annual spend per customer the claimed market needs', value: impliedPrice * i.perYear, unit: 'money', deckValue: i.price * i.perYear },
-  ];
+  const implied: Implied[] = i.explicitProduct
+    ? // The slide writes the sum out: compare its answer with the right one.
+      [{ key: 'implied_market', label: 'Market size the slide’s own numbers give', value: computed, unit: 'money', deckValue: i.claimedMarket }]
+    : [{ key: 'implied_annual_spend', label: 'Annual spend per customer the claimed market needs', value: impliedPrice * i.perYear, unit: 'money', deckValue: i.price * i.perYear }];
   const gap = relGap(i.claimedMarket, computed);
   const off = i.explicitProduct ? gap > REL_TOLERANCE : factor > BOTTOM_UP_MAX_GAP;
   const verdict: Verdict = off ? 'inconsistent' : 'consistent';

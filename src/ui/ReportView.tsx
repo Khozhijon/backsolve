@@ -40,6 +40,17 @@ function Compare({ implied }: { implied: Finding['implied'] }) {
   );
 }
 
+/** Why code turned down something the Auditor submitted. */
+const TURNED_DOWN: Record<string, string> = {
+  invalid: 'it did not match the schema',
+  unknown_claim: 'it cited a figure that is not on the slides',
+  unknown_tool_call: 'it cited a calculation that was never run',
+  tool_says_consistent: 'the calculator says the numbers agree',
+  tool_unverifiable: 'the calculator could not check it',
+  no_tool: 'it is arithmetic, and no calculator was used',
+  duplicate: 'already found',
+};
+
 export function ReportView({ report, run, engineNote, sample = false, fromCache, reopened = false, slides, onBack }: { report: Report; run: RunResult; engineNote?: string; sample?: boolean; fromCache: boolean; reopened?: boolean; slides?: Slides; onBack: () => void }) {
   const [audience, setAudience] = useState<Audience>('investor');
   const [selected, setSelected] = useState<string | undefined>(undefined);
@@ -226,6 +237,42 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
               {report.rejected.map((c) => (
                 <li key={c.id}>
                   “{c.quote}” <span class="muted small">p.{c.page} · {c.verification.reason === 'value_not_in_quote' ? 'the model’s number is not in these words' : 'these words are not on the slide'}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {(report.setAside?.length ?? 0) > 0 && (
+          <details class="set-aside" open>
+            <summary>{plural(report.setAside!.length, 'finding')} argued down by the Skeptic</summary>
+            <ul>
+              {report.setAside!.map((x) => (
+                <li key={x.finding.id}>
+                  <strong>{x.finding.title}</strong> ({fmtPages(x.finding.pages)}). {x.reason} <span class="muted small">The slide says: “{x.quote}”</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {report.agentLog && (
+          <details class="agent-log">
+            <summary>
+              What the Auditor did: {plural(report.agentLog.toolCalls.length, 'calculator call')} · {plural(report.agentLog.turnedDown.length, 'claim')} turned down by code
+            </summary>
+            <ul>
+              {report.agentLog.toolCalls.map((c) => (
+                <li key={c.id}>
+                  <code>
+                    {c.name}({Object.entries(c.args).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(', ')})
+                  </code>{' '}
+                  → <strong>{c.verdict}</strong> <span class="muted small">{c.explanation}</span>
+                </li>
+              ))}
+              {report.agentLog.turnedDown.map((d, i) => (
+                <li key={`d${i}`}>
+                  Turned down: “{d.title}” <span class="muted small">{TURNED_DOWN[d.reason] ?? d.reason}</span>
                 </li>
               ))}
             </ul>

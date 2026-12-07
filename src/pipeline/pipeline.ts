@@ -2,7 +2,7 @@ import { runAuditor, type AuditorOutput } from '../agents/auditor';
 import { runReader, type ReaderOutput } from '../agents/reader';
 import { runSkeptic, type Question, type SkepticOutput } from '../agents/skeptic';
 import { runRules, type RulesOutput, type ToolRun } from '../audit/rules';
-import { SEVERITY_ORDER } from '../audit/severity';
+import { capVisual, SEVERITY_ORDER } from '../audit/severity';
 import type { Engine } from '../engine/types';
 import type { Deck } from '../ingest/types';
 import type { TokenBucket } from '../orchestrator/rate-limit';
@@ -39,6 +39,10 @@ export interface Report {
   model: string;
   pipelineVersion: string;
   findings: Finding[];
+  /** Findings the Skeptic argued down, with the words it pointed to. */
+  setAside?: { finding: Finding; quote: string; reason: string }[];
+  /** What the agents did: every calculator the Auditor called and what code turned down. */
+  agentLog?: AgentLog;
   questions: Question[];
   coverage: Coverage;
   claims: VerifiedClaim[];
@@ -48,6 +52,12 @@ export interface Report {
   notChecked: string[];
   counts: { high: number; medium: number; low: number };
   clean: boolean;
+}
+
+export interface AgentLog {
+  toolCalls: { id: number; name: string; args: Record<string, unknown>; verdict: string; explanation: string }[];
+  turnedDown: { title: string; reason: string }[];
+  challengesRefused: number;
 }
 
 export interface PipelineContext {
@@ -131,7 +141,7 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       run: async (ctx, api) => {
         ctx.rules = runRules(ctx.claims, { pages: ctx.deck.pages, ...(ctx.opts.asOfYear !== undefined ? { asOfYear: ctx.opts.asOfYear } : {}) });
         // Code-proven findings appear in the run view before the Auditor finishes.
-        for (const f of ctx.rules.findings) api.partial({ kind: 'finding', finding: f });
+        for (const f of capVisual(ctx.rules.findings, ctx.claims)) api.partial({ kind: 'finding', finding: f });
         return `${ctx.rules.runs.length} checks · ${ctx.rules.findings.length} findings`;
       },
     },
@@ -151,7 +161,7 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       dependsOn: ['hidden_text', 'rules', 'auditor'],
       tolerateFailedDeps: true,
       run: async (ctx, api) => {
-        ctx.findings = numberFindings([...ctx.hidden, ...(ctx.rules?.findings ?? []), ...(ctx.auditor?.findings ?? [])]);
+        ctx.findings = numberFindings(capVisual([...ctx.hidden, ...(ctx.rules?.findings ?? []), ...(ctx.auditor?.findings ?? [])], ctx.claims));
         for (const f of ctx.findings) api.partial({ kind: 'finding', finding: f });
         return `${ctx.findings.length} findings`;
       },
@@ -162,8 +172,10 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       dependsOn: ['merge'],
       run: async (ctx, api) => {
         if (ctx.opts.skeptic === false) return 'off';
-        ctx.skeptic = await runSkeptic(ctx.findings, ctx.claims, api);
-        return ctx.skeptic.skipped ? 'nothing to ask' : `${ctx.skeptic.questions.length} questions`;
+        ctx.skeptic = await runSkeptic(ctx.findings, ctx.claims, ctx.deck.pages, api);
+        if (ctx.skeptic.skipped) return 'nothing to ask';
+        const down = ctx.skeptic.challenges.length;
+        return `${ctx.skeptic.questions.length} questions${down ? ` · ${down} finding${down > 1 ? 's' : ''} argued down` : ''}`;
       },
     },
     {
@@ -192,15 +204,32 @@ function buildReport(ctx: PipelineContext): Report {
   const readerWorked = Boolean(ctx.reader) && kept > 0 && kept >= rejectedCount;
   if (ctx.reader && kept === 0) notChecked.push('The model returned no figures that could be found on the slides, so no number was checked.');
   else if (ctx.reader && !readerWorked) notChecked.push(`Most quotes the model returned (${rejectedCount} of ${ctx.claims.length}) were not found on the slides; this run cannot vouch for the deck.`);
+  // Findings the Skeptic argued down leave the list but stay in the report, with the argument.
+  const challenges = new Map((ctx.skeptic?.challenges ?? []).map((c) => [c.findingId, c]));
+  const findings = ctx.findings.filter((f) => !challenges.has(f.id));
+  const setAside = ctx.findings.flatMap((f) => (challenges.has(f.id) ? [{ finding: f, quote: challenges.get(f.id)!.quote, reason: challenges.get(f.id)!.reason }] : []));
+  const agentLog = {
+    toolCalls: (ctx.auditor?.toolCalls ?? []).map((c) => ({
+      id: c.id,
+      name: c.name,
+      args: c.args,
+      verdict: c.outcome.ok ? c.outcome.result.verdict : 'error',
+      explanation: c.outcome.ok ? c.outcome.result.explanation : c.outcome.error,
+    })),
+    turnedDown: (ctx.auditor?.dropped ?? []).map((d) => ({ title: String((d.submitted as { title?: unknown } | null)?.title ?? '(unreadable)'), reason: d.reason })),
+    challengesRefused: ctx.skeptic?.challengesRefused ?? 0,
+  };
   const counts = { high: 0, medium: 0, low: 0 };
-  for (const f of ctx.findings) counts[f.severity]++;
+  for (const f of findings) counts[f.severity]++;
   const coverage = ctx.coverage ?? { read: 0, total: 0, unread: [] };
   return {
     deck: { name: ctx.deck.name, pages: ctx.deck.pageCount, sha256: ctx.deck.sha256 },
     engine: '',
     model: '',
     pipelineVersion: PIPELINE_VERSION,
-    findings: ctx.findings,
+    findings,
+    setAside,
+    agentLog,
     questions: ctx.skeptic?.questions ?? [],
     coverage,
     claims: ctx.claims.filter((c) => c.verification.status !== 'rejected'),

@@ -1,4 +1,5 @@
-import type { FindingCategory, FindingOrigin, Severity } from '../schema/finding';
+import type { VerifiedClaim } from '../schema/claim';
+import type { Finding, FindingCategory, FindingOrigin, Severity } from '../schema/finding';
 import type { Verdict } from '../tools/calculators';
 
 /**
@@ -29,6 +30,15 @@ export function assignSeverity(args: {
   const codeProven = origin === 'rules' || origin === 'consistency' || (origin === 'auditor' && grounded);
   if (verdict === 'inconsistent' && codeProven) return 'high';
   return 'medium';
+}
+
+/**
+ * A number read off a slide picture was only compared with the model's own words, so nothing built on it
+ * is code-proven: at most MEDIUM, and the report says to check it by eye.
+ */
+export function capVisual(findings: Finding[], claims: VerifiedClaim[]): Finding[] {
+  const visual = new Set(claims.filter((c) => c.verification.status === 'visual').map((c) => c.id));
+  return findings.map((f) => (f.claimIds.some((id) => visual.has(id)) ? { ...f, severity: f.severity === 'high' ? 'medium' : f.severity, grounded: false } : f));
 }
 
 export const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2 };

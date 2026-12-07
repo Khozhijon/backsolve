@@ -1,8 +1,8 @@
 {
  "deck": "platewren",
  "model": "gemini-3.5-flash-lite",
- "pipelineVersion": "0.3.0",
- "recordedAt": "2026-12-07T12:27:00.916Z",
+ "pipelineVersion": "0.4.0",
+ "recordedAt": "2026-12-07T13:32:58.716Z",
  "recording": {
   "reader-9731377965892a32": {
    "text": "{\n  \"claims\": [\n    {\n      \"page\": 1,\n      \"quote\": \"$2.1M ARR\",\n      \"statement\": \"The company has an ARR of $2,100,000.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"arr\",\n      \"value\": 2100000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 1,\n      \"quote\": \"768 independent restaurants\",\n      \"statement\": \"The company serves 768 independent restaurants.\",\n      \"kind\": \"traction\",\n      \"metric\": \"customer_count\",\n      \"value\": 768,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 1,\n      \"quote\": \"Live in 12 metros\",\n      \"statement\": \"The company is live in 12 metros.\",\n      \"kind\": \"traction\",\n      \"metric\": \"metros_live\",\n      \"value\": 12,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Card settlements take 2-3 business days\",\n      \"statement\": \"Card settlements take 2 to 3 business days.\",\n      \"kind\": \"other\",\n      \"metric\": \"settlement_days\",\n      \"value\": 2,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Median full-service restaurant pre-tax margin is 4.8%\",\n      \"statement\": \"Median full-service restaurant pre-tax margin is 4.8%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"industry_pre_tax_margin\",\n      \"value\": 4.8,\n      \"unit\": \"percent\",\n      \"period\": \"2025\",\n      \"source\": \"Hearthline Research, Restaurant Operator Benchmarks 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Independent restaurants lose an average of $18,400 a year\",\n      \"statement\": \"Independent restaurants lose an average of $18,400 a year to card fees, chargebacks and late-payout overdrafts.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"industry_average_losses\",\n      \"value\": 18400,\n      \"unit\": \"usd\",\n      \"period\": \"a year\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Owners spend 6+ hours a week matching deposits\",\n      \"statement\": \"Owners spend 6+ hours a week matching deposits to sales by hand.\",\n      \"kind\": \"other\",\n      \"metric\": \"hours_matching_deposits_weekly\",\n      \"value\": 6,\n      \"unit\": \"count\",\n      \"period\": \"per week\",\n      \"source\": \"Platewren survey of 212 owners, March 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Platewren survey of 212 owners\",\n      \"statement\": \"The Platewren survey included 212 owners.\",\n      \"kind\": \"other\",\n      \"metric\": \"survey_respondent_count\",\n      \"value\": 212,\n      \"unit\": \"count\",\n      \"period\": \"March 2026\",\n      \"source\": \"Platewren survey of 212 owners, March 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 3,\n      \"quote\": \"next 3 weeks\",\n      \"statement\": \"The cash forecast shows the bank balance for the next 3 weeks.\",\n      \"kind\": \"other\",\n      \"metric\": \"forecast_horizon_weeks\",\n      \"value\": 3,\n      \"unit\": \"months\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$4.2B\",\n      \"statement\": \"The TAM is $4,200,000,000.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"tam\",\n      \"value\": 4200000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": \"Hearthline Research, Restaurant Tech Spend 2025\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$575M\",\n      \"statement\": \"The SAM is $575,000,000.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"sam\",\n      \"value\": 575000000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"214,000 independent restaurants in our 12 metros\",\n      \"statement\": \"There are 214,000 independent restaurants in the 12 metros.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"addressable_restaurant_count\",\n      \"value\": 214000,\n      \"unit\": \"count\",\n      \"period\": \"2026\",\n      \"source\": \"Restaurant count: county business-license data, 2026\",\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$2,220 annual ARPU\",\n      \"statement\": \"The annual ARPU is $2,220.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"arpu_annual\",\n      \"value\": 2220,\n      \"unit\": \"usd\",\n      \"period\": \"annual\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"$24M\",\n      \"statement\": \"The SOM is $24,000,000.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"som\",\n      \"value\": 24000000,\n      \"unit\": \"usd\",\n      \"period\": \"by 2030\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"10,700 restaurants\",\n      \"statement\": \"The target restaurant count is 10,700.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_restaurant_count\",\n      \"value\": 10700,\n      \"unit\": \"count\",\n      \"period\": \"by 2030\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 4,\n      \"quote\": \"5% of metro independents\",\n      \"statement\": \"The target market share is 5% of metro independents.\",\n      \"kind\": \"market_size\",\n      \"metric\": \"target_market_share\",\n      \"value\": 5,\n      \"unit\": \"percent\",\n      \"period\": \"by 2030\",\n      \"source\": null,\n      \"from\": \"text\"\n    }\n  ]\n}",
@@ -34,139 +34,175 @@
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-20eaa1965ffa73e4": {
+  "auditor-d02e7bf31c22e864": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "unit_economics",
+     "args": {
+      "arpuMonthly": 185,
+      "claimedPaybackMonths": 10,
+      "claimedLtv": 7400,
+      "cac": 1150,
+      "grossMargin": 0.62,
+      "churnMonthly": 0.025,
+      "claimedLtvCac": 6.4
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3tc176YAfr2DQWu1e/td36iREZtaapm5DawOjQERIzfymWZoVxR57WodjloJhF03jjuwDA/B3Fb8seMfWuPKRrWh5wTtX4aX65Y7eIDSJIrNqJU4XObziyWse8l9tdsym1SSbX8dnsb4aGExw9Tnprkhjnso9RqDjF6HY+QVzVysYFhIwl7ErFOJXhe++cU8vFNET0cvjlIVo4IXOw="
+    }
+   ],
+   "usage": {
+    "inputTokens": 6611,
+    "outputTokens": 69
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-00f6ecf866a648af": {
    "text": "",
    "functionCalls": [
     {
      "name": "runway",
      "args": {
+      "cash": 1900000,
       "monthlyNetBurn": 210000,
-      "claimedMonths": 14,
-      "cash": 1900000
+      "claimedMonths": 14
      },
-     "thoughtSignature": "EqQBCqEBAVjVB3v6SEKjYsZnR/u9BPc+Fea6VYVOVIJ3IZL6EWKWRAqQRHHJXYVwcJWK7sK8ca42/r1DVWFLw5Dm7rC805/UhTzHyQkDseotIYlc07nlFegB3xoWnsKDCNFaMuSmgdbnIC9An8/vJgwQC1yWYe9qO3iniz3FlJ9xCK9hFBOmyg05ZZ9gxbbNebFN5CE/nvnIGyIjlP8CaeeQgcqOYRk="
+     "thoughtSignature": "EqQBCqEBAVjVB3tFQe++9etauSURzmpTR0ysD6G1qrD9RvyUEYAix7NZLoisGakdj7sHt61921epQPJ6sPHHAHYN7M1YF9hxLwGO+/NWtSr8+YCOZ6oSUpQDA58e2rIoErS4o90KtQFIpzoNJWy3AE5vJGm+ZVozuLTQwetVx+LR5hgrjjRUNSYnFyJqU9ZOHVWdAxM9nuj7zW8T29VLaIoAbpPS/fU="
     }
    ],
    "usage": {
-    "inputTokens": 6616,
-    "outputTokens": 37
+    "inputTokens": 6969,
+    "outputTokens": 36
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-d4c1bc3551574323": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "share_sum",
-     "args": {
-      "parts": [
-       0.45,
-       0.3,
-       0.15,
-       0.15
-      ],
-      "label": "Use of funds shares"
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3tOv8ADA6yC3votv+4EXcCw2rYZg2MWhghoXLfGOx+SkzXh4vYjYbvW2WaiJdYFBte4ndvBspzZhNvKc2FJ8yN4YsahkFSphhhEKLeTNr5NrLxN2//mxgs1XcNd47iRgW1Iv0yjYBaiqdPYzjsRapryLjx24tGkZ6P751hzDTkEgX3Zfi8rcppRQQ0eiPWhgueIPnRGQ/kCRu5l4gw="
-    }
-   ],
-   "usage": {
-    "inputTokens": 6785,
-    "outputTokens": 40
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-accbc49ce309a42c": {
-   "text": "",
-   "functionCalls": [
-    {
-     "name": "revenue_math",
-     "args": {
-      "claimedMonthlyRevenue": null,
-      "users": null,
-      "priceMonthly": null,
-      "arr": 2100000,
-      "mrr": 142000,
-      "conversion": null
-     },
-     "thoughtSignature": "EqQBCqEBAVjVB3uJXWD41zhq8pygI5dXLZY/fkBe8pxqT8S9cIYmd3XSS0B7WdUnacEAKxyobocv6hFkWYVDrb27ThOzgILVahFDi5mseDQ8uPlXpzm6uT2qjHW5ZyoHpyMcUOWkdz2Ez+tCBm9tNHNJUkOtRaB8vubp6wT0z2X1F/Nq4XanBjmTCs/HLjAWP2tIpiQcaTTJG/5STgaEegGvB5WhMbs="
-    }
-   ],
-   "usage": {
-    "inputTokens": 6914,
-    "outputTokens": 49
-   },
-   "model": "gemini-3.5-flash-lite",
-   "finishReason": "STOP"
-  },
-  "auditor-c351824ae46ab9a3": {
+  "auditor-70e1237b6be068f9": {
    "text": "",
    "functionCalls": [
     {
      "name": "bottom_up_market",
      "args": {
-      "price": 2220,
       "customers": 214000,
       "claimedMarket": 575000000,
-      "perYear": 1
+      "perYear": 1,
+      "price": 2220
      },
-     "thoughtSignature": "EqQBCqEBAVjVB3spIKG25IUOFiGb0Fua4jpSTuUo8SO9I2yiOEpp3Rk2MYBtvX4Pap188VOb+MDx5TTKBN9ExPskHdKLxemwWK+D+tdRIrhuQx0Ncy+sM+gUF5FBsNftbz3FJht3nQZFQjfct0EiFlRxK+N4N/h4DyF1GTukgCvaOwwbMOuRid1pC2sUhqw19jHiDhNMbSyEQaQKVIv62aZ3jpOgJ+0="
+     "thoughtSignature": "EqQBCqEBAVjVB3tQakC6NvnQNlg7KYxp88FaMcRqp+0nSmCL12oMwuVy44mI2uJL1qaKy8Q/DgZ49puqc9xSu2D4wcpj/z/kNoEbizYpnRsvQWJV6KwNk3ejKk89P8qwkUGO0nT9Epfs9PnAsjOV8MIHNWaCbRDDXHxBiTL5oKD31NQeBZ+gG8PCEzk/pTjtGCJwyfQQCinrRuYMBDHb5ia4MOmGjWk="
     }
    ],
    "usage": {
-    "inputTokens": 7095,
+    "inputTokens": 7138,
     "outputTokens": 46
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-f4a77d026b804126": {
+  "auditor-66691923824774d5": {
    "text": "",
    "functionCalls": [
     {
      "name": "bottom_up_market",
      "args": {
-      "perYear": 1,
-      "customers": 10700,
       "claimedMarket": 24000000,
-      "price": 2220
+      "customers": 10700,
+      "price": 2220,
+      "perYear": 1
      },
-     "thoughtSignature": "EqQBCqEBAVjVB3uwR9X9mdGDltYJJOCctuUrzsc1bsCveQTYDsFU5ycTWZNtTvnd8j96CWQrkAg67wI96gBDU8sw9D9cTHeHm/w7L0qx9cTb15klt4CFCHk/38zgwMPuxu5gPM90qUfwfMTM0TZOxbmZQoYYPXP/352y3RNiyj0Zu+VtMhz9FAlU1uJOn7MvNeJyUea2fPSh9jKbBx8sQw4rXNwBSVw="
+     "thoughtSignature": "EqQBCqEBAVjVB3td3FmqJ9i3sjVn6dhekFVmH2lxi1006GCXB6+GMeVeP1FJ6C7q6ACthnK1VB4aaB7mZ2jQ4eELzcP911esS/Xaf0ft0ZVU3Nulnvm3c/WLVb8/RXrVaGXmTEHgngjbebKbhjxXjdAWe1khbU/mrGxzWdFDeTaTcP2mEVhW4RzgX2eUvzaROGBK7eyGHSNbPEfTKFvY8iHCPyHf1yg="
     }
    ],
    "usage": {
-    "inputTokens": 7276,
+    "inputTokens": 7319,
     "outputTokens": 44
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "auditor-278a485793c401b2": {
+  "auditor-263caa36e88b51ca": {
+   "text": "",
+   "functionCalls": [
+    {
+     "name": "revenue_math",
+     "args": {
+      "mrr": 142000,
+      "conversion": null,
+      "priceMonthly": null,
+      "claimedMonthlyRevenue": null,
+      "arr": 2100000,
+      "users": 768
+     },
+     "thoughtSignature": "EqQBCqEBAVjVB3u1hOaPH3+0ZewyBEa4/kAXBeyazNslahF5C3OUCVM9Ms8wqb0/jGuW0O3Rjtyz9vT/59oh+a8O/ncYZIfbhi/MbR9knmsi1PGryLAfN9KeST8bztsAfxnrntN9BAyI1GJZS6ev7am2QUj/i5RoFI62koCL0vFt5LlPJ8Ktb3+pruBqYA5s84eoCKANx1prtZ2CooYWKATtjX3/Hgc="
+    }
+   ],
+   "usage": {
+    "inputTokens": 7496,
+    "outputTokens": 51
+   },
+   "model": "gemini-3.5-flash-lite",
+   "finishReason": "STOP"
+  },
+  "auditor-205088ecf68961eb": {
    "text": "",
    "functionCalls": [
     {
      "name": "submit_findings",
      "args": {
-      "findings": []
+      "findings": [
+       {
+        "verdict": "inconsistent",
+        "claim_ids": [
+         "p1-c1",
+         "p7-c5"
+        ],
+        "explanation": "ARR $2.1M (p1) does not match MRR $142K × 12 = $1.704M (p7).",
+        "tool_call_id": 4,
+        "title": "ARR and MRR annualized are inconsistent",
+        "category": "cross_slide_conflict"
+       },
+       {
+        "title": "LTV calculation ignores gross margin and churn rate",
+        "explanation": "The deck calculates LTV as ARPU ÷ churn without factoring in the 62% gross margin, and the resulting LTV:CAC of 6.4x requires a 1.56% monthly churn instead of the stated 2.5%.",
+        "tool_call_id": 0,
+        "verdict": "inconsistent",
+        "claim_ids": [
+         "p8-c2",
+         "p8-c5",
+         "p8-c6"
+        ],
+        "category": "unit_economics"
+       },
+       {
+        "explanation": "$1.9M cash divided by $210K monthly net burn gives 9 months of runway, not the 14 months claimed.",
+        "category": "runway",
+        "tool_call_id": 1,
+        "claim_ids": [
+         "p10-c13",
+         "p10-c14",
+         "p10-c15"
+        ],
+        "verdict": "inconsistent",
+        "title": "Runway does not match cash divided by burn"
+       }
+      ]
      },
-     "thoughtSignature": "EqQBCqEBAVjVB3sysbldBvZUEe9tncDdlKvFHW7Y7FTVGf+8XDrUl0EeQ6gtoCCM2PY++VtHUgkuzj0NsmtzLyTiYqYLff6HJr1i/2FtvLBTU//p/G4x/IPodYfLhDy/VibzGqPgDKqrpkTSIEpxBOO8W7SOKbeiGtiA/e8GEQenjS3MKBMflExoz3NDa3TSoqsxdlsYLZ8w1KG9aM/oEuAe3xk1Uf0="
+     "thoughtSignature": "EqQBCqEBAVjVB3sH1XitAlsqh0YfU5RKwbyYFGKUo9h2NwgJUMQFz1wJ2/jmFNWdWeC1zn4tQTK0qLYd17nWDA1g3zHO7fd2asx/S/CqtuK2vW9kA2u5aac8Zny0hJWRUcKzszGBe3zpPDU24rcHPKnKgBo3EXyK4BkNzuZhYjXyrhMvHwMCZDcDYg4c3arYRW5TPtoyr6kQbUwi8nn+6m4t4znlmH8="
     }
    ],
    "usage": {
-    "inputTokens": 6042,
-    "outputTokens": 13
+    "inputTokens": 6268,
+    "outputTokens": 343
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"
   },
-  "skeptic-6aaa9f50e47241af": {
-   "text": "{\n  \"items\": [\n    {\n      \"finding_ids\": [\"F1\"],\n      \"question\": \"On slides 1 and 7, you list $2.1M ARR alongside $142K MRR, which annualizes to $1.7M. Which figure is correct?\",\n      \"fix\": \"Update the ARR figure to match MRR times twelve, or clarify the difference on the slide.\",\n      \"why\": \"Investors check consistency between annual and monthly recurring revenue metrics.\"\n    },\n    {\n      \"finding_ids\": [\"F2\", \"F7\"],\n      \"question\": \"On slide 4, the market size calculation of 214K customers multiplied by $2,220 yields $475.08M rather than the claimed $575M, and neither figure has a source. What is the source of these numbers and how is the total derived?\",\n      \"fix\": \"Recompute the market size multiplication on slide 4 and add a source citation.\",\n      \"why\": \"Unsourced market sizes that fail basic arithmetic undermine confidence in your top-down analysis.\"\n    },\n    {\n      \"finding_ids\": [\"F3\"],\n      \"question\": \"On slides 6 and 8, you state an LTV of $7,400 and an LTV:CAC of 6.4x with a 2.5% monthly churn, but our calculation using your 62% gross margin and $185 ARPU gives an LTV of $4,588 and a 4.0x ratio. Which assumptions drive these unit economics?\",\n      \"fix\": \"Recalculate LTV and LTV:CAC using your stated gross margin and churn, or update the input assumptions.\",\n      \"why\": \"Inconsistent unit economics raise doubts about the scalability of the business model.\"\n    },\n    {\n      \"finding_ids\": [\"F4\"],\n      \"question\": \"On slide 7, going from $58K to $142K over 12 months implies a 7.7% monthly growth rate rather than the 25% stated. How do you reconcile these growth figures?\",\n      \"fix\": \"Correct the month-over-month growth percentage on slide 7 to match the actual series.\",\n      \"why\": \"Growth rate claims are heavily scrutinized against the underlying historical data.\"\n    },\n    {\n      \"finding_ids\": [\"F5\"],\n      \"question\": \"On slide 10, $1.9M in cash divided by a $210K monthly net burn gives 9 months of runway, yet you claim 14 months. Which number is correct?\",\n      \"fix\": \"Recalculate runway based on your actual cash and net burn.\",\n      \"why\": \"Burn rate and runway are critical for assessing your immediate financing needs.\"\n    },\n    {\n      \"finding_ids\": [\"F6\"],\n      \"question\": \"On slide 12, the use of funds percentages add up to 105% instead of 100%. Which allocation should be adjusted?\",\n      \"fix\": \"Adjust the use of funds percentages on slide 12 so they sum to 100%.\",\n      \"why\": \"Basic math errors in the financial allocation make the deck look rushed.\"\n    }\n  ]\n}",
+  "skeptic-642b80ace5afe001": {
+   "text": "{\n  \"challenges\": [],\n  \"items\": [\n    {\n      \"finding_ids\": [\n        \"F1\"\n      ],\n      \"question\": \"On slides 1 and 7, your ARR is stated as $2.1M while your MRR is $142K, which implies an ARR of $1.7M; which figure is correct?\",\n      \"fix\": \"Update either the ARR to $1.7M or the MRR to $175K to match.\",\n      \"why\": \"Investors check the consistency of top-line revenue metrics immediately.\"\n    },\n    {\n      \"finding_ids\": [\n        \"F5\"\n      ],\n      \"question\": \"On slide 10, how do you get 14 months of runway with $1.9M in cash and a $210K monthly burn, which mathematically yields 9 months?\",\n      \"fix\": \"Correct the runway claim on slide 10 to 9 months.\",\n      \"why\": \"Incorrect runway calculations raise immediate red flags about financial oversight.\"\n    },\n    {\n      \"finding_ids\": [\n        \"F3\"\n      ],\n      \"question\": \"On slides 6 and 8, you claim a 6.4x LTV:CAC and 2.5% monthly churn, but your inputs actually yield a 4.0x ratio; which figure should we rely on?\",\n      \"fix\": \"Recalculate the LTV:CAC ratio to match the stated churn and gross margin inputs.\",\n      \"why\": \"Unit economics must reconcile with the underlying formula inputs.\"\n    },\n    {\n      \"finding_ids\": [\n        \"F2\"\n      ],\n      \"question\": \"On slide 4, your SAM calculation multiplies 214K customers by a $2,220 ARPU to get $575M, but the math equals $475.08M; can you explain the discrepancy?\",\n      \"fix\": \"Adjust the total SAM figure on slide 4 to $475M.\",\n      \"why\": \"Market size figures must be backed by correct arithmetic.\"\n    },\n    {\n      \"finding_ids\": [\n        \"F4\"\n      ],\n      \"question\": \"On slide 7, you state 25% month-over-month growth, but growing from $58K to $142K over 12 months actually requires a 7.7% monthly rate; which is accurate?\",\n      \"fix\": \"Update the monthly growth rate on slide 7 to reflect the 7.7% actual trajectory.\",\n      \"why\": \"Growth claims are heavily scrutinized against historical milestones.\"\n    },\n    {\n      \"finding_ids\": [\n        \"F6\"\n      ],\n      \"question\": \"On slide 12, your use of funds percentages add up to 105% rather than 100%; how are these allocations actually distributed?\",\n      \"fix\": \"Revise the use of funds percentages on slide 12 so they total exactly 100%.\",\n      \"why\": \"Allocations must total 100% to accurately represent the capital plan.\"\n    }\n  ]\n}",
    "functionCalls": [],
    "usage": {
-    "inputTokens": 1528,
-    "outputTokens": 736
+    "inputTokens": 1620,
+    "outputTokens": 718
    },
    "model": "gemini-3.5-flash-lite",
    "finishReason": "STOP"

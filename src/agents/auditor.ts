@@ -231,6 +231,12 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
     }
 
     const pages = [...new Set(claims.map((c) => c.verification.page))].sort((a, b) => a - b);
+    // A cross-slide judgement with no calculator behind it is shown as the quoted lines themselves, written by
+    // code: the model's own sentence about them has come out muddled, and only the quotes are verified.
+    const sideBySide = tool === undefined && f.category === 'cross_slide_conflict' && pages.length > 1;
+    if (sideBySide) {
+      explanation = `The Auditor reads these as figures that should agree. ${[...claims].sort((a, b) => a.verification.page - b.verification.page).map((c) => `Slide ${c.verification.page}: “${c.quote}”`).join('. ')}.`;
+    }
     findings.push({
       id: '',
       category: f.category,
@@ -238,7 +244,7 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
       origin: 'auditor',
       verdict,
       // With no calculator behind a cross-slide judgement, the headline says only what is certain: which slides.
-      title: tool === undefined && f.category === 'cross_slide_conflict' && pages.length > 1 ? `Slides ${pages.join(' and ')} do not agree` : f.title,
+      title: sideBySide ? `Slides ${pages.join(' and ')} do not agree` : f.title,
       explanation,
       claimIds: f.claim_ids,
       pages,

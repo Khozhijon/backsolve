@@ -249,7 +249,12 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
         (eq.monthly ? [1, 12] : [1]).map((perYear) => bottomUpMarket({ customers, price: eq.price, perYear, claimedMarket: eq.claimed, explicitProduct: true })),
       );
       // Any reading of the sentence that multiplies out clears it; otherwise report the largest count, once.
-      runs.push(run(tries.find((r) => r.verdict === 'consistent') ?? tries[0]!, [tc], 'bottom_up_market'));
+      // The count and price in the sum are marked on the slide too, when the Reader listed them.
+      const factors = tcs.filter((o) => o !== tc && o.claim.verification.page === tc.claim.verification.page && [eq.price, ...eq.counts].some((x) => valuesClose(o.t.value, x)));
+      const result = tries.find((r) => r.verdict === 'consistent') ?? tries[0]!;
+      // Say which market it is, so nobody downstream has to guess (the Skeptic once called a SAM a TAM).
+      const named = /^(?:tam|sam|som)$/.test(tc.metric) ? { ...result, explanation: `${tc.metric.toUpperCase()} on this slide: ${result.explanation.replace(/^The/, 'the')}` } : result;
+      runs.push(run(named, [tc, ...factors], 'bottom_up_market'));
     }
   }
 
@@ -339,8 +344,10 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     });
   }
 
-  // Unsourced market sizes.
-  const unsourced = tcs.filter((tc) => ['tam', 'sam', 'som'].includes(tc.metric) && !tc.claim.source);
+  // Unsourced market sizes. The model often leaves "source" empty although the slide prints one under the
+  // figure, so code looks for a citation on the slide itself before it says there is none.
+  const cited = new Set((opts.pages ?? []).filter((p) => hasAttribution(p.text)).map((p) => p.page));
+  const unsourced = tcs.filter((tc) => ['tam', 'sam', 'som'].includes(tc.metric) && !tc.claim.source && !cited.has(tc.claim.verification.page));
   if (unsourced.length) {
     findings.push({
       id: '',
@@ -359,6 +366,14 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   }
 
   return { findings, passed, ambiguous: [...pick.ambiguous], runs };
+}
+
+/**
+ * True when the slide text carries a citation: "Source: …", or a publisher-like word followed by a year
+ * ("Plainsview Land Survey 2024", "county business-license data, 2026"). Errs towards "cited".
+ */
+export function hasAttribution(text: string): boolean {
+  return /\b(?:sources?|according to)\s*:?\s/i.test(text) || /\b(?:survey|report|research|census|study|data|statistics|bureau|association|institute|database|index)\b[^\n]{0,40}\b(?:19|20)\d{2}\b(?=\s*[.)\];]?\s*$)/im.test(text);
 }
 
 function titleFor(r: ToolRun): string {

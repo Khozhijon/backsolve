@@ -96,9 +96,9 @@ describe('verifyClaim', () => {
     expect(verifyClaim({ ...c, value: 400_000 }, deck)).toMatchObject({ status: 'rejected', reason: 'value_not_in_quote' });
   });
 
-  it('does not allow "visual" on a text page that lacks the quote', () => {
+  it('does not allow "visual" on a text page, whatever the model says it read it from', () => {
     const c = claim({ page: 1, quote: 'ARR $2M', value: 2_000_000, from: 'image' });
-    expect(verifyClaim(c, deck).status).toBe('visual'); // model says it read the image of page 1
+    expect(verifyClaim(c, deck)).toMatchObject({ status: 'rejected', reason: 'quote_not_on_page' });
     const textOnly = claim({ page: 1, quote: 'ARR $2M', value: 2_000_000, from: 'text' });
     expect(verifyClaim(textOnly, deck)).toMatchObject({ status: 'rejected', reason: 'quote_not_on_page' });
   });

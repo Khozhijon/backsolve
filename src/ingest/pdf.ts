@@ -27,7 +27,7 @@ export async function readDeck(pdfjs: PdfJsLike, bytes: Uint8Array, name: string
   }
   if (doc.numPages === 0) throw new IngestError('empty', 'This PDF has no pages.');
   if (doc.numPages > MAX_PAGES) {
-    throw new IngestError('too_large', `This deck has ${doc.numPages} pages; Backsolve reads up to ${MAX_PAGES}. Choose the pages to audit.`);
+    throw new IngestError('too_large', `This deck has ${doc.numPages} pages; Backsolve reads up to ${MAX_PAGES}. Save the slides that carry numbers as a shorter PDF and drop that.`);
   }
 
   const pages = [];

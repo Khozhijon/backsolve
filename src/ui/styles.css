@@ -175,7 +175,9 @@ button:focus-visible, .drop:focus-within { outline: 3px solid var(--accent); out
 .how-checked { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 8px; }
 .how-checked h3 { font-size: 1.05rem; }
 details pre { background: var(--paper); padding: 8px 10px; border-radius: 6px; white-space: pre-wrap; font-size: 0.85rem; }
-.passed, .rejected { margin: 12px 0; }
+.passed, .rejected, .set-aside, .agent-log { margin: 12px 0; }
+.agent-log code { font-size: 12px; overflow-wrap: anywhere; }
+.agent-log li, .set-aside li { margin: 6px 0; }
 
 .foot { margin-top: 56px; color: var(--muted); font-size: 0.8rem; }
 .foot a { color: inherit; }

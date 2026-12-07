@@ -129,9 +129,28 @@ export function valuesClose(a: number, b: number, tol = VALUE_REL_TOLERANCE): bo
   return Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
 }
 
+const ONE: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4 };
+const PART: Record<string, number> = { half: 2, third: 3, quarter: 4, fourth: 4, fifth: 5, tenth: 10 };
+
+/** Shares written in words: "1 in 4", "a third", "two thirds", "half of". Returned as fractions. */
+export function sharesInWords(text: string): number[] {
+  const out: number[] = [];
+  for (const m of text.matchAll(/\b(\d{1,3}) (?:in|out of) (?:every )?(\d{1,3})\b/gi)) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    if (b > 1 && a <= b) out.push(a / b);
+  }
+  for (const m of text.matchAll(/\b(a|an|one|two|three|four)[ -](half|third|quarter|fourth|fifth|tenth)s?\b/gi)) {
+    out.push(ONE[m[1]!.toLowerCase()]! / PART[m[2]!.toLowerCase()]!);
+  }
+  if (/\bhalf (?:of|the)\b/i.test(text)) out.push(0.5);
+  return out;
+}
+
 /** True when the claimed value is written in `text` (allowing 42% ↔ 0.42). */
 export function valueInText(value: number, unit: Claim['unit'], text: string): boolean {
   const spans = spotNumbers(0, text);
+  // "a third" is read by the model as 33 or 0.33; both round the same share.
+  if ((unit === 'percent' || unit === 'none') && sharesInWords(text).some((x) => valuesClose(x, value, 0.02) || valuesClose(x * 100, value, 0.02))) return true;
   return spans.some((s) => {
     if (valuesClose(s.value, value)) return true;
     if (unit === 'percent' || s.kind === 'percent') {
@@ -160,10 +179,11 @@ export function verifyClaim(claim: Claim, pages: PageText[]): Verification {
     return { status: loc.status, page: n, start: loc.start, end: loc.end, score: loc.score };
   }
 
-  // Not in the text layer. Numbers read from a chart or scan can only be checked against the model's own quote.
+  // Not in the text layer. Only a slide that is mostly a picture is shown to the model as one; there a number can
+  // be checked against the model's own quote and nothing more. The model's "from": "image" on its own proves
+  // nothing: trusting it would let any invented figure past this check.
   const page = pages[claim.page - 1];
-  const visualAllowed = claim.from === 'image' || page?.imageOnly === true;
-  if (page && visualAllowed) {
+  if (page?.imageOnly === true) {
     if (claim.value !== null && !valueInText(claim.value, claim.unit, claim.quote)) {
       return { status: 'rejected', reason: 'value_not_in_quote', page: claim.page };
     }
