@@ -6,7 +6,7 @@
 
 **Live demo:** https://khozhijon.github.io/backsolve/
 
-![A finding in Backsolve: the slide with the quoted numbers outlined, what the deck's own numbers imply, the working and the investor question](docs/images/report.png)
+![A Backsolve report: the verdict, the list of problems, and one problem with its slide, a close-up of the numbers, what the deck's own math gives and the question an investor will ask](docs/images/report.png)
 
 > **On decks it had never seen**, the full pipeline found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. Details in [Evaluation](#evaluation).
 
