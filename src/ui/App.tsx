@@ -62,6 +62,8 @@ export function App() {
 
   useEffect(() => {
     if (phase.kind !== 'running') return;
+    // The clock was last read when the page opened; read it again before the first tick.
+    setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(t);
   }, [phase.kind]);

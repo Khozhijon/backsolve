@@ -84,7 +84,7 @@ export function RunView({ state, now, pacingMs = 0, onStop }: { state: RunState;
         <div>
           <h2>Auditing {state.deckName}</h2>
           <p class="muted">
-            {state.pages} slides · {state.engineLabel} · {fmtMs(now - state.startedAt)}
+            {state.pages} slides · {state.engineLabel} · {fmtMs(Math.max(0, now - state.startedAt))}
           </p>
         </div>
         <button type="button" class="btn ghost" onClick={onStop}>
