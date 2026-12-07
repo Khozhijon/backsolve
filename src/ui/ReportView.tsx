@@ -221,11 +221,11 @@ export function ReportView({ report, run, engineNote, sample = false, fromCache,
 
         {report.rejected.length > 0 && (
           <details class="rejected">
-            <summary>{plural(report.rejected.length, 'model quote')} rejected (not found on the slide)</summary>
+            <summary>{plural(report.rejected.length, 'model quote')} rejected (the slide does not show it that way)</summary>
             <ul>
               {report.rejected.map((c) => (
                 <li key={c.id}>
-                  “{c.quote}” <span class="muted small">p.{c.page} · {c.verification.reason}</span>
+                  “{c.quote}” <span class="muted small">p.{c.page} · {c.verification.reason === 'value_not_in_quote' ? 'the model’s number is not in these words' : 'these words are not on the slide'}</span>
                 </li>
               ))}
             </ul>
