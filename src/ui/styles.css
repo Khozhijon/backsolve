@@ -156,6 +156,11 @@ button:focus-visible, .drop:focus-within { outline: 3px solid var(--accent); out
 .compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .side { display: grid; gap: 12px; min-width: 0; align-content: start; }
 .loupe-fig { margin: 0; }
+.unhidden { margin: 0; border: 3px solid var(--high); border-radius: 10px; background: var(--high-bg); padding: 12px 14px; }
+.unhidden figcaption { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--high); }
+.unhidden blockquote { margin: 8px 0 0; font: 600 1.05rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.whatif { margin: 0 0 6px; padding: 8px 12px; border: 1px dashed var(--medium); border-radius: 10px; font-weight: 600; }
+.jump { margin: 0 0 4px; }
 .loupe { position: relative; overflow: hidden; width: 100%; border: 3px solid #e07b00; border-radius: 10px; background: #fff; box-shadow: var(--shadow); }
 .loupe img { position: absolute; max-width: none; height: auto; }
 .loupe svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -225,9 +230,12 @@ details pre { background: var(--paper); padding: 8px 10px; border-radius: 6px; w
 .trace table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
 .trace th, .trace td { text-align: left; padding: 4px 8px; border-top: 1px solid var(--line); white-space: nowrap; }
 .trace tr.error td { color: var(--high); }
+.trace tr.returned td { border-top: 0; padding-top: 0; white-space: normal; }
+.trace tr.returned summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+.trace tr.returned pre { margin: 4px 0 6px; padding: 8px 10px; max-height: 220px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); border-radius: 8px; font-size: 12px; }
 
 /* The slide a finding is about, with its evidence outlined */
-.evidence { margin: 0; max-width: 660px; }
+.evidence { margin: 0; max-width: 540px; }
 .slide-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
 .slide-tabs button { font: inherit; font-size: 0.85rem; font-weight: 600; background: var(--card); color: var(--accent); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
 .slide-tabs button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }

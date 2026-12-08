@@ -62,11 +62,16 @@ export interface AgentLog {
 }
 
 /** A calculator result in words a reader will not mistake: "consistent" within a wide tolerance says so. */
-export function describeCall(c: ToolCallLog): { verdict: string; explanation: string } {
+export function describeCall(c: ToolCallLog, proven: readonly Finding[] = []): { verdict: string; explanation: string } {
   if (!c.outcome.ok) return { verdict: 'error', explanation: c.outcome.error };
   const r = c.outcome.result;
   if (notShares(r)) return { verdict: 'ignored', explanation: 'These parts are far from one whole, so they are probably not shares of anything. Code takes no finding from this call.' };
   if (r.tool === 'bottom_up_market' && r.verdict === 'consistent' && (r.gap ?? 0) > REL_TOLERANCE) {
+    // The same market size may already be proven wrong from a sum the slide writes out; say that, not "nothing".
+    const claimed = typeof c.args.claimedMarket === 'number' ? c.args.claimedMarket : undefined;
+    if (claimed !== undefined && proven.some((f) => f.implied.some((i) => i.key === 'implied_market' && i.deckValue === claimed))) {
+      return { verdict: 'already flagged', explanation: `Code had already flagged this market size from the sum the slide writes out. On their own, without that sum, figures ${fmtPct(r.gap!)} apart would prove nothing.` };
+    }
     return { verdict: 'not flagged', explanation: `The two figures are ${fmtPct(r.gap!)} apart. When a slide does not write the sum out, only a gap of ${BOTTOM_UP_MAX_GAP}× or more counts, so this call proves nothing either way.` };
   }
   return { verdict: r.verdict, explanation: r.explanation };
@@ -221,7 +226,7 @@ function buildReport(ctx: PipelineContext): Report {
   const findings = ctx.findings.filter((f) => !challenges.has(f.id));
   const setAside = ctx.findings.flatMap((f) => (challenges.has(f.id) ? [{ finding: f, quote: challenges.get(f.id)!.quote, reason: challenges.get(f.id)!.reason }] : []));
   const agentLog = {
-    toolCalls: (ctx.auditor?.toolCalls ?? []).map((c) => ({ id: c.id, name: c.name, args: c.args, ...describeCall(c) })),
+    toolCalls: (ctx.auditor?.toolCalls ?? []).map((c) => ({ id: c.id, name: c.name, args: c.args, ...describeCall(c, ctx.rules?.findings ?? []) })),
     turnedDown: (ctx.auditor?.dropped ?? []).map((d) => ({ title: String((d.submitted as { title?: unknown } | null)?.title ?? '(unreadable)'), reason: d.reason })),
     challengesRefused: ctx.skeptic?.challengesRefused ?? 0,
   };

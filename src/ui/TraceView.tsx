@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import type { CallRecord, RunResult } from '../orchestrator/runner';
 import { fmtMs } from './format';
 
@@ -16,6 +17,7 @@ export interface TraceRow {
   status: CallRecord['status'];
   cached: boolean;
   error?: string;
+  returned?: string;
 }
 
 /** Flattens a run into one row per model call, in start order (unit-tested). */
@@ -38,6 +40,7 @@ export function traceRows(run: Pick<RunResult, 'calls'>): TraceRow[] {
       retryNote,
       status: c.status,
       cached: c.cached,
+      ...(c.returned ? { returned: c.returned } : {}),
       ...(c.status === 'error' ? { error: [c.errorKind, c.errorMessage].filter(Boolean).join(': ') } : {}),
     };
   });
@@ -70,7 +73,8 @@ export function TraceView({ run, replayed = false }: { run: RunResult; replayed?
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} class={r.status}>
+              <Fragment key={r.id}>
+              <tr class={r.status}>
                 <td>{r.id}</td>
                 <td>{r.step}</td>
                 <td>{r.agent}</td>
@@ -82,6 +86,17 @@ export function TraceView({ run, replayed = false }: { run: RunResult; replayed?
                 <td>{r.retries > 0 ? `${r.retries} (${r.retryNote})` : '0'}</td>
                 <td>{r.status === 'error' ? `failed: ${r.error ?? ''}` : r.cached ? 'ok (cached)' : 'ok'}</td>
               </tr>
+              {r.returned && (
+                <tr class="returned">
+                  <td colSpan={replayed ? 6 : 8}>
+                    <details>
+                      <summary>What the model returned in call {r.id}</summary>
+                      <pre>{r.returned}</pre>
+                    </details>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
           </tbody>
         </table>

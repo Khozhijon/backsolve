@@ -30,7 +30,7 @@ export type RehearsalOutcome = (typeof REHEARSAL_OUTCOMES)[number];
 
 export const OUTCOME_WORDS: Record<RehearsalOutcome, string> = {
   holds: 'That holds up',
-  fix_slide: 'Fair answer, but the slide has to say it',
+  fix_slide: 'Not enough yet: the slide has to show it',
   does_not_hold: 'That does not hold up yet',
 };
 

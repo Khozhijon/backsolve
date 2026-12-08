@@ -284,6 +284,13 @@ export function ReportView({
             </p>
             <h3>{current.title}</h3>
             <p class="explain">{current.explanation}</p>
+            {rehearsal && pages && (
+              <p class="jump">
+                <button type="button" class="link small" onClick={() => detail.current?.querySelector<HTMLTextAreaElement>('.rehearsal textarea')?.focus()}>
+                  Practise your answer to the investor ↓
+                </button>
+              </p>
+            )}
 
             {slides ? (
               <FindingSlides finding={current} claims={report.claims} slides={slides}>

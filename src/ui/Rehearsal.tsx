@@ -1,6 +1,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { ANSWER_MAX_CHARS, INVESTOR_MAX_ANSWERS, OUTCOME_WORDS, rehearse, type RehearsalTurn } from '../agents/investor';
 import type { AnswerFigure } from '../agents/figures';
+import { whatIf } from '../agents/whatif';
 import type { Engine } from '../engine/types';
 import type { PageText } from '../ingest/types';
 import type { TokenBucket } from '../orchestrator/rate-limit';
@@ -27,12 +28,18 @@ function figureLine(f: AnswerFigure): string {
 
 const TOOL_WORDS: Record<string, string> = { read_slide: 'Read' };
 
-function Exchange({ turn }: { turn: RehearsalTurn }) {
+function Exchange({ turn, finding, claims }: { turn: RehearsalTurn; finding: Finding; claims: VerifiedClaim[] }) {
+  const ran = whatIf(finding, claims, turn.figures);
   return (
     <li class="exchange">
       <p class="said">
         <span class="who">You</span> {turn.answer}
       </p>
+      {ran.length > 0 && (
+        <p class="whatif">
+          <span class="who">Code ran your number</span> {ran.join(' ')}
+        </p>
+      )}
       <div class={`reply ${turn.outcome}`}>
         <span class="who">{turn.byCode ? 'Code' : 'Investor'}</span>
         <span class={`outcome ${turn.outcome}`}>{OUTCOME_WORDS[turn.outcome]}</span>
@@ -137,7 +144,7 @@ export function Rehearsal({
       {turns.length > 0 && (
         <ol class="exchanges" aria-live="polite">
           {turns.map((t, i) => (
-            <Exchange key={i} turn={t} />
+            <Exchange key={i} turn={t} finding={finding} claims={claims} />
           ))}
         </ol>
       )}

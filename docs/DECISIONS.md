@@ -181,6 +181,8 @@ cites no slide, or argues with a sum code redid. When the agent cannot finish wi
 and says so. These rules are covered by tests, not by a measurement: how good the questions are has not been scored.
 The audit prompts did not change, so the pipeline stays 0.4.0.
 
+Display only, code also runs a new figure through the finding's own sum (a written multiplication, or cash ÷ burn) and says whether it would close the gap. It changes no verdict and no request to the model.
+
 ## 17. Memory across drafts is code, and stays in the browser (7 Dec)
 
 A later draft is recognised when at least half of the figures of the smaller audit reappear. A problem is "the same"

@@ -113,7 +113,8 @@ export function App() {
       // A replay uses the year it was recorded in: the year is part of the requests, and judging runs into 2027.
       const opts = { asOfYear: golden ? new Date(golden.recordedAt).getFullYear() : new Date().getFullYear(), ...(images.size ? { images } : {}) };
       const parts: CacheKeyParts = { sha256: deck.sha256, engine: golden ? `replay:${eng.id}` : eng.id, model: eng.model, pipelineVersion: PIPELINE_VERSION, opts };
-      const hit = await cache.get(parts);
+      // A sample replays in a moment, and always with the code that is deployed now.
+      const hit = isSample ? undefined : await cache.get(parts);
       if (hit) {
         setPhase({ kind: 'report', report: hit.report, run: hit.run, fromCache: true, sample: isSample, engineNote: note, ...(before ? { previous: before } : {}) });
         return;

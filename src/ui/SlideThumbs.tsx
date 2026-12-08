@@ -3,6 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { Deck } from '../ingest/types';
 import type { VerifiedClaim } from '../schema/claim';
 import type { Finding } from '../schema/finding';
+import { detectHiddenText } from '../verify/hidden-text';
 import { findingHighlights, type HighlightBox } from './highlights';
 import type { Thumbs } from './load-deck';
 
@@ -70,6 +71,8 @@ export function FindingSlides({ finding, claims, slides, children }: { finding: 
   const page = slides.deck.pages[current - 1]!;
   const marks = boxes.get(current) ?? [];
   const zoom = closeUp(marks, page);
+  // Text hidden from people stays unreadable however far the slide is enlarged: print it.
+  const hidden = finding.category === 'hidden_text' ? detectHiddenText(page).filter((h) => finding.explanation.includes(h.text.slice(0, 200))) : [];
   const index = pages.indexOf(current);
   const step = (by: number) => {
     const next = pages[index + by];
@@ -77,7 +80,7 @@ export function FindingSlides({ finding, claims, slides, children }: { finding: 
   };
 
   return (
-    <div class={`proofrow${zoom || children ? ' two' : ''}`}>
+    <div class={`proofrow${zoom || children || hidden.length > 0 ? ' two' : ''}`}>
     <figure class="evidence">
       {pages.length > 1 && (
         <div class="slide-tabs" role="group" aria-label="Slides for this problem">
@@ -124,8 +127,17 @@ export function FindingSlides({ finding, claims, slides, children }: { finding: 
         </figure>
       </dialog>
     </figure>
-    {(zoom || children) && (
+    {(zoom || children || hidden.length > 0) && (
       <div class="side">
+        {hidden.map((h, i) => (
+          <figure key={i} class="unhidden">
+            <figcaption>
+              Hidden on slide {current}
+              {h.reasons.includes('tiny') ? ` in ${h.minFontSize.toFixed(1)} pt type` : h.reasons.includes('off_page') ? ' outside the page' : ''}, shown here at a readable size
+            </figcaption>
+            <blockquote>{h.text}</blockquote>
+          </figure>
+        ))}
         {zoom && (
           <figure class="loupe-fig">
             <div class="loupe" style={{ aspectRatio: `${zoom.w} / ${zoom.h}` }}>

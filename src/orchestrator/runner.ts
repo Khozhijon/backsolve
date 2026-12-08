@@ -41,11 +41,21 @@ export interface CallRecord {
   retries: RetryRecord[];
   cached: boolean;
   status: 'ok' | 'error';
+  /** What the model sent back, shortened, for the trace. Absent when the call failed. */
+  returned?: string;
   errorKind?: EngineError['kind'];
   errorMessage?: string;
 }
 
 export type RunStatus = 'done' | 'partial' | 'cancelled';
+
+const RETURN_CHARS = 1500;
+
+/** A model answer as the trace shows it: each function call with its arguments, then any text. */
+export function describeReturn(res: { text: string; functionCalls: { name: string; args: unknown }[] }): string {
+  const out = [...res.functionCalls.map((c) => `${c.name}(${JSON.stringify(c.args)})`), ...(res.text.trim() ? [res.text.trim()] : [])].join('\n');
+  return out.length > RETURN_CHARS ? `${out.slice(0, RETURN_CHARS)}… (${(out.length - RETURN_CHARS).toLocaleString('en-US')} more characters)` : out;
+}
 
 export type RunEvent =
   | { type: 'run_started'; at: number; steps: { id: string; label: string }[] }
@@ -180,6 +190,7 @@ export async function runGraph<C>(steps: StepDef<C>[], ctx: C, deps: RunnerDeps,
         record.inputTokens = value.usage.inputTokens;
         record.outputTokens = value.usage.outputTokens;
         record.model = value.model;
+        record.returned = describeReturn(value);
         return value;
       } catch (raw) {
         const err = toEngineError(raw);
