@@ -1,5 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
-import { ANSWER_MAX_CHARS, INVESTOR_MAX_ANSWERS, OUTCOME_WORDS, rehearse, type RehearsalTurn } from '../agents/investor';
+import { replyText, verdictWords, concedes } from '../agents/display';
+import { ANSWER_MAX_CHARS, INVESTOR_MAX_ANSWERS, rehearse, type RehearsalTurn } from '../agents/investor';
 import type { AnswerFigure } from '../agents/figures';
 import { whatIf } from '../agents/whatif';
 import type { Engine } from '../engine/types';
@@ -40,10 +41,10 @@ function Exchange({ turn, finding, claims }: { turn: RehearsalTurn; finding: Fin
           <span class="who">Code ran your number</span> {ran.join(' ')}
         </p>
       )}
-      <div class={`reply ${turn.outcome}`}>
+      <div class={`reply ${concedes(turn, finding) ? 'holds' : turn.outcome}`}>
         <span class="who">{turn.byCode ? 'Code' : 'Investor'}</span>
-        <span class={`outcome ${turn.outcome}`}>{OUTCOME_WORDS[turn.outcome]}</span>
-        <p>{turn.reply}</p>
+        <span class={`outcome ${concedes(turn, finding) ? 'holds' : turn.outcome}`}>{verdictWords(turn, finding)}</span>
+        <p>{replyText(turn)}</p>
         {turn.followUp && <p class="follow">{turn.followUp}</p>}
         {turn.figures.length > 0 && (
           <ul class="figcheck" aria-label="Code checked your figures">

@@ -9,6 +9,7 @@ import type { Finding } from '../schema/finding';
 import { fmtImplied, fmtMs, fmtPages, plural } from './format';
 import { Rehearsal, type RehearsalSetup } from './Rehearsal';
 import { FindingSlides, type Slides } from './SlideThumbs';
+import { verdictWords } from '../agents/display';
 import { originText, questionList, reportMarkdown, SEVERITY_WORD, verdictOf, type Audience } from './summary';
 import { TraceView } from './TraceView';
 
@@ -182,7 +183,7 @@ export function ReportView({
               {copied ?? (audience === 'investor' ? 'Copy questions' : 'Copy fix list')}
             </button>
           )}
-          <button type="button" class="btn" onClick={() => download(`${base}.backsolve.md`, reportMarkdown(report, audience, aside.map((f) => ({ title: f.title, reason: reasonOf(f)! })), report.findings.flatMap((f) => (noteOf(f).now.turns ?? []).map((t) => ({ title: f.title, turn: t })))), 'text/markdown')}>
+          <button type="button" class="btn" onClick={() => download(`${base}.backsolve.md`, reportMarkdown(report, audience, aside.map((f) => ({ title: f.title, reason: reasonOf(f)! })), report.findings.flatMap((f) => (noteOf(f).now.turns ?? []).map((t) => ({ title: f.title, verdict: verdictWords(t, f), turn: t })))), 'text/markdown')}>
             Download report
           </button>
         </div>

@@ -14,18 +14,17 @@
 
 ## What it does
 
-- **Knows where its market check stops.** A market size is recomputed exactly only when the slide writes the sum out ("214,000 × $2,220 = $575M"); otherwise only a gap of 3× or more is reported.
-- **Traces each number it uses.** The Reader agent returns each figure with the verbatim quote it came from. It does not catch every figure on a slide: the report says how many it read. Code checks the quote is on that slide and the number is in the quote. Anything else is rejected and shown as rejected, never used.
 - **Recomputes instead of trusting.** Growth rates, market funnels, bottom-up market size, LTV and LTV:CAC, CAC payback, runway, MRR × 12 vs ARR, users × conversion × price, use-of-funds sums and projection shape are 8 deterministic calculators. The model only decides which numbers go together. A multiplication a slide writes out itself is recomputed straight from the slide text.
 - **Backsolves.** Every check also returns what the deck's own numbers imply. Examples: "the claimed 6.4× LTV:CAC needs 1.6 % monthly churn, the deck says 2.5 %"; "14 months of runway needs $136K burn, the deck says $210K".
-- **Checks slides against each other.** The same metric stated twice, for the same period, more than 2 % apart, is a conflict.
-- **Catches text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
-- **Investor or founder view.** Each finding comes with an investor question and a founder fix. Copy the whole list in one click, or download the report as Markdown.
 - **Shows the evidence.** The report opens with a plain verdict. Each problem has its slide with the numbers outlined, a close-up of them, and "deck says" next to "its own math".
 - **Lets you rehearse.** Under each problem you can type your answer, up to three in a row. Code first sorts every figure in it: on a slide, computed from the slides, or new. Where the problem is a sum the slide writes out, or the runway, code also runs your new number through it and says whether it would close the gap. The Investor agent can run the calculators and re-read a slide, then replies with a verdict and a follow-up question. It cannot say "That holds up" when your answer rests on a figure no slide shows, when no words on a slide support it, or when code proved the problem from the slide's own sum.
 - **Remembers your drafts.** A later PDF of the same deck (at least half its figures reappear) is compared with the last audit: fixed, still there, new. No model call is involved. Your earlier answer comes back on a problem you did not fix.
+- **Traces each number it uses.** The Reader agent returns each figure with the verbatim quote it came from. It does not catch every figure on a slide: the report says how many it read. Code checks the quote is on that slide and the number is in the quote. Anything else is rejected and shown as rejected, never used.
+- **Checks slides against each other.** The same metric stated twice, for the same period, more than 2 % apart, is a conflict.
+- **Catches text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
+- **Investor or founder view.** Each finding comes with an investor question and a founder fix. Copy the whole list in one click, or download the report as Markdown.
 - **Takes "that is not a mistake".** Set a finding aside with your reason; the counts update, the reason stays with the deck across drafts, and one click puts it back.
-- **Says what it did not check.** The report lists unread slides, a coverage line ("read 24 of 168 numbers") and rejected quotes. It shows a clean card only when the read actually worked.
+- **Says what it did not check.** The report lists unread slides, a coverage line ("read 24 of 168 numbers") and rejected quotes. It shows a clean card only when the read actually worked. A market size is recomputed exactly only when the slide writes the sum out ("214,000 × $2,220 = $575M"); otherwise only a gap of 3× or more is reported.
 
 ## How it works
 

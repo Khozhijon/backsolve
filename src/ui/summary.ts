@@ -53,7 +53,7 @@ export function reportMarkdown(
   report: Report,
   audience: Audience,
   aside: { title: string; reason: string }[] = [],
-  rehearsed: { title: string; turn: { answer: string; reply: string; outcome: keyof typeof OUTCOME_WORDS } }[] = [],
+  rehearsed: { title: string; verdict?: string; turn: { answer: string; reply: string; outcome: keyof typeof OUTCOME_WORDS } }[] = [],
 ): string {
   const v = verdictOf(report);
   const out = [`# Backsolve report: ${report.deck.name}`, '', `**${v.title}.** ${v.detail}`, ''];
@@ -63,7 +63,7 @@ export function reportMarkdown(
       out.push(audience === 'investor' ? `**Investor will ask:** ${q.question}` : `**How to fix it:** ${q.fix}`, '');
     }
   }
-  if (rehearsed.length > 0) out.push('## Your rehearsal', '', ...rehearsed.map((r) => `- **${r.title}** · you: “${r.turn.answer}” · ${OUTCOME_WORDS[r.turn.outcome]}: ${r.turn.reply}`), '');
+  if (rehearsed.length > 0) out.push('## Your rehearsal', '', ...rehearsed.map((r) => `- **${r.title}** · you: “${r.turn.answer}” · ${r.verdict ?? OUTCOME_WORDS[r.turn.outcome]}: ${r.turn.reply}`), '');
   if (aside.length > 0) out.push('## Set aside by you', '', ...aside.map((a) => `- ${a.title}: ${a.reason}`), '');
   if (report.notChecked.length > 0) out.push('## Not checked', '', ...report.notChecked.map((n) => `- ${n}`), '');
   out.push('---', '', `Backsolve checks whether a deck agrees with itself, not whether its market data is true. Model: ${report.model}. Pipeline ${report.pipelineVersion}.`, '');
