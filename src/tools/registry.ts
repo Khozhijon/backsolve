@@ -203,7 +203,7 @@ export const TOOLS = {
 export const TOOL_NAMES = Object.keys(TOOLS) as ModelTool[];
 
 export function isToolName(name: string): name is ModelTool {
-  return name in TOOLS;
+  return Object.hasOwn(TOOLS, name);
 }
 
 export type ToolCallOutcome = { ok: true; result: ToolResult; input: Record<string, unknown> } | { ok: false; error: string };

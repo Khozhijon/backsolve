@@ -57,7 +57,7 @@ export function TraceView({ run, replayed = false }: { run: RunResult; replayed?
         Trace: {rows.length} model calls · {(run.totals.inputTokens + run.totals.outputTokens).toLocaleString('en-US')} tokens · {run.totals.retries} retries
         {errors > 0 ? ` · ${errors} failed` : ''}
       </summary>
-      <div class="trace-wrap">
+      <div class="trace-wrap" tabindex={0} role="region" aria-label="Every model step, scrollable">
         <table>
           <thead>
             <tr>

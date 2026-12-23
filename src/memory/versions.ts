@@ -47,6 +47,13 @@ export interface VersionDiff {
   fixed: Finding[];
   still: Finding[];
   added: Finding[];
+  /** Problems in the earlier audit that are absent now, but the new run did not finish, so they cannot be called fixed. */
+  unchecked: Finding[];
+}
+
+/** True when the newer run could not look at the whole deck (a failed agent, unread slides, quotes that were not on the slides). */
+export function runIncomplete(r: Pick<Report, 'notChecked'>): boolean {
+  return (r.notChecked ?? []).some((n) => /could not be read|did not finish|cannot vouch|no figures|switched off|Reader failed/i.test(n));
 }
 
 export function compareVersions(before: Report, after: Report): VersionDiff {
@@ -62,6 +69,8 @@ export function compareVersions(before: Report, after: Report): VersionDiff {
       matched.set(key, (matched.get(key) ?? 0) + 1);
     } else fixed.push(f);
   }
+  // A run that did not finish proves nothing about what is missing: do not call those problems fixed.
+  const unchecked = runIncomplete(after) ? fixed.splice(0, fixed.length) : [];
   const still: Finding[] = [];
   const added: Finding[] = [];
   for (const f of after.findings) {
@@ -72,5 +81,5 @@ export function compareVersions(before: Report, after: Report): VersionDiff {
       still.push(f);
     } else added.push(f);
   }
-  return { fixed, still, added };
+  return { fixed, still, added, unchecked };
 }

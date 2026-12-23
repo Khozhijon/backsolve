@@ -14,12 +14,12 @@
 
 ## What it does
 
-- **Recomputes instead of trusting.** Growth rates, market funnels, bottom-up market size, LTV and LTV:CAC, CAC payback, runway, MRR × 12 vs ARR, users × conversion × price, use-of-funds sums and projection shape are 8 deterministic calculators. The model only decides which numbers go together. A multiplication a slide writes out itself is recomputed straight from the slide text.
+- **Recomputes instead of trusting.** Growth rates, market funnels, bottom-up market size, LTV and LTV:CAC, CAC payback, runway, MRR × 12 vs ARR, users × conversion × price, use-of-funds sums and projection shape are 8 deterministic calculators the model can call. The model only decides which numbers go together. A ninth, code-only check recomputes a multiplication that a slide writes out itself, straight from the slide text.
 - **Backsolves.** Every check also returns what the deck's own numbers imply. Examples: "the claimed 6.4× LTV:CAC needs 1.6 % monthly churn, the deck says 2.5 %"; "14 months of runway needs $136K burn, the deck says $210K".
 - **Shows the evidence.** The report opens with a plain verdict. Each problem has its slide with the numbers outlined, a close-up of them, and "deck says" next to "its own math".
 - **Lets you rehearse.** Under each problem you can type your answer, up to three in a row. Code first sorts every figure in it: on a slide, computed from the slides, or new. Where the problem is a sum the slide writes out, or the runway, code also runs your new number through it and says whether it would close the gap. The Investor agent can run the calculators and re-read a slide, then replies with a verdict and a follow-up question. It cannot say "That holds up" when your answer rests on a figure no slide shows, when no words on a slide support it, or when code proved the problem from the slide's own sum.
 - **Remembers your drafts.** A later PDF of the same deck (at least half its figures reappear) is compared with the last audit: fixed, still there, new. No model call is involved. Your earlier answer comes back on a problem you did not fix.
-- **Traces each number it uses.** The Reader agent returns each figure with the verbatim quote it came from. It does not catch every figure on a slide: the report says how many it read. Code checks the quote is on that slide and the number is in the quote. Anything else is rejected and shown as rejected, never used.
+- **Traces each number it uses.** The Reader agent returns each figure with the verbatim quote it came from. It does not catch every figure on a slide: the report says how many it read. Code checks the quote is on that slide or the one next to it (a figure the model assigns to the wrong neighbouring slide is still accepted; the page is not re-checked) and the number is in the quote. Anything else is rejected and shown as rejected, never used.
 - **Checks slides against each other.** The same metric stated twice, for the same period, more than 2 % apart, is a conflict.
 - **Catches text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
 - **Investor or founder view.** Each finding comes with an investor question and a founder fix. Copy the whole list in one click, or download the report as Markdown.
@@ -85,10 +85,12 @@ Checking the numbers in a deck is not new. [Macabacus Deck Check AIR](https://ma
 
 A general chatbot can also review a deck. We have not measured Backsolve against a single prompt, so we claim no better recall than one. What differs is checkable in the code: every number used is traced to words on a slide, the arithmetic is done by code, and a model cannot raise a severity.
 
+**Related work, as support for the design and not as proof of our results.** A 2026 benchmark of a different task, checking whether public companies' financial statements are numerically consistent, reports that under a guided-checklist prompt nine of fourteen complete LLM runs gave 95-100% false positives on clean statements ([FinVerBench, arXiv 2605.29586](https://arxiv.org/abs/2605.29586)). That is the failure we try to avoid by letting code do the arithmetic and by counting false flags on clean items; it says nothing about how Backsolve would score on that benchmark.
+
 ## Who it is for (a plan, not yet tested)
 
 - **First user:** a pre-seed or seed founder in the week before sending the deck, and the programmes that coach them (accelerators, university founder clubs) before a demo day.
-- **Possible business:** free for the founder's own drafts; a paid plan per cohort for programmes, running on the paid Gemini tier so that real decks are not used for training. On the held-out decks one audit took about 51,000 tokens, so the model cost per deck is small, but we have not set or tested a price.
+- **Possible business:** free for the founder's own drafts; a paid plan per cohort for programmes, running on the paid Gemini tier so that real decks are not used for training. On the held-out decks an audit took about 51,000 tokens on average, so the model cost per deck is small, but we have not set or tested a price.
 - **What is missing before that:** real users (none yet), a server-side key with App Check enforced, and a test on real published decks.
 
 ## Evaluation
@@ -143,7 +145,7 @@ The sample decks in `fixtures/decks/` are fictional, with answer keys. Rebuild t
 
 ## Privacy
 
-The PDF is read in your browser. Only slide text and the images of image-only slides are sent to Gemini through Firebase AI Logic, plus, when you rehearse, your typed answer. On the free tier Google may use inputs to improve its products, so do not upload confidential decks; use the samples. Nothing is stored on any server. Reports, rehearsal answers and set-aside notes are kept only in your own browser.
+The PDF is read in your browser. Only slide text and the images of image-only slides are sent to Gemini through Firebase AI Logic, plus, when you rehearse, your typed answer. On the free tier Google may use inputs to improve its products, so do not upload confidential decks; use the samples. We run no server and keep nothing of yours on one. Your slide text does go to Google (Gemini, through Firebase), and Google's own terms apply to it; this entry gives no confidentiality promise, so do not upload decks under NDA. Reports, rehearsal answers and set-aside notes are kept only in your own browser.
 
 ## Credits
 

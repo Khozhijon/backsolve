@@ -12,7 +12,7 @@ import type { VerifiedClaim } from '../schema/claim';
 import type { Finding } from '../schema/finding';
 import { PIPELINE_VERSION } from '../version';
 import { computeCoverage, type Coverage } from '../verify/coverage';
-import { detectHiddenText } from '../verify/hidden-text';
+import { detectHiddenText, visibleView } from '../verify/hidden-text';
 import { verifyClaim } from '../verify/quote';
 
 /**
@@ -145,7 +145,7 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       dependsOn: ['reader'],
       run: async (ctx) => {
         if (!ctx.reader) return 'off';
-        ctx.claims = ctx.reader.claims.map((c) => ({ ...c, verification: verifyClaim(c, ctx.deck.pages) }));
+        ctx.claims = ctx.reader.claims.map((c) => ({ ...c, verification: verifyClaim(c, ctx.deck.pages.map(visibleView)) }));
         ctx.coverage = computeCoverage(ctx.deck.pages, ctx.claims, ctx.reader.unreadPages);
         const n = (s: string) => ctx.claims.filter((c) => c.verification.status === s).length;
         return `${n('exact') + n('fuzzy')} kept · ${n('visual')} visual · ${n('rejected')} rejected`;

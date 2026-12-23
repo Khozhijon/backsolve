@@ -231,6 +231,7 @@ export function App() {
                   <span class="muted small">or drop a PDF here · up to 30 slides · slide text goes to Google’s Gemini, so no confidential decks on this free version</span>
                 </label>
               )}
+              <p class="muted small">The three sample decks below always work, with recorded model answers. A live audit of your own deck uses a shared free quota and may be refused when it runs out.</p>
               {phase.kind === 'error' && (
                 <p class="error" role="alert">
                   {phase.message}

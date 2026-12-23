@@ -51,15 +51,35 @@ export function isInstructionLike(text: string): boolean {
   return INSTRUCTION_PATTERNS.some((re) => re.test(text));
 }
 
-export function detectHiddenText(page: PageText): HiddenTextFinding[] {
-  // 1. Mark each run as hidden (tiny or off-page).
-  const hidden = page.runs.map((run) => {
+function hiddenReasons(page: PageText): HiddenReason[][] {
+  return page.runs.map((run) => {
     const reasons: HiddenReason[] = [];
     if (run.str.trim().length === 0) return reasons;
     if (run.fontSize > 0 && run.fontSize < TINY_FONT_PT) reasons.push('tiny');
     if (visibleShare(run, page) < MIN_VISIBLE_SHARE) reasons.push('off_page');
     return reasons;
   });
+}
+
+/**
+ * The page as a human sees it: text a person could not see (tiny or off the page) is blanked with spaces, so every
+ * offset stays where it was. A quote is checked against this, so hidden text cannot back a "verified" claim.
+ */
+export function visibleView(page: PageText): PageText {
+  const hidden = hiddenReasons(page);
+  if (hidden.every((r) => r.length === 0)) return page;
+  const chars = page.text.split('');
+  page.runs.forEach((run, i) => {
+    if (hidden[i]!.length === 0) return;
+    const start = page.runStarts[i]!;
+    for (let k = start; k < start + run.str.length && k < chars.length; k++) if (chars[k] !== '\n') chars[k] = ' ';
+  });
+  return { ...page, text: chars.join('') };
+}
+
+export function detectHiddenText(page: PageText): HiddenTextFinding[] {
+  // 1. Mark each run as hidden (tiny or off-page).
+  const hidden = hiddenReasons(page);
 
   // 2. Group consecutive hidden runs (one hidden sentence is often several runs,
   //    split around ligatures). Whitespace-only runs between them do not break a group.

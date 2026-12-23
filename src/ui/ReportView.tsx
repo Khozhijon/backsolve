@@ -194,8 +194,9 @@ export function ReportView({
           <p class="verdict-deck">
             {report.deck.name} · {report.deck.pages} slides
           </p>
-          <h2>{verdict.title}</h2>
+          <h1 class="verdict-title">{verdict.title}</h1>
           <p class="verdict-detail">{verdict.detail}</p>
+          <p class="muted small">An automated check that can miss errors (on our held-out test it found 12 of 19 planted ones). It is not financial or investment advice.</p>
         </div>
         <ul class="stats">
           <li class="s-high">
@@ -227,11 +228,15 @@ export function ReportView({
       {previous && diff && (
         <details class="versions" open>
           <summary>
-            Since your last version ({new Date(previous.savedAt).toLocaleDateString()}): <strong class="ok">{diff.fixed.length} fixed</strong> · <strong>{diff.still.length} still there</strong> · <strong class={diff.added.length ? 'bad' : ''}>{diff.added.length} new</strong>
+            Since your last version ({previous.sample ? 'draft 1' : new Date(previous.savedAt).toLocaleDateString()}): <strong class="ok">{diff.fixed.length} fixed</strong> · <strong>{diff.still.length} still there</strong> · <strong class={diff.added.length ? 'bad' : ''}>{diff.added.length} new</strong>
+            {diff.unchecked.length > 0 && <> · <strong>{diff.unchecked.length} not rechecked (this run did not finish)</strong></>}
           </summary>
           <ul>
             {diff.fixed.map((f) => (
               <li key={`x${f.id}`}>Fixed: {f.title}</li>
+            ))}
+            {diff.unchecked.map((f) => (
+              <li key={`u${f.id}`}>Not rechecked: {f.title}</li>
             ))}
             {diff.still.map((f) => (
               <li key={`s${f.id}`}>Still there: {f.title}</li>
@@ -293,6 +298,15 @@ export function ReportView({
               </p>
             )}
 
+            {report.questions
+              .filter((q) => q.findingIds.includes(current.id))
+              .map((q) => (
+                <div key={q.id} class="q">
+                  <span class="q-label">{audience === 'investor' ? 'An investor will ask' : 'How to fix it'}</span>
+                  <p>{audience === 'investor' ? q.question : q.fix}</p>
+                </div>
+              ))}
+
             {slides ? (
               <FindingSlides finding={current} claims={report.claims} slides={slides}>
                 {current.implied.length > 0 && <Compare implied={current.implied} />}
@@ -303,15 +317,6 @@ export function ReportView({
                 {current.implied.length > 0 && <Compare implied={current.implied} />}
               </>
             )}
-
-            {report.questions
-              .filter((q) => q.findingIds.includes(current.id))
-              .map((q) => (
-                <div key={q.id} class="q">
-                  <span class="q-label">{audience === 'investor' ? 'An investor will ask' : 'How to fix it'}</span>
-                  <p>{audience === 'investor' ? q.question : q.fix}</p>
-                </div>
-              ))}
 
             {rehearsal && pages && (
               <Rehearsal
