@@ -54,14 +54,14 @@ const NUM = [
   String.raw`\d{1,3}(?:\.\d{3}){2,}(?:,\d{1,2})?`,
   String.raw`\d{1,3}(?:\.\d{3})+,\d{1,2}(?!\d)`,
   String.raw`(?<=[$€£]\s?)\d{1,3},\d{1,2}(?![\d,])`,
-  String.raw`\d{1,3},\d{1,2}(?=\s?(?:[€%]|(?:[KkMmBb]|MM|mm|bn|Bn|mn|tn)(?![A-Za-z])|(?:million|billion)\b))`,
+  String.raw`\d{1,3},\d{1,2}(?=\s?(?:[€%]|(?:[KkMmBb]|MM|mm|bn|Bn|BN|mn|Mn|MN|tn)(?![A-Za-z])|(?:million|billion)\b))`,
   String.raw`\d+(?:\.\d+)?`,
 ].join('|');
 const NUMBER_RE = new RegExp(
   [
     String.raw`(?<approx>~\s?|≈\s?|\babout\s+|\bapprox\.?\s*|\baround\s+)?(?<sign>[-−])?(?<cur>[$€£])?\s?(?<num>${NUM})`,
     // "$4 B", "$1.2 bn": a spaced abbreviation, which counts only beside a currency sign ("5 M&A deals" is not one).
-    String.raw`(?<scale>\s?(?:thousand|million|billion|trillion)\b|(?:[KkMmBbTt]|MM|mm|bn|Bn|mn|tn)(?![A-Za-z])|\s(?:BN|bn|Bn|mn|MM|tn|[BMK])(?![A-Za-z0-9&/-]))?`,
+    String.raw`(?<scale>\s?(?:thousand|million|billion|trillion)\b|(?:[KkMmBbTt]|MM|mm|bn|Bn|BN|mn|Mn|MN|tn|Tn|TN)(?![A-Za-z])|\s(?:BN|bn|Bn|mn|Mn|MN|MM|tn|TN|[BMK])(?![A-Za-z0-9&/-]))?`,
     String.raw`(?<plus>\+)?(?<suffix>\s?%|\s?(?:x|X)(?![A-Za-z])\+?|\s?×\+?)?`,
   ].join(''),
   'g',

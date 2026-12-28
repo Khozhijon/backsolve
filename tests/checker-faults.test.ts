@@ -221,6 +221,10 @@ describe('use of funds and number formats', () => {
   it.each<[string, number]>([
     ['$4 B', 4e9],
     ['$1.2 bn', 1.2e9],
+    ['$1.2BN', 1.2e9],
+    ['€173BN', 173e9],
+    ['$6.4TN', 6.4e12],
+    ['$5MN', 5e6],
     ['$900 M', 900e6],
     ['€2,5B', 2.5e9],
     ['1.200.000 €', 1.2e6],
