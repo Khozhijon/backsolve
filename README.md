@@ -83,7 +83,7 @@ Checking the numbers in a deck is not new. [Macabacus Deck Check AIR](https://ma
 - Startup math (LTV and CAC, runway, bottom-up market, growth claims), recomputed by code, with what the deck's own numbers imply.
 - It does not stop at the list: it asks the investor's question and pushes back on your answer.
 
-A general chatbot can also review a deck. We have not measured Backsolve against a single prompt, so we claim no better recall than one. What differs is checkable in the code: every number used is traced to words on a slide, the arithmetic is done by code, and a model cannot raise a severity.
+A general chatbot can also review a deck, and on our one comparison it did better: on three new fictional decks, one plain prompt to the same model found 9 of 19 planted problems by hand count against 6 for pipeline 0.4.2, with 7 wrong serious or medium findings against 12, at 3 model calls against 28 ([eval/fresh/RESULT.md](eval/fresh/RESULT.md)). So we claim no better recall than a single prompt. What differs is checkable in the code: every number used is traced to words on a slide, the arithmetic is done by code, and a model cannot raise a severity.
 
 **Related work, as support for the design and not as proof of our results.** A 2026 benchmark of a different task, checking whether public companies' financial statements are numerically consistent, reports that under a guided-checklist prompt nine of fourteen complete LLM runs gave 95-100% false positives on clean statements ([FinVerBench, arXiv 2605.29586](https://arxiv.org/abs/2605.29586)). That is the failure we try to avoid by letting code do the arithmetic and by counting false flags on clean items; it says nothing about how Backsolve would score on that benchmark.
 
@@ -91,7 +91,7 @@ A general chatbot can also review a deck. We have not measured Backsolve against
 
 - **First user:** a pre-seed or seed founder in the week before sending the deck, and the programmes that coach them (accelerators, university founder clubs) before a demo day.
 - **Possible business:** free for the founder's own drafts; a paid plan per cohort for programmes, running on the paid Gemini tier so that real decks are not used for training. On the held-out decks an audit took about 51,000 tokens on average, so the model cost per deck is small, but we have not set or tested a price.
-- **What is missing before that:** real users (none yet), a server-side key with App Check enforced, and a test on real published decks.
+- **What is missing before that:** real users (none yet), a server-side key with App Check enforced, and a test on real published decks that finds something: see below.
 
 ## Evaluation
 
@@ -99,9 +99,18 @@ The held-out set (3 fictional decks, 19 planted issues, 23 clean items including
 
 Because of the free-tier limit, each deck was run live **once**, and every model answer was recorded. The ablation rows replay that record (the configurations are prefixes of the full pipeline, so they ask the same questions); nothing is asked twice and the replay makes no live call (`tests/recording.test.ts`). The run used one pinned model with no fallback. See decision 8 and the amendments in the pre-registration.
 
+### Since then: two more runs
+
+Both ran once, on 28 Dec 2026, with the live lite model, and both went badly for us.
+
+- **Against one prompt** (three new fictional decks, plan written first): the single prompt did better, figures above. Details and the script's figures: [eval/fresh/RESULT.md](eval/fresh/RESULT.md).
+- **Three real public decks** (pipeline 0.4.3, no answer key, every finding read against the slide): neither side found a real error; the pipeline raised 11 false serious or medium findings and one prompt raised 4: [eval/REAL-DECKS.md](eval/REAL-DECKS.md).
+
+The causes of both sets of false alarms were then fixed in code (0.4.3 and 0.4.4). Replaying the recorded answers, those false alarms are gone, but the decks had been seen by then, so this is **not** evidence about decks the code has not seen. No unseen figure exists for the current version.
+
 ### Held-out results
 
-These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0, 0.4.0 (which also lets the Skeptic argue down model-judged findings) and 0.4.1; the held-out set was not opened or run again for them, so none of them has a held-out figure (decisions 14 and 18).
+These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0, 0.4.0 (which also lets the Skeptic argue down model-judged findings) and 0.4.1 to 0.4.4; the held-out set was not opened or run again for them, so none of them has a held-out figure (decisions 14 and 18).
 
 Run once on **4 Dec 2026** (03:18 to 03:23 ET), at commit `167d706`, pipeline **0.2.5**, model **`gemini-3.5-flash-lite`**. This is a **lite** model. All three decks went through in one pass: 23 live calls, no retries, no fallback. Nothing was tuned after seeing them.
 
