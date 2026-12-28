@@ -9,7 +9,7 @@ import { PIPELINE_VERSION } from '../version';
 
 /** What the eval page does for one deck, apart from the page itself, so tests can run it with a mock engine. */
 
-export type EvalSet = 'dev' | 'heldout' | 'fresh';
+export type EvalSet = 'dev' | 'heldout' | 'fresh' | 'real';
 export type EvalConfig = AblationConfig | 'one_prompt';
 
 const ABLATION_CONFIGS = Object.keys(ABLATION) as AblationConfig[];
@@ -21,7 +21,8 @@ export const EVAL_AS_OF_YEAR = 2026;
  * The "fresh" set compares the pipeline with one prompt, so both are on. Only they call the model live
  * (full once, one_prompt once); the ablation rows replay full's answers and cost nothing.
  */
-export const defaultConfigs = (set: EvalSet): EvalConfig[] => (set === 'fresh' ? [...EVAL_CONFIGS] : [...ABLATION_CONFIGS]);
+export const defaultConfigs = (set: EvalSet): EvalConfig[] =>
+  set === 'real' ? ['full', 'one_prompt'] : set === 'fresh' ? [...EVAL_CONFIGS] : [...ABLATION_CONFIGS];
 
 export interface EvalIO {
   /** Answers already recorded for a deck: the pipeline's, or (with `config`) the baseline's own file. */

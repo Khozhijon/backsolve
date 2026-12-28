@@ -10,3 +10,6 @@ appcheck-debug-token*
 
 # Dev-deck eval runs (scripted engine, local checks); held-out results are committed
 eval/results/dev/
+
+# Runs on real public decks hold their text; never committed
+eval/results/real/

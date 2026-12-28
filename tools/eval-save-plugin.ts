@@ -8,6 +8,8 @@ export const EVAL_SETS: Record<string, string> = {
   dev: 'fixtures/decks',
   heldout: 'eval/heldout',
   fresh: 'eval/fresh',
+  // Real public decks, kept outside the repository: they belong to their companies.
+  real: '../real-decks',
 };
 
 /** One exported audit is a few hundred KB; anything far bigger is a mistake. */

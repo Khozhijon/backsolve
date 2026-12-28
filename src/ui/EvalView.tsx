@@ -113,6 +113,7 @@ export function EvalView() {
               <option value="dev">dev (fixtures/decks)</option>
               <option value="heldout">held-out (eval/heldout)</option>
               <option value="fresh">fresh (eval/fresh)</option>
+              <option value="real">real public decks (../real-decks)</option>
             </select>
           </label>
           <label>
