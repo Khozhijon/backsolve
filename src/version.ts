@@ -1,2 +1,2 @@
 /** Bumped whenever prompts, schemas, tool thresholds or report rules change; part of the cache key. */
-export const PIPELINE_VERSION = '0.4.3';
+export const PIPELINE_VERSION = '0.4.4';

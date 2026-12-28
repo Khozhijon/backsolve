@@ -1,7 +1,7 @@
 {
  "deck": "lessonmoor",
  "model": "gemini-3.5-flash-lite",
- "pipelineVersion": "0.4.3",
+ "pipelineVersion": "0.4.4",
  "recordedAt": "2026-12-07T13:32:58.764Z",
  "recording": {
   "reader-5fdcdf35aaaca4c7": {

@@ -87,6 +87,8 @@ const TURNED_DOWN: Record<string, string> = {
   tool_says_consistent: 'the calculator says the numbers agree',
   tool_unverifiable: 'the calculator could not check it',
   no_tool: 'it is arithmetic, and no calculator was used',
+  no_series: 'the deck has no series of the same measure for the years the rate states',
+  not_comparable: 'the two figures may not be of the same thing or period',
   duplicate: 'already found',
 };
 

@@ -55,6 +55,8 @@ export interface Verification {
   end?: number;
   /** Token overlap for fuzzy matches (0–1). */
   score?: number;
+  /** A table header over this money figure ("$ in thousands" → 1000); null when its size cannot be told. */
+  scale?: number | null;
 }
 
 export type VerifiedClaim = Claim & { verification: Verification };

@@ -1,6 +1,7 @@
 import type { VerifiedClaim } from '../schema/claim';
 import { CONSISTENCY_BAND, fmtNum, fmtPct } from '../tools/calculators';
 import { normaliseClaim, type Period, type TypedValue } from './normalise';
+import { DIFFERENT_THINGS, isCurrentAsk, isGrowthRate, isMilestone, isPastRaise, samePeriodAndScope } from './same-thing';
 
 /**
  * Consistency check (deterministic): the same metric stated with different
@@ -120,8 +121,6 @@ function samePeriod(a: Period | null, b: Period | null): boolean {
   return a.year === b.year && a.quarter === b.quarter && a.half === b.half && a.month === b.month;
 }
 
-const periodWords = (c: VerifiedClaim) => (c.period ?? '').trim().toLowerCase();
-
 /** The Reader files several percentages under "gross margin"; the slide's words say which one each is. */
 function marginKind(c: VerifiedClaim): string {
   const t = `${c.quote} ${c.statement}`.toLowerCase();
@@ -189,8 +188,33 @@ function comparable(a: Stated, b: Stated): boolean {
   if (!samePeriod(a.t.period, b.t.period)) return false;
   if (notComparable(a, b, a.metric)) return false;
   if (a.t.historic || b.t.historic) return false;
-  // Two targets or benchmarks are the same statement only when the slides give them the same period in the same words.
-  return !(isNotActual(a.c) && periodWords(a.c) !== periodWords(b.c));
+  return mayDisagree(a, b);
+}
+
+const UNITLESS_SHARE = new Set(['ratio', 'multiple']);
+const farBeyond = (a: TypedValue, b: TypedValue) => {
+  const [low, big] = [a.value, b.value].map(Math.abs).sort((x, y) => x - y) as [number, number];
+  return !UNITLESS_SHARE.has(a.unit) && big > low * DIFFERENT_THINGS;
+};
+
+/** What the two figures' own words allow: no verdict across history and today, or across unstated periods. */
+function mayDisagree(a: Stated, b: Stated): boolean {
+  const raises = [a, b].filter((x) => x.metric === 'raise_amount');
+  if (raises.length === 2) return isCurrentAsk(a.c) && isCurrentAsk(b.c);
+  if (raises.some((x) => isPastRaise(x.c))) return false;
+  if (isMilestone(a.c) !== isMilestone(b.c)) return false;
+  // Rates of growth and targets need the same stated period and scope on both slides.
+  if (isGrowthRate(a.c) || isGrowthRate(b.c) || isNotActual(a.c) || isNotActual(b.c)) return samePeriodAndScope(a.c, b.c);
+  return true;
+}
+
+/** The same test for two claims the Auditor, not this check, set against each other. */
+export function mayConflict(x: VerifiedClaim, y: VerifiedClaim): boolean {
+  const [a, b] = [x, y].map((c) => ({ c, t: normaliseClaim(c), metric: claimMetric(c) })) as [Stated, Stated];
+  if (x.verification.scale === null || y.verification.scale === null) return false;
+  if (!a.t || !b.t) return true; // words, not figures: the Auditor's reading
+  if (a.t.unit !== b.t.unit) return true;
+  return !farBeyond(a.t, b.t) && mayDisagree(a, b);
 }
 
 export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
@@ -210,7 +234,7 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
       const a = typed[i]!;
       const b = typed[j]!;
       if (a.c.verification.page === b.c.verification.page) continue; // one slide repeating itself is a layout matter
-      if (!comparable(a, b) || sameFigure(a, b)) continue;
+      if (!comparable(a, b) || sameFigure(a, b) || farBeyond(a.t, b.t)) continue;
       // A slide with several values has no single figure: nothing to set against the other slide.
       // (Any one of them agreeing clears it, and none agreeing proves nothing.)
       if (severalValues(onItsSlide(a)) || severalValues(onItsSlide(b))) continue;

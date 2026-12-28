@@ -8,7 +8,7 @@
 
 ![A Backsolve report: the verdict, the list of problems, and one problem with its slide, a close-up of the numbers, what the deck's own math gives and the question an investor will ask](docs/images/report.png)
 
-> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.3 adds later fixes (from the sample decks and from reviews) and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
+> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.4 adds later fixes (from the sample decks and from reviews) and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
 
 > **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. Each rehearsal answer you type is 1 to 4 more requests. The three sample decks, the Platewren second draft and the suggested rehearsal answers replay recordings of real model answers, so they use no quota and make no live call.
 

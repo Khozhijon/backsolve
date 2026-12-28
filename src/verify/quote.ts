@@ -2,6 +2,7 @@ import type { PageText } from '../ingest/types';
 import type { Claim, Verification } from '../schema/claim';
 import { normalize, normalizeWithMap } from './normalize-text';
 import { spotNumbers } from './spotter';
+import { tableScale } from './table-scale';
 
 /**
  * Quote verifier + value grounding (deterministic). The Reader must copy each
@@ -201,7 +202,8 @@ export function verifyClaim(claim: Claim, pages: PageText[]): Verification {
     if (claim.value !== null && !valueInText(claim.value, claim.unit, onSlide)) {
       return { status: 'rejected', reason: 'value_not_in_quote', page: n, start: loc.start, end: loc.end, score: loc.score };
     }
-    return { status: loc.status, page: n, start: loc.start, end: loc.end, score: loc.score };
+    const scale = tableScale(page, cell ? cell.valueStart : loc.start, loc.end, claim);
+    return { status: loc.status, page: n, start: loc.start, end: loc.end, score: loc.score, ...(scale !== undefined ? { scale } : {}) };
   }
 
   // Not in the text layer. Only a slide that is mostly a picture is shown to the model as one; there a number can

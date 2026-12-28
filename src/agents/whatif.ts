@@ -23,9 +23,10 @@ interface Input {
 function inputsOf(finding: Finding, claims: VerifiedClaim[]): Array<Input & { metric: string }> {
   return finding.claimIds.flatMap((id) => {
     const c = claims.find((x) => x.id === id);
-    if (!c || c.value === null || !(c.value > 0)) return [];
-    const raw = MONEY.has(c.unit) ? fmtUsd(c.value) : c.unit === 'percent' ? `${c.value}%` : c.value.toLocaleString('en-US');
-    return [{ value: c.value, unit: c.unit, metric: c.metric, raw }];
+    if (!c || c.value === null || !(c.value > 0) || c.verification?.scale === null) return [];
+    const value = c.value * (c.verification?.scale ?? 1); // a table cell at its true size
+    const raw = MONEY.has(c.unit) ? fmtUsd(value) : c.unit === 'percent' ? `${value}%` : value.toLocaleString('en-US');
+    return [{ value, unit: c.unit, metric: c.metric, raw }];
   });
 }
 

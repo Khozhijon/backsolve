@@ -34,3 +34,7 @@ Causes of the pipeline's false alarms:
 - an acquisition's added revenue taken as the start of the company's revenue series;
 - growth rates, targets and counts of different things or different years reported as slides that disagree;
 - an old crowdfunding pledge and a new funding round read as two statements of one raise.
+
+## After the result: version 0.4.4
+
+The causes above were then fixed in code, so what follows is **not** a test on unseen decks. Replaying the recorded answers with the new checks (no model call; the Skeptic is not run), the 11 false alarms are gone and the three decks show no serious or medium finding at all. That is silence, not a proof the checks now work on a deck they have not seen.

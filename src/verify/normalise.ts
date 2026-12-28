@@ -1,4 +1,4 @@
-import type { Claim } from '../schema/claim';
+import type { Claim, Verification } from '../schema/claim';
 import { valuesClose } from './quote';
 import { spotNumbers } from './spotter';
 
@@ -112,8 +112,10 @@ function wholeDuration(claim: Claim, raw: number): number {
 }
 
 /** Returns null for claims with no numeric value (they stay text-only, no calculations). */
-export function normaliseClaim(claim: Claim): TypedValue | null {
+export function normaliseClaim(claim: Claim & { verification?: Verification }): TypedValue | null {
   if (claim.value === null || !Number.isFinite(claim.value)) return null;
+  const scale = claim.verification?.scale;
+  if (scale === null) return null; // a table amount of unknown size
   const unit = UNIT_MAP[claim.unit];
 
   const spans = spotNumbers(0, claim.quote);
@@ -130,6 +132,7 @@ export function normaliseClaim(claim: Claim): TypedValue | null {
   }
   const span = idx >= 0 ? spans[idx] : undefined;
   if (unit === 'count' || unit === 'months' || unit === 'years' || unit === 'none') value = wholeDuration(claim, value);
+  value *= scale ?? 1;
 
   const typed: TypedValue = {
     value,
@@ -145,7 +148,7 @@ export function normaliseClaim(claim: Claim): TypedValue | null {
     const other = spans[span.rangeWith]!;
     const a = unit === 'ratio' ? pct(span.value) : span.value;
     const b = unit === 'ratio' ? pct(other.value) : other.value;
-    typed.range = { low: Math.min(a, b), high: Math.max(a, b) };
+    typed.range = { low: Math.min(a, b) * (scale ?? 1), high: Math.max(a, b) * (scale ?? 1) };
   }
   return typed;
 }

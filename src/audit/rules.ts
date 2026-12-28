@@ -20,6 +20,7 @@ import { claimMetric, findConflicts, metricName } from '../verify/consistency';
 import { parseWrittenProduct, writtenChainsOnPage, writtenEquationsOnPage } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
+import { DIFFERENT_THINGS, isPastRaise, NOT_A_POINT, rateSubject, seriesKey, yearSpan } from '../verify/same-thing';
 import { spotNumbers } from '../verify/spotter';
 import { assignSeverity } from './severity';
 
@@ -199,9 +200,16 @@ export interface RulesOptions {
 export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): RulesOutput {
   const asOfYear = opts.asOfYear ?? new Date().getFullYear();
   const tcs = typedClaims(claims);
-  const pick = new Picker(tcs);
+  // Money raised before is not the raise a use of funds or a runway speaks of.
+  const pick = new Picker(tcs.filter((tc) => tc.metric !== 'raise_amount' || !isPastRaise(tc.claim)));
   const runs: ToolRun[] = [];
   const slideText = (page: number) => opts.pages?.find((p) => p.page === page)?.text ?? '';
+  /** The one slide line a claim was found on: its row label. */
+  const ownLine = (tc: TypedClaim) => {
+    const { page, start } = tc.claim.verification;
+    const text = slideText(page);
+    return start === undefined ? '' : text.slice(text.lastIndexOf('\n', start) + 1).split('\n')[0]!;
+  };
   /** The claim's own words and the slide line that holds them with the line above (its label, often). */
   const around = (tc: TypedClaim) => {
     const lines = slideText(tc.claim.verification.page).split('\n');
@@ -213,7 +221,8 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   // ARR vs MRR × 12. Only for the same date, and not for revenue that is signed but not yet running.
   const arr = pick.one('arr');
   const mrr = pick.one('mrr');
-  if (isMoney(arr) && isMoney(mrr) && sameCurrency(arr, mrr) && !differentDates(arr!, mrr!) && !NOT_RUNNING.test(around(arr!))) {
+  const sameSize = isMoney(arr) && isMoney(mrr) && Math.max(arr!.t.value, mrr!.t.value * 12) <= DIFFERENT_THINGS * Math.min(arr!.t.value, mrr!.t.value * 12);
+  if (sameSize && sameCurrency(arr, mrr) && !differentDates(arr!, mrr!) && !NOT_RUNNING.test(around(arr!))) {
     const r = revenueMath({ mrr: mrr!.t.value, arr: arr!.t.value });
     const pages = new Set([arr!.claim.verification.page, mrr!.claim.verification.page]);
     runs.push(run(r, [arr, mrr], pages.size > 1 ? 'cross_slide_conflict' : 'arithmetic'));
@@ -235,6 +244,11 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
       const monthIndex = (k: number) => Math.floor(k / 100) * 12 + (k % 100);
       const months = monthIndex(keys[keys.length - 1]!) - monthIndex(keys[0]!);
       if (!sameCurrency(first, last)) continue;
+      // The rate must be of this series: "user growth" is not revenue's, and a stated span must be covered.
+      const subject = rateSubject(mom.claim);
+      const span = yearSpan(mom.claim);
+      if (subject === null || (subject && subject !== seriesKey(metric))) continue;
+      if (span && (first.t.period!.year! > span[0] || last.t.period!.year! < span[1])) continue;
       runs.push(run(growthRate({ start: first.t.value, end: last.t.value, periods: months, periodUnit: 'month', claimedRate: mom.t.value }), [first, last, mom], 'growth'));
       break;
     }
@@ -395,17 +409,35 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     }
   }
 
-  // Forecast shape: one value per year, at least three years.
+  // Forecast shape: one series, from one slide. One value per year, at least three years in a row.
   // Years only: a quarter's or a month's revenue beside annual forecasts would look like a leap that is not there.
   const forecast = [...pick.all('forecast_revenue'), ...pick.all('revenue')].filter(
-    (tc) => isMoney(tc) && tc.t.period?.year && !tc.t.period.quarter && !tc.t.period.half && !tc.t.period.month && tc.t.cadence !== 'monthly' && tc.t.cadence !== 'quarterly',
+    (tc) =>
+      isMoney(tc) && tc.t.period?.year && !tc.t.period.quarter && !tc.t.period.half && !tc.t.period.month && tc.t.cadence !== 'monthly' && tc.t.cadence !== 'quarterly' &&
+      !NOT_A_POINT.test(`${tc.claim.quote} ${tc.claim.statement} ${ownLine(tc)}`),
   );
-  const byYear = new Map<number, TypedClaim>();
-  for (const tc of forecast) if (!byYear.has(tc.t.period!.year!)) byYear.set(tc.t.period!.year!, tc);
-  if (byYear.size >= 3) {
+  const slides = new Map<string, TypedClaim[]>();
+  for (const tc of forecast) {
+    const key = `${tc.claim.verification.page}|${tc.t.unit}`;
+    slides.set(key, [...(slides.get(key) ?? []), tc]);
+  }
+  const shapes = new Set<string>();
+  for (const points of slides.values()) {
+    const byYear = new Map<number, TypedClaim>();
+    let oneSeries = true;
+    for (const tc of points) {
+      const first = byYear.get(tc.t.period!.year!);
+      if (!first) byYear.set(tc.t.period!.year!, tc);
+      else if (!valuesClose(first.t.value, tc.t.value, CONSISTENCY_BAND)) oneSeries = false;
+    }
     const years = [...byYear.keys()].sort((a, b) => a - b);
+    if (!oneSeries || years.length < 3 || years.at(-1)! - years[0]! !== years.length - 1) continue;
     const used = years.map((y) => byYear.get(y)!);
-    runs.push(run(projectionShape({ values: used.map((u) => u.t.value), labels: years.map(String) }), used, 'projection_aggressive'));
+    const values = used.map((u) => u.t.value);
+    // A summary slide repeating the series is the same forecast.
+    if (shapes.has(`${years}:${values}`)) continue;
+    shapes.add(`${years}:${values}`);
+    runs.push(run(projectionShape({ values, labels: years.map(String) }), used, 'projection_aggressive'));
   }
 
   const findings: Finding[] = [];

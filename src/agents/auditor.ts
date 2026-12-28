@@ -4,11 +4,12 @@ import { assignSeverity } from '../audit/severity';
 import type { StepApi } from '../orchestrator/runner';
 import type { VerifiedClaim } from '../schema/claim';
 import { FINDING_CATEGORIES, SubmittedFindingSchema, type Finding, type SubmittedFinding } from '../schema/finding';
-import type { ToolName } from '../tools/calculators';
+import { CONSISTENCY_BAND, type ToolName } from '../tools/calculators';
 import { callTool, isToolName, structuralArgs, TOOLS, type ToolCallOutcome } from '../tools/registry';
-import { claimMetric } from '../verify/consistency';
+import { claimMetric, mayConflict } from '../verify/consistency';
 import { normaliseClaim } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
+import { NOT_A_POINT, rateSubject, seriesKey, yearSpan } from '../verify/same-thing';
 import { escapeDeckText, UNTRUSTED_NOTICE } from './untrusted';
 
 /**
@@ -86,7 +87,7 @@ export interface ToolCallLog {
 
 export interface Dropped {
   submitted: unknown;
-  reason: 'invalid' | 'unknown_claim' | 'unknown_tool_call' | 'tool_says_consistent' | 'tool_unverifiable' | 'no_tool' | 'duplicate';
+  reason: 'invalid' | 'unknown_claim' | 'unknown_tool_call' | 'tool_says_consistent' | 'tool_unverifiable' | 'no_tool' | 'no_series' | 'not_comparable' | 'duplicate';
   detail?: string;
 }
 
@@ -215,6 +216,71 @@ export function notShares(r: { tool: string; result: unknown }): boolean {
   return r.tool === 'share_sum' && sum !== undefined && (sum > 1.5 || sum < 0.5);
 }
 
+/**
+ * The model reads table cells as written. Where a cited cell sits under "$ in thousands", the calculator is run
+ * again on its true size. Null: the size of a cited figure cannot be told.
+ */
+function atTableScale(call: ToolCallLog, cited: VerifiedClaim[]): ToolCallLog | null {
+  if (cited.some((c) => c.verification.scale === null)) return null;
+  const scaled = cited.filter((c) => (c.verification.scale ?? 1) !== 1);
+  if (!scaled.length || !call.outcome.ok || !isToolName(call.name)) return call;
+  const truth = cited.flatMap((c) => normaliseClaim(c)?.value ?? []);
+  const skip = new Set(structuralArgs(call.name));
+  let unclear = false;
+  let changed = false;
+  const fix = (x: unknown): unknown => {
+    if (Array.isArray(x)) return x.map(fix);
+    if (typeof x !== 'number' || truth.some((v) => valuesClose(v, x))) return x;
+    const sizes = [...new Set(scaled.filter((c) => c.value !== null && valuesClose(c.value, x)).map((c) => c.verification.scale!))];
+    if (sizes.length === 0) return x;
+    if (sizes.length > 1) unclear = true;
+    changed = true;
+    return x * sizes[0]!;
+  };
+  const args = Object.fromEntries(Object.entries(call.args).map(([k, v]) => [k, skip.has(k) ? v : fix(v)]));
+  if (unclear) return null;
+  return changed ? { ...call, args, outcome: callTool(call.name, args) } : call;
+}
+
+/**
+ * A stated growth rate is proven wrong only by its own series: the same measure, on one slide, with a value for
+ * each end year of the period the rate states. A monthly rate that states no years needs no years, but still
+ * may not be set against another measure.
+ */
+function backedBySeries(input: Record<string, unknown>, cited: VerifiedClaim[], deck: VerifiedClaim[]): boolean {
+  const typed = typedClaims(cited);
+  const near = (v: unknown) => (c: (typeof typed)[number]) => typeof v === 'number' && valuesClose(c.t.value, v);
+  const rates = typed.filter((c) => (c.t.unit === 'ratio' && near(input.claimedRate)(c)) || (c.t.unit === 'multiple' && near(input.claimedMultiple)(c)));
+  const figures = typed.filter((c) => c.t.unit !== 'ratio' && c.t.unit !== 'multiple');
+  const [starts, ends] = [figures.filter(near(input.start)), figures.filter(near(input.end))];
+  return rates.some((rate) => {
+    const subject = rateSubject(rate.claim);
+    if (subject === null) return false;
+    const span = yearSpan(rate.claim);
+    const yearly = input.periodUnit === 'year' || span !== null || /cagr|yoy|annual|year/i.test(`${rate.claim.metric} ${rate.claim.quote}`);
+    if (!yearly) {
+      if (subject && ends.some((e) => seriesKey(e.metric) !== subject)) return false;
+      return !starts.length || !ends.length || starts.some((s) => ends.some((e) => seriesKey(s.metric) === seriesKey(e.metric)));
+    }
+    if (!span || !subject || input.periodUnit !== 'year' || input.periods !== span[1] - span[0]) return false;
+    const inYear = (c: (typeof typed)[number], year: number) => {
+      const p = c.t.period;
+      return p?.year === year && !p.quarter && !p.half && !p.month && c.t.cadence !== 'monthly' && c.t.cadence !== 'quarterly' && seriesKey(c.metric) === subject && !NOT_A_POINT.test(`${c.claim.quote} ${c.claim.statement}`);
+    };
+    // Two values for one year on the series' slide (organic and total, say) are not one series.
+    const onlyValue = (c: (typeof typed)[number], year: number) =>
+      typedClaims(deck).every((o) => o.claim.verification.page !== c.claim.verification.page || !inYear(o, year) || valuesClose(o.t.value, c.t.value, CONSISTENCY_BAND));
+    return starts.some(
+      (s) => inYear(s, span[0]) && onlyValue(s, span[0]) && ends.some((e) => inYear(e, span[1]) && onlyValue(e, span[1]) && e.claim.verification.page === s.claim.verification.page && e.t.unit === s.t.unit),
+    );
+  });
+}
+
+/** A judgement with no calculator, on figures whose own words do not let them be compared. */
+function cannotBeCompared(claims: VerifiedClaim[]): boolean {
+  return claims.some((a, i) => claims.slice(i + 1).some((b) => a.verification.page !== b.verification.page && !mayConflict(a, b)));
+}
+
 /** Categories that are pure arithmetic: a calculator exists, so a finding without one of its results is dropped. */
 const CALCULATED: ReadonlySet<string> = new Set(['arithmetic', 'unit_economics', 'runway', 'share_sum', 'bottom_up_market', 'growth', 'market_funnel']);
 
@@ -246,9 +312,14 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
     let needed: Finding['needed'];
     let explanation = f.explanation;
     if (f.tool_call_id !== null) {
-      const call = log[f.tool_call_id];
-      if (!call || !call.outcome.ok) {
+      const made = log[f.tool_call_id];
+      if (!made || !made.outcome.ok) {
         dropped.push({ submitted: raw, reason: 'unknown_tool_call', detail: String(f.tool_call_id) });
+        continue;
+      }
+      const call = atTableScale(made, claims);
+      if (!call || !call.outcome.ok) {
+        dropped.push({ submitted: raw, reason: 'tool_unverifiable' });
         continue;
       }
       const r = call.outcome.result;
@@ -263,6 +334,10 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
       }
       if (usedCalls.has(call.id)) {
         dropped.push({ submitted: raw, reason: 'duplicate' });
+        continue;
+      }
+      if (r.tool === 'growth_rate' && !backedBySeries(call.outcome.input as Record<string, unknown>, claims, [...byId.values()])) {
+        dropped.push({ submitted: raw, reason: 'no_series' });
         continue;
       }
       usedCalls.add(call.id);
@@ -291,6 +366,11 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
     // A sum or ratio the model worked out itself, with no calculator behind it, is not a finding.
     if (tool === undefined && CALCULATED.has(f.category)) {
       dropped.push({ submitted: raw, reason: 'no_tool' });
+      continue;
+    }
+
+    if (tool === undefined && f.category === 'cross_slide_conflict' && cannotBeCompared(claims)) {
+      dropped.push({ submitted: raw, reason: 'not_comparable' });
       continue;
     }
 

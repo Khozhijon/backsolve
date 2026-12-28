@@ -64,6 +64,8 @@ export function deckFigures(pages: PageText[], claims: VerifiedClaim[]): Known[]
     if (c.value === null || c.verification.status === 'rejected') continue;
     const kind: SpanKind = c.unit === 'percent' ? 'percent' : c.unit === 'multiple' ? 'multiple' : c.unit === 'usd' || c.unit === 'eur' || c.unit === 'gbp' ? 'currency' : 'count';
     out.push({ value: c.value, kind, page: c.verification.page, raw: c.quote });
+    // A table cell is also known at its true size ("$ in thousands").
+    if (c.verification.scale) out.push({ value: c.value * c.verification.scale, kind, page: c.verification.page, raw: c.quote });
   }
   return out;
 }
