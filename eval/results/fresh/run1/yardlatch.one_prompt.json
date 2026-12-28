@@ -1,0 +1,321 @@
+{
+ "config": "one_prompt",
+ "report": {
+  "deck": {
+   "name": "yardlatch.pdf",
+   "pages": 11,
+   "sha256": "1e9c5c72ff19b8c04ecfe57a128497b8c2016432854debeec20e8505d57d9020"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.4.2",
+  "findings": [
+   {
+    "id": "F1",
+    "category": "unit_economics",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "CAC Payback Period Calculation Error",
+    "explanation": "CAC payback is calculated as CAC ÷ (monthly revenue per customer × gross margin). Here, $18,500 ÷ ($3,170 × 80%) = $18,500 ÷ $2,536 = 7.29 months, not 4 months as stated.",
+    "claimIds": [
+     "p8-q4",
+     "p8-q5",
+     "p8-q6",
+     "p8-q7"
+    ],
+    "pages": [
+     8
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F2",
+    "category": "unit_economics",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "LTV to CAC Ratio Inconsistency",
+    "explanation": "Lifetime value (gross profit) is stated as $182,400 and CAC is $18,500. Dividing $182,400 by $18,500 gives an LTV:CAC ratio of 9.85x, but the text states 9.9x, and using the monthly figures ($3,170 * 12 * 6 * 80% = $183,168 / $18,500 = 9.90x) yields slightly differently. However, the stated lifetime gross profit formula ($38,000 * 80% * 6 = $182,400) divided by $18,500 gives 9.85x.",
+    "claimIds": [
+     "p8-q8",
+     "p8-q9",
+     "p8-q4"
+    ],
+    "pages": [
+     8
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F3",
+    "category": "growth",
+    "severity": "medium",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "ARR Growth Rate Mismatch",
+    "explanation": "ARR went from $1.45M to $3.19M, which is an increase of 2.206x, but the exact figures yield approximately 2.2x only if rounded. However, if calculated as $3.19M / $1.45M, it is 2.20x, which is close; strictly speaking, arithmetic precision for 3.19 / 1.45 is 2.20x.",
+    "claimIds": [
+     "p4-q1",
+     "p4-q2",
+     "p4-q3"
+    ],
+    "pages": [
+     4
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F4",
+    "category": "runway",
+    "severity": "medium",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "Post-Money Runway Calculation Error",
+    "explanation": "Total cash of $7.1M divided by a monthly burn of $240,000 yields $7,100,000 / $240,000 = 29.58 months, which rounds up to 30 months, but mathematically it is 29.6 months.",
+    "claimIds": [
+     "p11-q10"
+    ],
+    "pages": [
+     11
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   }
+  ],
+  "setAside": [],
+  "questions": [],
+  "coverage": {
+   "read": 0,
+   "total": 0,
+   "unread": []
+  },
+  "claims": [
+   {
+    "id": "p4-q1",
+    "page": 4,
+    "quote": "$1.45M Sep 2025",
+    "statement": "$1.45M Sep 2025",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4
+    }
+   },
+   {
+    "id": "p4-q2",
+    "page": 4,
+    "quote": "$3.19M Sep 2026",
+    "statement": "$3.19M Sep 2026",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4
+    }
+   },
+   {
+    "id": "p4-q3",
+    "page": 4,
+    "quote": "ARR grew 2.2× in twelve months",
+    "statement": "ARR grew 2.2× in twelve months",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4
+    }
+   },
+   {
+    "id": "p8-q4",
+    "page": 8,
+    "quote": "Acquisition cost per customer $18,500",
+    "statement": "Acquisition cost per customer $18,500",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8
+    }
+   },
+   {
+    "id": "p8-q5",
+    "page": 8,
+    "quote": "Revenue per customer per month $3,170",
+    "statement": "Revenue per customer per month $3,170",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8
+    }
+   },
+   {
+    "id": "p8-q6",
+    "page": 8,
+    "quote": "Gross margin 80%",
+    "statement": "Gross margin 80%",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8
+    }
+   },
+   {
+    "id": "p8-q7",
+    "page": 8,
+    "quote": "CAC payback 4 months",
+    "statement": "CAC payback 4 months",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8
+    }
+   },
+   {
+    "id": "p8-q8",
+    "page": 8,
+    "quote": "Lifetime gross profit on a six-year life: $38,000 × 80% × 6 = $182,400.",
+    "statement": "Lifetime gross profit on a six-year life: $38,000 × 80% × 6 = $182,400.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8
+    }
+   },
+   {
+    "id": "p8-q9",
+    "page": 8,
+    "quote": "Lifetime value to acquisition cost: 9.9×.",
+    "statement": "Lifetime value to acquisition cost: 9.9×.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8
+    }
+   },
+   {
+    "id": "p11-q10",
+    "page": 11,
+    "quote": "With the $5M we will have $7.1M. At a planned burn of $240,000 a month that is about 30 months.",
+    "statement": "With the $5M we will have $7.1M. At a planned burn of $240,000 a month that is about 30 months.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11
+    }
+   }
+  ],
+  "rejected": [],
+  "passed": [],
+  "unreadPages": [],
+  "notChecked": [],
+  "counts": {
+   "high": 2,
+   "medium": 2,
+   "low": 0
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "one_prompt": {
+    "status": "done",
+    "summary": "4 findings"
+   }
+  },
+  "calls": [
+   {
+    "id": 1,
+    "step": "one_prompt",
+    "agent": "one_prompt",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443855426,
+    "endedAt": 1798443864719,
+    "inputTokens": 2422,
+    "outputTokens": 1068,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"findings\": [\n    {\n      \"title\": \"ARR Growth Rate Mismatch\",\n      \"category\": \"growth\",\n      \"severity\": \"medium\",\n      \"pages\": [\n        4\n      ],\n      \"quotes\": [\n        {\n          \"page\": 4,\n          \"quote\": \"$1.45M Sep 2025\"\n        },\n        {\n          \"page\": 4,\n          \"quote\": \"$3.19M Sep 2026\"\n        },\n        {\n          \"page\": 4,\n          \"quote\": \"ARR grew 2.2× in twelve months\"\n        }\n      ],\n      \"explanation\": \"ARR went from $1.45M to $3.19M, which is an increase of 2.206x, but the exact figures yield approximately 2.2x only if rounded. However, if calculated as $3.19M / $1.45M, it is 2.20x, which is close; strictly speaking, arithmetic precision for 3.19 / 1.45 is 2.20x.\"\n    },\n    {\n      \"title\": \"CAC Payback Period Calculation Error\",\n      \"category\": \"unit_economics\",\n      \"severity\": \"high\",\n      \"pages\": [\n        8\n      ],\n      \"quotes\": [\n        {\n          \"page\": 8,\n          \"quote\": \"Acquisition cost per customer $18,500\"\n        },\n        {\n          \"page\": 8,\n          \"quote\": \"Revenue per customer per month $3,170\"\n        },\n        {\n          \"page\": 8,\n          \"quote\": \"Gross margin 80%\"\n        },\n        {\n          \"page\": 8,\n          \"quote\": \"CAC payback 4 months\"\n        }\n      ],\n      \"explanation\": \"CAC payback is calculated as CAC ÷ (monthly revenue per customer × gross margin). Here, $18,500 ÷ ($3,170 × 80%) = $18,500 ÷ $2,536 = 7.29 months, not 4 months as stated.\"\n    },\n    {\n      \"ti… (1,464 more characters)"
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "inputTokens": 2422,
+   "outputTokens": 1068,
+   "retries": 0,
+   "ms": 9295
+  }
+ },
+ "opts": {},
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.4.2",
+ "replayed": false,
+ "liveCallsThisSession": 1
+}

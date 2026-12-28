@@ -1,0 +1,2754 @@
+{
+ "config": "full",
+ "report": {
+  "deck": {
+   "name": "yardlatch.pdf",
+   "pages": 11,
+   "sha256": "1e9c5c72ff19b8c04ecfe57a128497b8c2016432854debeec20e8505d57d9020"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.4.2",
+  "findings": [
+   {
+    "id": "F1",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on customer count",
+    "subject": "customer_count",
+    "explanation": "Customer count is 41 on p.2 but 84 on p.5 (51.2% apart).",
+    "claimIds": [
+     "p2-c1",
+     "p5-c7"
+    ],
+    "pages": [
+     2,
+     5
+    ],
+    "working": [
+     "p.2: \"41 of the 63 yard managers we interviewed\"",
+     "p.5: \"Across all 84 customers, average ARR is about $38,000.\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F2",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on customer count",
+    "subject": "customer_count",
+    "explanation": "Customer count is 63 on p.2 but 84 on p.5 (25.0% apart).",
+    "claimIds": [
+     "p2-c2",
+     "p5-c7"
+    ],
+    "pages": [
+     2,
+     5
+    ],
+    "working": [
+     "p.2: \"41 of the 63 yard managers we interviewed\"",
+     "p.5: \"Across all 84 customers, average ARR is about $38,000.\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F3",
+    "category": "unit_economics",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "Unit economics do not follow from their inputs",
+    "explanation": "The deck's LTV is $182.4K; its own inputs give $506.7K. The deck says LTV:CAC 9.9×; at the stated 6.0% annual churn it is 27.4×. The claim needs 16.60% annual churn. The deck says 4-month payback; its inputs give 7.3 months.",
+    "claimIds": [
+     "p8-c8",
+     "p8-c3",
+     "p5-c6",
+     "p8-c1",
+     "p8-c11",
+     "p8-c12",
+     "p8-c4"
+    ],
+    "pages": [
+     5,
+     8
+    ],
+    "tool": "unit_economics",
+    "working": [
+     "LTV = annual revenue per customer × gross margin ÷ annual churn = $38K × 80% ÷ 6.0% = $506.7K",
+     "LTV:CAC = $506.7K ÷ $18.5K = 27.4×",
+     "CAC payback = $18.5K ÷ ($3,166.67 a month × 80%) = 7.3 months",
+     "churn needed for 9.9× = $38K × 80% ÷ (9.9 × $18.5K) = 16.60%"
+    ],
+    "implied": [
+     {
+      "key": "implied_churn_annual",
+      "label": "Yearly churn the claimed 9.9× LTV:CAC needs",
+      "value": 0.165984165984166,
+      "unit": "ratio",
+      "deckValue": 0.06
+     },
+     {
+      "key": "payback_months",
+      "label": "CAC payback from the deck’s own inputs",
+      "value": 7.302631578947368,
+      "unit": "months",
+      "deckValue": 4
+     }
+    ],
+    "needed": [
+     {
+      "claim": "the $182.4K LTV",
+      "options": [
+       {
+        "value": 0.16666666666666666,
+        "unit": "ratio",
+        "stated": 0.06,
+        "lead": "annual churn of "
+       },
+       {
+        "value": 13680,
+        "unit": "money",
+        "stated": 38000,
+        "tail": " of annual revenue per customer"
+       }
+      ]
+     },
+     {
+      "claim": "9.9× LTV:CAC",
+      "options": [
+       {
+        "value": 51178.45117845118,
+        "unit": "money",
+        "stated": 18500,
+        "tail": " of CAC"
+       },
+       {
+        "value": 0.165984165984166,
+        "unit": "ratio",
+        "stated": 0.06,
+        "lead": "annual churn of "
+       }
+      ]
+     },
+     {
+      "claim": "a 4-month CAC payback",
+      "options": [
+       {
+        "value": 10133.333333333334,
+        "unit": "money",
+        "stated": 18500,
+        "tail": " of CAC"
+       }
+      ]
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F4",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on ARR",
+    "subject": "arr",
+    "explanation": "ARR is 1.57M on p.5 but 3.2M on p.7 (50.9% apart).",
+    "claimIds": [
+     "p5-c3",
+     "p7-c4"
+    ],
+    "pages": [
+     5,
+     7
+    ],
+    "working": [
+     "p.5: \"Today the same group pays $1.57M,\"",
+     "p.7: \"At list price, our 212 branches come to about $3.2M\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F5",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on ARPU monthly",
+    "subject": "arpu_monthly",
+    "explanation": "ARPU monthly is 38K on p.5 but 3,170 on p.8 (91.7% apart).",
+    "claimIds": [
+     "p5-c8",
+     "p8-c2"
+    ],
+    "pages": [
+     5,
+     8
+    ],
+    "working": [
+     "p.5: \"Across all 84 customers, average ARR is about $38,000.\"",
+     "p.8: \"Revenue per customer per month $3,170\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F6",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on ARR",
+    "subject": "arr",
+    "explanation": "ARR is 1.66M on p.5 but 3.2M on p.7 (48.1% apart).",
+    "claimIds": [
+     "p5-c9",
+     "p7-c4"
+    ],
+    "pages": [
+     5,
+     7
+    ],
+    "working": [
+     "p.5: \"General equipment rental $1.66M 52%\"",
+     "p.7: \"At list price, our 212 branches come to about $3.2M\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F7",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on ARR",
+    "subject": "arr",
+    "explanation": "ARR is 890K on p.5 but 3.2M on p.7 (72.2% apart).",
+    "claimIds": [
+     "p5-c11",
+     "p7-c4"
+    ],
+    "pages": [
+     5,
+     7
+    ],
+    "working": [
+     "p.5: \"Aerial and lift specialists $0.89M 28%\"",
+     "p.7: \"At list price, our 212 branches come to about $3.2M\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F8",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on ARR",
+    "subject": "arr",
+    "explanation": "ARR is 450K on p.5 but 3.2M on p.7 (85.9% apart).",
+    "claimIds": [
+     "p5-c13",
+     "p7-c4"
+    ],
+    "pages": [
+     5,
+     7
+    ],
+    "working": [
+     "p.5: \"Earthmoving specialists $0.45M 14%\"",
+     "p.7: \"At list price, our 212 branches come to about $3.2M\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F9",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on ARR",
+    "subject": "arr",
+    "explanation": "ARR is 190K on p.5 but 3.2M on p.7 (94.1% apart).",
+    "claimIds": [
+     "p5-c15",
+     "p7-c4"
+    ],
+    "pages": [
+     5,
+     7
+    ],
+    "working": [
+     "p.5: \"Other $0.19M 6%\"",
+     "p.7: \"At list price, our 212 branches come to about $3.2M\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F10",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on branch count",
+    "subject": "branch_count",
+    "explanation": "Branch count is 17.9K on p.6 but 212 on p.7 (98.8% apart).",
+    "claimIds": [
+     "p6-c2",
+     "p7-c3"
+    ],
+    "pages": [
+     6,
+     7
+    ],
+    "working": [
+     "p.6: \"6,800 independent US rental companies run 17,900 branches.\"",
+     "p.7: \"At list price, our 212 branches come to about $3.2M\""
+    ],
+    "implied": [],
+    "grounded": true
+   }
+  ],
+  "setAside": [
+   {
+    "finding": {
+     "id": "F11",
+     "category": "unsourced",
+     "severity": "low",
+     "origin": "rules",
+     "verdict": "flag",
+     "title": "Market size cites no source",
+     "explanation": "\"Total market 17,900 branches × $15,000 $268.5M\" (p.6), \"9,200 branches × $15,000 $138M\" (p.6) have no source on the slide.",
+     "claimIds": [
+      "p6-c5",
+      "p6-c10"
+     ],
+     "pages": [
+      6
+     ],
+     "working": [],
+     "implied": [],
+     "grounded": true
+    },
+    "quote": "Company and branch counts: Yardlatch tally of state business registrations, 2025.",
+    "reason": "The slide explicitly cites Yardlatch tally of state business registrations, 2025 as the source."
+   }
+  ],
+  "agentLog": {
+   "toolCalls": [
+    {
+     "id": 0,
+     "name": "runway",
+     "args": {
+      "claimedMonths": 30,
+      "cash": 7100000,
+      "monthlyNetBurn": 240000
+     },
+     "verdict": "consistent",
+     "explanation": "Runway of 29.6 months agrees with the claim."
+    },
+    {
+     "id": 1,
+     "name": "share_sum",
+     "args": {
+      "label": "ARR share sum",
+      "parts": [
+       0.52,
+       0.28,
+       0.14,
+       0.06
+      ]
+     },
+     "verdict": "consistent",
+     "explanation": "ARR share sum sums to 100%."
+    },
+    {
+     "id": 2,
+     "name": "bottom_up_market",
+     "args": {
+      "claimedMarket": 268500000,
+      "customers": 17900,
+      "perYear": 1,
+      "price": 15000
+     },
+     "verdict": "consistent",
+     "explanation": "Bottom-up math ($268.5M) is within 3× of the claimed market."
+    },
+    {
+     "id": 3,
+     "name": "bottom_up_market",
+     "args": {
+      "price": 15000,
+      "claimedMarket": 138000000,
+      "customers": 9200,
+      "perYear": 1
+     },
+     "verdict": "consistent",
+     "explanation": "Bottom-up math ($138M) is within 3× of the claimed market."
+    },
+    {
+     "id": 4,
+     "name": "bottom_up_market",
+     "args": {
+      "claimedMarket": 16500000,
+      "price": 15000,
+      "perYear": 1,
+      "customers": 1100
+     },
+     "verdict": "consistent",
+     "explanation": "Bottom-up math ($16.5M) is within 3× of the claimed market."
+    }
+   ],
+   "turnedDown": [
+    {
+     "title": "Slides disagree on ARR figures",
+     "reason": "duplicate"
+    }
+   ],
+   "challengesRefused": 0
+  },
+  "questions": [
+   {
+    "id": "Q1",
+    "findingIds": [
+     "F1",
+     "F2"
+    ],
+    "pages": [
+     2,
+     5
+    ],
+    "question": "How many customers do you actually have, given that page 2 states 41 interviewed yard managers while page 5 reports 84 total customers?",
+    "fix": "Confirm which figure is the measured one and correct the other slide; never change an actual to match a claim.",
+    "why": "Conflicting core metrics erode trust in the company's reporting."
+   },
+   {
+    "id": "Q2",
+    "findingIds": [
+     "F3"
+    ],
+    "pages": [
+     5,
+     8
+    ],
+    "question": "Why does the unit economics model on page 8 claim an LTV of $182.4K and 4-month payback when your inputs produce $506.7K and 7.3 months?",
+    "fix": "Keep the measured inputs (price, churn, margin, acquisition cost) and recalculate LTV, LTV:CAC and payback from them.",
+    "why": "Inconsistent unit economics raise concerns about the financial rigor of the model."
+   },
+   {
+    "id": "Q3",
+    "findingIds": [
+     "F4",
+     "F6",
+     "F7",
+     "F8",
+     "F9"
+    ],
+    "pages": [
+     5,
+     7
+    ],
+    "question": "Which revenue figure is correct: the $1.57M ARR on page 5 or the $3.2M list price ARR for 212 branches on page 7?",
+    "fix": "Confirm which figure is the measured one and correct the other slide; never change an actual to match a claim.",
+    "why": "Discrepancies in ARR make it difficult to evaluate current traction."
+   },
+   {
+    "id": "Q4",
+    "findingIds": [
+     "F5"
+    ],
+    "pages": [
+     5,
+     8
+    ],
+    "question": "Why does page 5 imply an average ARR of $38,000 while page 8 states monthly revenue per customer is $3,170?",
+    "fix": "Confirm which figure is the measured one and correct the other slide; never change an actual to match a claim.",
+    "why": "Unreconciled ARPU figures create confusion regarding customer value."
+   },
+   {
+    "id": "Q5",
+    "findingIds": [
+     "F10"
+    ],
+    "pages": [
+     6,
+     7
+    ],
+    "question": "How do you reconcile the 17,900 total branches on page 6 with the 212 branches mentioned on page 7?",
+    "fix": "Confirm which figure is the measured one and correct the other slide; never change an actual to match a claim.",
+    "why": "Branch count confusion distorts the addressable market and traction context."
+   }
+  ],
+  "coverage": {
+   "read": 95,
+   "total": 100,
+   "unread": [
+    {
+     "page": 5,
+     "start": 453,
+     "end": 455,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 8,
+     "start": 396,
+     "end": 398,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 9,
+     "start": 195,
+     "end": 200,
+     "raw": "$0.1M",
+     "kind": "currency",
+     "value": 100000,
+     "approx": false,
+     "plus": false,
+     "currency": "$"
+    },
+    {
+     "page": 10,
+     "start": 255,
+     "end": 257,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 10,
+     "start": 280,
+     "end": 282,
+     "raw": "15",
+     "kind": "count",
+     "value": 15,
+     "approx": false,
+     "plus": false
+    }
+   ]
+  },
+  "claims": [
+   {
+    "id": "p1-c1",
+    "page": 1,
+    "quote": "Series A · $5M · November 2026",
+    "statement": "The company is raising a Series A of $5,000,000.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 5000000,
+    "unit": "usd",
+    "period": "November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 1,
+     "start": 71,
+     "end": 101,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c1",
+    "page": 2,
+    "quote": "41 of the 63 yard managers we interviewed",
+    "statement": "41 of the 63 yard managers interviewed had double-booked a machine.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 41,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 0,
+     "end": 41,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c2",
+    "page": 2,
+    "quote": "41 of the 63 yard managers we interviewed",
+    "statement": "63 yard managers were interviewed in total.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 63,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 0,
+     "end": 41,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c3",
+    "page": 2,
+    "quote": "double-\nbooked a machine in the previous month: 65%.",
+    "statement": "65% of yard managers interviewed had double-booked a machine in the previous month.",
+    "kind": "traction",
+    "metric": "conversion",
+    "value": 65,
+    "unit": "percent",
+    "period": "previous month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 46,
+     "end": 98,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c4",
+    "page": 2,
+    "quote": "between 300 and 900 rentable\nmachines.",
+    "statement": "A mid-size yard tracks 300 rentable machines.",
+    "kind": "other",
+    "metric": "machines_per_yard",
+    "value": 300,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 206,
+     "end": 244,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c5",
+    "page": 2,
+    "quote": "between 300 and 900 rentable\nmachines.",
+    "statement": "A mid-size yard tracks up to 900 rentable machines.",
+    "kind": "other",
+    "metric": "machines_per_yard",
+    "value": 900,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 206,
+     "end": 244,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c6",
+    "page": 2,
+    "quote": "65%\ndouble-booked a machine last month",
+    "statement": "65% double-booked a machine last month.",
+    "kind": "traction",
+    "metric": "conversion",
+    "value": 65,
+    "unit": "percent",
+    "period": "last month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 245,
+     "end": 283,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c1",
+    "page": 4,
+    "quote": "$1.45M\nSep 2025",
+    "statement": "ARR was $1,450,000 in Sep 2025.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1450000,
+    "unit": "usd",
+    "period": "Sep 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 0,
+     "end": 15,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c2",
+    "page": 4,
+    "quote": "$1.90M\nDec 2025",
+    "statement": "ARR was $1,900,000 in Dec 2025.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1900000,
+    "unit": "usd",
+    "period": "Dec 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 16,
+     "end": 31,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c3",
+    "page": 4,
+    "quote": "$2.31M\nMar 2026",
+    "statement": "ARR was $2,310,000 in Mar 2026.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 2310000,
+    "unit": "usd",
+    "period": "Mar 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 32,
+     "end": 47,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c4",
+    "page": 4,
+    "quote": "$2.74M\nJun 2026",
+    "statement": "ARR was $2,740,000 in Jun 2026.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 2740000,
+    "unit": "usd",
+    "period": "Jun 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 48,
+     "end": 63,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c5",
+    "page": 4,
+    "quote": "$3.19M\nSep 2026",
+    "statement": "ARR was $3,190,000 in Sep 2026.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 3190000,
+    "unit": "usd",
+    "period": "Sep 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 64,
+     "end": 79,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c6",
+    "page": 4,
+    "quote": "84 rental companies and 212 branches were",
+    "statement": "84 rental companies were live on 30 September 2026.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 84,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 80,
+     "end": 121,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c7",
+    "page": 4,
+    "quote": "84 rental companies and 212 branches were\nlive on 30 September 2026.",
+    "statement": "212 branches were live on 30 September 2026.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 212,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 80,
+     "end": 148,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c8",
+    "page": 4,
+    "quote": "live on 30 September 2026.",
+    "statement": "The companies and branches were live on 30 September 2026.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 30,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 122,
+     "end": 148,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c9",
+    "page": 4,
+    "quote": "Net revenue retention of 118% over the\nlast twelve months.",
+    "statement": "Net revenue retention was 118% over the last twelve months.",
+    "kind": "unit_economics",
+    "metric": "net_revenue_retention",
+    "value": 118,
+    "unit": "percent",
+    "period": "last twelve months",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 149,
+     "end": 207,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c10",
+    "page": 4,
+    "quote": "ARR grew 2.2× in twelve months",
+    "statement": "ARR grew 2.2x in twelve months.",
+    "kind": "growth",
+    "metric": "growth_yoy",
+    "value": 2.2,
+    "unit": "multiple",
+    "period": "twelve months",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 208,
+     "end": 238,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c1",
+    "page": 5,
+    "quote": "The 49 customers we had in September 2025 paid us",
+    "statement": "The company had 49 customers in September 2025.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 49,
+    "unit": "count",
+    "period": "September 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 0,
+     "end": 49,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c2",
+    "page": 5,
+    "quote": "$1.45M of ARR then. Today the same group pays $1.57M,",
+    "statement": "The ARR from those customers was $1,450,000 then.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1450000,
+    "unit": "usd",
+    "period": "September 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 50,
+     "end": 103,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c3",
+    "page": 5,
+    "quote": "Today the same group pays $1.57M,",
+    "statement": "The same group pays $1,570,000 today.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1570000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 70,
+     "end": 103,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c4",
+    "page": 5,
+    "quote": "Logo churn over the year was 3 of 49 (6%).",
+    "statement": "Logo churn over the year was 3 customers.",
+    "kind": "unit_economics",
+    "metric": "churn_annual",
+    "value": 3,
+    "unit": "count",
+    "period": "over the year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 135,
+     "end": 177,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c5",
+    "page": 5,
+    "quote": "Logo churn over the year was 3 of 49 (6%).",
+    "statement": "The starting customer count for churn was 49.",
+    "kind": "unit_economics",
+    "metric": "churn_annual",
+    "value": 49,
+    "unit": "count",
+    "period": "over the year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 135,
+     "end": 177,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c6",
+    "page": 5,
+    "quote": "Logo churn over the year was 3 of 49 (6%).",
+    "statement": "Annual logo churn rate was 6%.",
+    "kind": "unit_economics",
+    "metric": "churn_annual",
+    "value": 6,
+    "unit": "percent",
+    "period": "over the year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 135,
+     "end": 177,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c7",
+    "page": 5,
+    "quote": "Across all 84 customers, average ARR is about $38,000.",
+    "statement": "There are 84 customers in total.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 84,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 178,
+     "end": 232,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c8",
+    "page": 5,
+    "quote": "Across all 84 customers, average ARR is about $38,000.",
+    "statement": "Average ARR across all customers is $38,000.",
+    "kind": "revenue",
+    "metric": "arpu_monthly",
+    "value": 38000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 178,
+     "end": 232,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c9",
+    "page": 5,
+    "quote": "General equipment rental $1.66M 52%",
+    "statement": "General equipment rental ARR is $1,660,000.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1660000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 264,
+     "end": 299,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c10",
+    "page": 5,
+    "quote": "General equipment rental $1.66M 52%",
+    "statement": "General equipment rental ARR share is 52%.",
+    "kind": "revenue",
+    "metric": "arr_share",
+    "value": 52,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 264,
+     "end": 299,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c11",
+    "page": 5,
+    "quote": "Aerial and lift specialists $0.89M 28%",
+    "statement": "Aerial and lift specialists ARR is $890,000.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 890000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 300,
+     "end": 338,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c12",
+    "page": 5,
+    "quote": "Aerial and lift specialists $0.89M 28%",
+    "statement": "Aerial and lift specialists ARR share is 28%.",
+    "kind": "revenue",
+    "metric": "arr_share",
+    "value": 28,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 300,
+     "end": 338,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c13",
+    "page": 5,
+    "quote": "Earthmoving specialists $0.45M 14%",
+    "statement": "Earthmoving specialists ARR is $450,000.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 450000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 339,
+     "end": 373,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c14",
+    "page": 5,
+    "quote": "Earthmoving specialists $0.45M 14%",
+    "statement": "Earthmoving specialists ARR share is 14%.",
+    "kind": "revenue",
+    "metric": "arr_share",
+    "value": 14,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 339,
+     "end": 373,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c15",
+    "page": 5,
+    "quote": "Other $0.19M 6%",
+    "statement": "Other ARR is $190,000.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 190000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 374,
+     "end": 389,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c16",
+    "page": 5,
+    "quote": "Other $0.19M 6%",
+    "statement": "Other ARR share is 6%.",
+    "kind": "revenue",
+    "metric": "arr_share",
+    "value": 6,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 374,
+     "end": 389,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c17",
+    "page": 5,
+    "quote": "Total $3.19M 100%",
+    "statement": "Total ARR is $3,190,000.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 3190000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 390,
+     "end": 407,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c18",
+    "page": 5,
+    "quote": "Total $3.19M 100%",
+    "statement": "Total ARR share is 100%.",
+    "kind": "revenue",
+    "metric": "arr_share",
+    "value": 100,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 390,
+     "end": 407,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c1",
+    "page": 6,
+    "quote": "6,800 independent US rental companies run 17,900 branches.",
+    "statement": "There are 6,800 independent US rental companies.",
+    "kind": "market_size",
+    "metric": "company_count",
+    "value": 6800,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 0,
+     "end": 58,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c2",
+    "page": 6,
+    "quote": "6,800 independent US rental companies run 17,900 branches.",
+    "statement": "These companies run 17,900 branches.",
+    "kind": "market_size",
+    "metric": "branch_count",
+    "value": 17900,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 0,
+     "end": 58,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c3",
+    "page": 6,
+    "quote": "Total market 17,900 branches × $15,000 $268.5M",
+    "statement": "Total market branch count is 17,900.",
+    "kind": "market_size",
+    "metric": "tam_branches",
+    "value": 17900,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 87,
+     "end": 133,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c4",
+    "page": 6,
+    "quote": "Total market 17,900 branches × $15,000 $268.5M",
+    "statement": "Annual value per branch is $15,000.",
+    "kind": "pricing",
+    "metric": "price_annual",
+    "value": 15000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 87,
+     "end": 133,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c5",
+    "page": 6,
+    "quote": "Total market 17,900 branches × $15,000 $268.5M",
+    "statement": "Total addressable market value is $268,500,000.",
+    "kind": "market_size",
+    "metric": "tam",
+    "value": 268500000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 87,
+     "end": 133,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c6",
+    "page": 6,
+    "quote": "Serviceable: companies with 2 to 20 branches",
+    "statement": "Serviceable companies have at least 2 branches.",
+    "kind": "market_size",
+    "metric": "sam_branches_min",
+    "value": 2,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 134,
+     "end": 178,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c7",
+    "page": 6,
+    "quote": "Serviceable: companies with 2 to 20 branches",
+    "statement": "Serviceable companies have up to 20 branches.",
+    "kind": "market_size",
+    "metric": "sam_branches_max",
+    "value": 20,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 134,
+     "end": 178,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c8",
+    "page": 6,
+    "quote": "9,200 branches × $15,000 $138M",
+    "statement": "Serviceable market branch count is 9,200.",
+    "kind": "market_size",
+    "metric": "sam_branches",
+    "value": 9200,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 179,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c9",
+    "page": 6,
+    "quote": "9,200 branches × $15,000 $138M",
+    "statement": "Serviceable market annual value per branch is $15,000.",
+    "kind": "market_size",
+    "metric": "price_annual",
+    "value": 15000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 179,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c10",
+    "page": 6,
+    "quote": "9,200 branches × $15,000 $138M",
+    "statement": "Serviceable addressable market value is $138,000,000.",
+    "kind": "market_size",
+    "metric": "sam",
+    "value": 138000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 179,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c11",
+    "page": 6,
+    "quote": "Target by end of 2029 1,100 branches × $15,000 $16.5M",
+    "statement": "Target branch count by end of 2029 is 1,100.",
+    "kind": "market_size",
+    "metric": "target_branches",
+    "value": 1100,
+    "unit": "count",
+    "period": "end of 2029",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 210,
+     "end": 263,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c12",
+    "page": 6,
+    "quote": "Target by end of 2029 1,100 branches × $15,000 $16.5M",
+    "statement": "Target annual value per branch is $15,000.",
+    "kind": "market_size",
+    "metric": "target_price_annual",
+    "value": 15000,
+    "unit": "usd",
+    "period": "end of 2029",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 210,
+     "end": 263,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c13",
+    "page": 6,
+    "quote": "Target by end of 2029 1,100 branches × $15,000 $16.5M",
+    "statement": "Target market value by end of 2029 is $16,500,000.",
+    "kind": "market_size",
+    "metric": "target_som",
+    "value": 16500000,
+    "unit": "usd",
+    "period": "end of 2029",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 210,
+     "end": 263,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c14",
+    "page": 6,
+    "quote": "Our 2029 target is 12% of serviceable branches.",
+    "statement": "The 2029 target is 12% of serviceable branches.",
+    "kind": "market_size",
+    "metric": "target_market_share",
+    "value": 12,
+    "unit": "percent",
+    "period": "2029",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 264,
+     "end": 311,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c2",
+    "page": 7,
+    "quote": "A one-time onboarding fee of $2,500 per branch is billed",
+    "statement": "One-time onboarding fee is $2,500 per branch.",
+    "kind": "pricing",
+    "metric": "onboarding_fee",
+    "value": 2500,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 58,
+     "end": 114,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c3",
+    "page": 7,
+    "quote": "At list price, our 212 branches come to about $3.2M",
+    "statement": "The company has 212 branches.",
+    "kind": "users",
+    "metric": "branch_count",
+    "value": 212,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 147,
+     "end": 198,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c4",
+    "page": 7,
+    "quote": "At list price, our 212 branches come to about $3.2M",
+    "statement": "List price revenue for these branches is about $3,200,000 a year.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 3200000,
+    "unit": "usd",
+    "period": "a year",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 147,
+     "end": 198,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c5",
+    "page": 7,
+    "quote": "On average, each customer runs 3.4 branches on",
+    "statement": "On average, each customer runs 3.4 branches.",
+    "kind": "users",
+    "metric": "branches_per_customer",
+    "value": 3.4,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 207,
+     "end": 253,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c1",
+    "page": 8,
+    "quote": "Acquisition cost per customer $18,500",
+    "statement": "Acquisition cost per customer is $18,500.",
+    "kind": "unit_economics",
+    "metric": "cac",
+    "value": 18500,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 14,
+     "end": 51,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c2",
+    "page": 8,
+    "quote": "Revenue per customer per month $3,170",
+    "statement": "Revenue per customer per month is $3,170.",
+    "kind": "unit_economics",
+    "metric": "arpu_monthly",
+    "value": 3170,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 52,
+     "end": 89,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c3",
+    "page": 8,
+    "quote": "Gross margin 80%",
+    "statement": "Gross margin is 80%.",
+    "kind": "unit_economics",
+    "metric": "gross_margin",
+    "value": 80,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 90,
+     "end": 106,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c4",
+    "page": 8,
+    "quote": "CAC payback 4 months",
+    "statement": "CAC payback is 4 months.",
+    "kind": "unit_economics",
+    "metric": "payback_months",
+    "value": 4,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 107,
+     "end": 127,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c5",
+    "page": 8,
+    "quote": "$703,000 of sales and marketing in the twelve months to",
+    "statement": "Sales and marketing spend in the twelve months was $703,000.",
+    "kind": "unit_economics",
+    "metric": "sales_marketing_spend",
+    "value": 703000,
+    "unit": "usd",
+    "period": "twelve months to September",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 128,
+     "end": 183,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c6",
+    "page": 8,
+    "quote": "September, divided by 38 new customers, is $18,500",
+    "statement": "The number of new customers added was 38.",
+    "kind": "traction",
+    "metric": "new_customer_count",
+    "value": 38,
+    "unit": "count",
+    "period": "twelve months to September",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 184,
+     "end": 234,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c7",
+    "page": 8,
+    "quote": "September, divided by 38 new customers, is $18,500",
+    "statement": "Acquisition cost per customer calculated this way is $18,500.",
+    "kind": "unit_economics",
+    "metric": "cac",
+    "value": 18500,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 184,
+     "end": 234,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c8",
+    "page": 8,
+    "quote": "Lifetime gross profit on a six-year life: $38,000 × 80% × 6",
+    "statement": "Average ARR per customer used in LTV calc is $38,000.",
+    "kind": "unit_economics",
+    "metric": "arpu_annual",
+    "value": 38000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 241,
+     "end": 300,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c9",
+    "page": 8,
+    "quote": "Lifetime gross profit on a six-year life: $38,000 × 80% × 6",
+    "statement": "Gross margin used in LTV calc is 80%.",
+    "kind": "unit_economics",
+    "metric": "gross_margin",
+    "value": 80,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 241,
+     "end": 300,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c10",
+    "page": 8,
+    "quote": "Lifetime gross profit on a six-year life: $38,000 × 80% × 6",
+    "statement": "Customer lifetime assumed is 6 years.",
+    "kind": "unit_economics",
+    "metric": "customer_lifetime_years",
+    "value": 6,
+    "unit": "years",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 241,
+     "end": 300,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c11",
+    "page": 8,
+    "quote": "= $182,400.",
+    "statement": "Lifetime gross profit is $182,400.",
+    "kind": "unit_economics",
+    "metric": "ltv",
+    "value": 182400,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 301,
+     "end": 312,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c12",
+    "page": 8,
+    "quote": "Lifetime value to acquisition cost: 9.9×.",
+    "statement": "Lifetime value to acquisition cost ratio is 9.9x.",
+    "kind": "unit_economics",
+    "metric": "ltv_cac",
+    "value": 9.9,
+    "unit": "multiple",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 313,
+     "end": 354,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c1",
+    "page": 9,
+    "quote": "Branches at year end 240 430 700 1,100",
+    "statement": "Branches at year end is 240 for 2026E.",
+    "kind": "growth",
+    "metric": "forecast_customer_count",
+    "value": 240,
+    "unit": "count",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 29,
+     "end": 67,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c2",
+    "page": 9,
+    "quote": "Branches at year end 240 430 700 1,100",
+    "statement": "Branches at year end is 430 for 2027P.",
+    "kind": "growth",
+    "metric": "forecast_customer_count",
+    "value": 430,
+    "unit": "count",
+    "period": "2027P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 29,
+     "end": 67,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c3",
+    "page": 9,
+    "quote": "Branches at year end 240 430 700 1,100",
+    "statement": "Branches at year end is 700 for 2028P.",
+    "kind": "growth",
+    "metric": "forecast_customer_count",
+    "value": 700,
+    "unit": "count",
+    "period": "2028P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 29,
+     "end": 67,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c4",
+    "page": 9,
+    "quote": "Branches at year end 240 430 700 1,100",
+    "statement": "Branches at year end is 1,100 for 2029P.",
+    "kind": "growth",
+    "metric": "forecast_customer_count",
+    "value": 1100,
+    "unit": "count",
+    "period": "2029P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 29,
+     "end": 67,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c5",
+    "page": 9,
+    "quote": "Year-end ARR $3.6M $6.5M $10.5M $16.5M",
+    "statement": "Year-end ARR is $3.6M for 2026E.",
+    "kind": "revenue",
+    "metric": "forecast_arr",
+    "value": 3600000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 68,
+     "end": 106,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c6",
+    "page": 9,
+    "quote": "Year-end ARR $3.6M $6.5M $10.5M $16.5M",
+    "statement": "Year-end ARR is $6.5M for 2027P.",
+    "kind": "revenue",
+    "metric": "forecast_arr",
+    "value": 6500000,
+    "unit": "usd",
+    "period": "2027P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 68,
+     "end": 106,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c7",
+    "page": 9,
+    "quote": "Year-end ARR $3.6M $6.5M $10.5M $16.5M",
+    "statement": "Year-end ARR is $10.5M for 2028P.",
+    "kind": "revenue",
+    "metric": "forecast_arr",
+    "value": 10500000,
+    "unit": "usd",
+    "period": "2028P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 68,
+     "end": 106,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c8",
+    "page": 9,
+    "quote": "Year-end ARR $3.6M $6.5M $10.5M $16.5M",
+    "statement": "Year-end ARR is $16.5M for 2029P.",
+    "kind": "revenue",
+    "metric": "forecast_arr",
+    "value": 16500000,
+    "unit": "usd",
+    "period": "2029P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 68,
+     "end": 106,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c9",
+    "page": 9,
+    "quote": "Gross margin 80% 80% 81% 81%",
+    "statement": "Gross margin is 80% for 2026E.",
+    "kind": "unit_economics",
+    "metric": "forecast_gross_margin",
+    "value": 80,
+    "unit": "percent",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 107,
+     "end": 135,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c11",
+    "page": 9,
+    "quote": "Gross margin 80% 80% 81% 81%",
+    "statement": "Gross margin is 81% for 2028P.",
+    "kind": "unit_economics",
+    "metric": "forecast_gross_margin",
+    "value": 81,
+    "unit": "percent",
+    "period": "2028P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 107,
+     "end": 135,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c13",
+    "page": 9,
+    "quote": "ARR is year-end branches × $15,000",
+    "statement": "ARR per branch is $15,000.",
+    "kind": "pricing",
+    "metric": "price_annual",
+    "value": 15000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 136,
+     "end": 170,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c1",
+    "page": 10,
+    "quote": "22 people on 30 September 2026.",
+    "statement": "There are 22 people on 30 September 2026.",
+    "kind": "team",
+    "metric": "headcount",
+    "value": 22,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 242,
+     "end": 273,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c2",
+    "page": 10,
+    "quote": "As of 15 November 2026 we serve 88 rental",
+    "statement": "As of 15 November 2026 we serve 88 rental companies.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 88,
+    "unit": "count",
+    "period": "15 November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 274,
+     "end": 315,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c1",
+    "page": 11,
+    "quote": "We hold $2.1M in cash.",
+    "statement": "We hold $2.1M in cash.",
+    "kind": "burn_runway",
+    "metric": "cash",
+    "value": 2100000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 0,
+     "end": 22,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c2",
+    "page": 11,
+    "quote": "Net burn averaged $95,000 a",
+    "statement": "Net burn averaged $95,000 a month in Q3 2026.",
+    "kind": "burn_runway",
+    "metric": "burn_monthly",
+    "value": 95000,
+    "unit": "usd",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 23,
+     "end": 50,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c3",
+    "page": 11,
+    "quote": "so we have 22 months of runway",
+    "statement": "We have 22 months of runway before this round.",
+    "kind": "burn_runway",
+    "metric": "runway_months",
+    "value": 22,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 69,
+     "end": 99,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c4",
+    "page": 11,
+    "quote": "With the $5M we will have $7.1M.",
+    "statement": "With the $5M raise we will have $7.1M.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 5000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 119,
+     "end": 151,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c5",
+    "page": 11,
+    "quote": "With the $5M we will have $7.1M.",
+    "statement": "With the funds we will have $7.1M in cash.",
+    "kind": "burn_runway",
+    "metric": "forecast_cash",
+    "value": 7100000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 119,
+     "end": 151,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c6",
+    "page": 11,
+    "quote": "At a planned burn\nof $240,000 a month",
+    "statement": "At a planned burn of $240,000 a month.",
+    "kind": "burn_runway",
+    "metric": "forecast_burn_monthly",
+    "value": 240000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 152,
+     "end": 189,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c7",
+    "page": 11,
+    "quote": "that is about 30 months.",
+    "statement": "Runway is about 30 months.",
+    "kind": "burn_runway",
+    "metric": "forecast_runway_months",
+    "value": 30,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 190,
+     "end": 214,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c8",
+    "page": 11,
+    "quote": "Product and engineering $2.00M 40%",
+    "statement": "Product and engineering use of funds is $2.00M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 2000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 241,
+     "end": 275,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c9",
+    "page": 11,
+    "quote": "Product and engineering $2.00M 40%",
+    "statement": "Product and engineering share of funds is 40%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 40,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 241,
+     "end": 275,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c10",
+    "page": 11,
+    "quote": "Sales and marketing $2.25M 45%",
+    "statement": "Sales and marketing use of funds is $2.25M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 2250000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 276,
+     "end": 306,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c11",
+    "page": 11,
+    "quote": "Sales and marketing $2.25M 45%",
+    "statement": "Sales and marketing share of funds is 45%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 45,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 276,
+     "end": 306,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c12",
+    "page": 11,
+    "quote": "General and administrative $0.75M 15%",
+    "statement": "General and administrative use of funds is $0.75M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 750000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 307,
+     "end": 344,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c13",
+    "page": 11,
+    "quote": "General and administrative $0.75M 15%",
+    "statement": "General and administrative share of funds is 15%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 15,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 307,
+     "end": 344,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c14",
+    "page": 11,
+    "quote": "Raising $5M Series A",
+    "statement": "Raising $5M Series A.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 5000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 345,
+     "end": 365,
+     "score": 1
+    }
+   }
+  ],
+  "rejected": [
+   {
+    "id": "p7-c1",
+    "page": 7,
+    "quote": "$1,250per branch per month, all modules, unlimited users.",
+    "statement": "Price is $1,250 per branch per month.",
+    "kind": "pricing",
+    "metric": "price_monthly",
+    "value": 1250,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "rejected",
+     "reason": "value_not_in_quote",
+     "page": 7,
+     "start": 0,
+     "end": 57,
+     "score": 1
+    }
+   }
+  ],
+  "passed": [
+   {
+    "result": {
+     "tool": "runway",
+     "verdict": "consistent",
+     "working": [
+      "runway = $2.1M ÷ $95K/month = 22.1 months"
+     ],
+     "result": {
+      "months": 22.105263157894736
+     },
+     "implied": [
+      {
+       "key": "implied_monthly_burn",
+       "label": "Monthly burn that 22 months of runway needs",
+       "value": 95454.54545454546,
+       "unit": "money",
+       "deckValue": 95000
+      }
+     ],
+     "explanation": "Runway of 22.1 months agrees with the claim.",
+     "gap": 0.004761904761904736
+    },
+    "claimIds": [
+     "p11-c1",
+     "p11-c2",
+     "p11-c3"
+    ],
+    "pages": [
+     11
+    ],
+    "category": "runway"
+   },
+   {
+    "result": {
+     "tool": "market_funnel",
+     "verdict": "consistent",
+     "working": [
+      "SAM ÷ TAM = $138M ÷ $268.5M = 51.4%"
+     ],
+     "result": {
+      "samShareOfTam": 0.5139664804469274
+     },
+     "implied": [],
+     "explanation": "TAM ≥ SAM ≥ SOM holds."
+    },
+    "claimIds": [
+     "p6-c5",
+     "p6-c10"
+    ],
+    "pages": [
+     6
+    ],
+    "category": "market_funnel"
+   },
+   {
+    "result": {
+     "tool": "written_product",
+     "verdict": "consistent",
+     "working": [
+      "$38K × 80% × 6 = $182.4K; the slide says $182.4K"
+     ],
+     "result": {
+      "product": 182400
+     },
+     "implied": [],
+     "explanation": "The written multiplication holds ($182.4K).",
+     "gap": 0
+    },
+    "claimIds": [
+     "p8-c3",
+     "p8-c8",
+     "p8-c9",
+     "p8-c10",
+     "p8-c11"
+    ],
+    "pages": [
+     8
+    ],
+    "category": "arithmetic",
+    "subject": "lifetime gross profit six life"
+   },
+   {
+    "result": {
+     "tool": "share_sum",
+     "verdict": "consistent",
+     "working": [
+      "40.0% + 45.0% + 15.0% = 100.0%"
+     ],
+     "result": {
+      "sum": 1
+     },
+     "implied": [],
+     "explanation": "Use of funds sums to 100%.",
+     "gap": 0
+    },
+    "claimIds": [
+     "p11-c9",
+     "p11-c11",
+     "p11-c13"
+    ],
+    "pages": [
+     11
+    ],
+    "category": "share_sum",
+    "subject": "shares"
+   },
+   {
+    "result": {
+     "tool": "share_sum",
+     "verdict": "consistent",
+     "working": [
+      "40.0% + 45.0% + 15.0% = 100.0%"
+     ],
+     "result": {
+      "sum": 1
+     },
+     "implied": [],
+     "explanation": "Use-of-funds amounts against the $5M raise sums to 100%.",
+     "gap": 0
+    },
+    "claimIds": [
+     "p11-c4",
+     "p11-c8",
+     "p11-c10",
+     "p11-c12"
+    ],
+    "pages": [
+     11
+    ],
+    "category": "share_sum",
+    "subject": "amounts"
+   }
+  ],
+  "unreadPages": [],
+  "notChecked": [
+   "Stated more than once with different values: arr, arpu_monthly."
+  ],
+  "counts": {
+   "high": 10,
+   "medium": 0,
+   "low": 0
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "hidden_text": {
+    "status": "done",
+    "summary": "0 found"
+   },
+   "reader": {
+    "status": "done",
+    "summary": "93 claims"
+   },
+   "verify": {
+    "status": "done",
+    "summary": "92 kept · 0 visual · 1 rejected"
+   },
+   "rules": {
+    "status": "done",
+    "summary": "6 checks · 11 findings"
+   },
+   "auditor": {
+    "status": "done",
+    "summary": "5 tool calls · 0 findings"
+   },
+   "merge": {
+    "status": "done",
+    "summary": "11 findings"
+   },
+   "skeptic": {
+    "status": "done",
+    "summary": "5 questions · 1 finding argued down"
+   },
+   "report": {
+    "status": "done",
+    "summary": "10 high · 0 medium"
+   }
+  },
+  "calls": [
+   {
+    "id": 1,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443733102,
+    "endedAt": 1798443744632,
+    "inputTokens": 1436,
+    "outputTokens": 2049,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"claims\": [\n    {\n      \"page\": 1,\n      \"quote\": \"Series A · $5M · November 2026\",\n      \"statement\": \"The company is raising a Series A of $5,000,000.\",\n      \"kind\": \"funding\",\n      \"metric\": \"raise_amount\",\n      \"value\": 5000000,\n      \"unit\": \"usd\",\n      \"period\": \"November 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"41 of the 63 yard managers we interviewed\",\n      \"statement\": \"41 of the 63 yard managers interviewed had double-booked a machine.\",\n      \"kind\": \"traction\",\n      \"metric\": \"customer_count\",\n      \"value\": 41,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"41 of the 63 yard managers we interviewed\",\n      \"statement\": \"63 yard managers were interviewed in total.\",\n      \"kind\": \"traction\",\n      \"metric\": \"customer_count\",\n      \"value\": 63,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"double-\\nbooked a machine in the previous month: 65%.\",\n      \"statement\": \"65% of yard managers interviewed had double-booked a machine in the previous month.\",\n      \"kind\": \"traction\",\n      \"metric\": \"conversion\",\n      \"value\": 65,\n      \"unit\": \"percent\",\n      \"period\": \"previous month\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"between 300 and 900 rentable\\nmachines.\",\n      \"statement\": \"… (4,045 more characters)"
+   },
+   {
+    "id": 2,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443733102,
+    "endedAt": 1798443764127,
+    "inputTokens": 1900,
+    "outputTokens": 5802,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"claims\": [\n    {\n      \"page\": 5,\n      \"quote\": \"The 49 customers we had in September 2025 paid us\",\n      \"statement\": \"The company had 49 customers in September 2025.\",\n      \"kind\": \"users\",\n      \"metric\": \"customer_count\",\n      \"value\": 49,\n      \"unit\": \"count\",\n      \"period\": \"September 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"$1.45M of ARR then. Today the same group pays $1.57M,\",\n      \"statement\": \"The ARR from those customers was $1,450,000 then.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"arr\",\n      \"value\": 1450000,\n      \"unit\": \"usd\",\n      \"period\": \"September 2025\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Today the same group pays $1.57M,\",\n      \"statement\": \"The same group pays $1,570,000 today.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"arr\",\n      \"value\": 1570000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Logo churn over the year was 3 of 49 (6%).\",\n      \"statement\": \"Logo churn over the year was 3 customers.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"churn_annual\",\n      \"value\": 3,\n      \"unit\": \"count\",\n      \"period\": \"over the year\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Logo churn over the year was 3 of 49 (6%).\",\n      \"statement\": \"The starting customer count for churn was 49.\",\n      \"k… (14,442 more characters)"
+   },
+   {
+    "id": 3,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443733102,
+    "endedAt": 1798443770553,
+    "inputTokens": 1582,
+    "outputTokens": 3581,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"claims\": [\n    {\n      \"page\": 9,\n      \"quote\": \"Branches at year end 240 430 700 1,100\",\n      \"statement\": \"Branches at year end is 240 for 2026E.\",\n      \"kind\": \"growth\",\n      \"metric\": \"forecast_customer_count\",\n      \"value\": 240,\n      \"unit\": \"count\",\n      \"period\": \"2026E\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Branches at year end 240 430 700 1,100\",\n      \"statement\": \"Branches at year end is 430 for 2027P.\",\n      \"kind\": \"growth\",\n      \"metric\": \"forecast_customer_count\",\n      \"value\": 430,\n      \"unit\": \"count\",\n      \"period\": \"2027P\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Branches at year end 240 430 700 1,100\",\n      \"statement\": \"Branches at year end is 700 for 2028P.\",\n      \"kind\": \"growth\",\n      \"metric\": \"forecast_customer_count\",\n      \"value\": 700,\n      \"unit\": \"count\",\n      \"period\": \"2028P\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Branches at year end 240 430 700 1,100\",\n      \"statement\": \"Branches at year end is 1,100 for 2029P.\",\n      \"kind\": \"growth\",\n      \"metric\": \"forecast_customer_count\",\n      \"value\": 1100,\n      \"unit\": \"count\",\n      \"period\": \"2029P\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Year-end ARR $3.6M $6.5M $10.5M $16.5M\",\n      \"statement\": \"Year-end ARR is $3.6M for 2026E.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"… (7,713 more characters)"
+   },
+   {
+    "id": 4,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443770562,
+    "endedAt": 1798443778260,
+    "inputTokens": 8197,
+    "outputTokens": 36,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "runway({\"claimedMonths\":30,\"cash\":7100000,\"monthlyNetBurn\":240000})"
+   },
+   {
+    "id": 5,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443778260,
+    "endedAt": 1798443791414,
+    "inputTokens": 8338,
+    "outputTokens": 40,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "share_sum({\"label\":\"ARR share sum\",\"parts\":[0.52,0.28,0.14,0.06]})"
+   },
+   {
+    "id": 6,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443791415,
+    "endedAt": 1798443802943,
+    "inputTokens": 8456,
+    "outputTokens": 46,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "bottom_up_market({\"claimedMarket\":268500000,\"customers\":17900,\"perYear\":1,\"price\":15000})"
+   },
+   {
+    "id": 7,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443802943,
+    "endedAt": 1798443814588,
+    "inputTokens": 8625,
+    "outputTokens": 45,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "bottom_up_market({\"price\":15000,\"claimedMarket\":138000000,\"customers\":9200,\"perYear\":1})"
+   },
+   {
+    "id": 8,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443814589,
+    "endedAt": 1798443827027,
+    "inputTokens": 8787,
+    "outputTokens": 44,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "bottom_up_market({\"claimedMarket\":16500000,\"price\":15000,\"perYear\":1,\"customers\":1100})"
+   },
+   {
+    "id": 9,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443827027,
+    "endedAt": 1798443839286,
+    "inputTokens": 7540,
+    "outputTokens": 114,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "submit_findings({\"findings\":[{\"claim_ids\":[\"p5-c2\",\"p7-c4\"],\"title\":\"Slides disagree on ARR figures\",\"verdict\":\"inconsistent\",\"tool_call_id\":null,\"explanation\":\"Slide 5 states ARR is $1.45M in Sep 2025, while Slide 7 implies $3.2M for 212 branches at list price.\",\"category\":\"cross_slide_conflict\"}]})"
+   },
+   {
+    "id": 10,
+    "step": "skeptic",
+    "agent": "skeptic",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443839287,
+    "endedAt": 1798443855376,
+    "inputTokens": 2444,
+    "outputTokens": 680,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"challenges\": [\n    {\n      \"finding_id\": \"F11\",\n      \"quote\": \"Company and branch counts: Yardlatch tally of state business registrations, 2025.\",\n      \"reason\": \"The slide explicitly cites Yardlatch tally of state business registrations, 2025 as the source.\"\n    }\n  ],\n  \"items\": [\n    {\n      \"finding_ids\": [\n        \"F1\",\n        \"F2\"\n      ],\n      \"question\": \"How many customers do you actually have, given that page 2 states 41 interviewed yard managers while page 5 reports 84 total customers?\",\n      \"fix\": \"Reconcile the customer count across pages 2 and 5 to reflect a single, consistent total.\",\n      \"why\": \"Conflicting core metrics erode trust in the company's reporting.\"\n    },\n    {\n      \"finding_ids\": [\n        \"F3\"\n      ],\n      \"question\": \"Why does the unit economics model on page 8 claim an LTV of $182.4K and 4-month payback when your inputs produce $506.7K and 7.3 months?\",\n      \"fix\": \"Update the LTV, LTV:CAC ratio, and payback calculations on page 8 to match the stated inputs.\",\n      \"why\": \"Inconsistent unit economics raise concerns about the financial rigor of the model.\"\n    },\n    {\n      \"finding_ids\": [\n        \"F4\",\n        \"F6\",\n        \"F7\",\n        \"F8\",\n        \"F9\"\n      ],\n      \"question\": \"Which revenue figure is correct: the $1.57M ARR on page 5 or the $3.2M list price ARR for 212 branches on page 7?\",\n      \"fix\": \"Ensure all ARR figures across pages 5 and 7 are consistent and clearly defined.\",\n      \"why\": \"Discrepancies in AR… (828 more characters)"
+   }
+  ],
+  "totals": {
+   "calls": 10,
+   "inputTokens": 57305,
+   "outputTokens": 12437,
+   "retries": 0,
+   "ms": 122276
+  }
+ },
+ "opts": {
+  "asOfYear": 2026
+ },
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.4.2",
+ "replayed": false,
+ "liveCallsThisSession": 10
+}

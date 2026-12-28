@@ -1,0 +1,151 @@
+{
+ "config": "rules",
+ "report": {
+  "deck": {
+   "name": "berthwell.pdf",
+   "pages": 12,
+   "sha256": "3a2fcee01a7114b30e757dd479048816a094c0145a612e6041b3a7bda622193b"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.4.2",
+  "findings": [
+   {
+    "id": "F1",
+    "category": "arithmetic",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "A sum written on the slide does not multiply out",
+    "subject": "operators buildings each",
+    "explanation": "The slide's own multiplication gives $342M, not $513M (50.0% off).",
+    "claimIds": [],
+    "pages": [
+     6
+    ],
+    "tool": "written_product",
+    "working": [
+     "1,900 × 6 × $30K = $342M; the slide says $513M"
+    ],
+    "implied": [
+     {
+      "key": "written_product",
+      "label": "What the slide’s own multiplication gives",
+      "value": 342000000,
+      "unit": "money",
+      "deckValue": 513000000
+     }
+    ],
+    "needed": [
+     {
+      "claim": "the $513M written on the slide",
+      "options": [
+       {
+        "value": 2850,
+        "unit": "count",
+        "stated": 1900,
+        "countOf": 1900,
+        "tail": " customers"
+       },
+       {
+        "value": 9,
+        "unit": "count",
+        "stated": 6,
+        "countOf": 6,
+        "tail": " customers"
+       },
+       {
+        "value": 45000,
+        "unit": "money",
+        "stated": 30000,
+        "tail": " as the price"
+       }
+      ]
+     }
+    ],
+    "grounded": true
+   }
+  ],
+  "setAside": [],
+  "agentLog": {
+   "toolCalls": [],
+   "turnedDown": [],
+   "challengesRefused": 0
+  },
+  "questions": [],
+  "coverage": {
+   "read": 0,
+   "total": 0,
+   "unread": []
+  },
+  "claims": [],
+  "rejected": [],
+  "passed": [],
+  "unreadPages": [],
+  "notChecked": [
+   "Model agents were switched off for this run; only the hidden-text check ran."
+  ],
+  "counts": {
+   "high": 1,
+   "medium": 0,
+   "low": 0
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "hidden_text": {
+    "status": "done",
+    "summary": "0 found"
+   },
+   "reader": {
+    "status": "done",
+    "summary": "off"
+   },
+   "verify": {
+    "status": "done",
+    "summary": "off"
+   },
+   "rules": {
+    "status": "done",
+    "summary": "1 checks · 1 findings"
+   },
+   "auditor": {
+    "status": "done",
+    "summary": "off"
+   },
+   "merge": {
+    "status": "done",
+    "summary": "1 findings"
+   },
+   "skeptic": {
+    "status": "done",
+    "summary": "off"
+   },
+   "report": {
+    "status": "done",
+    "summary": "1 high · 0 medium"
+   }
+  },
+  "calls": [],
+  "totals": {
+   "calls": 0,
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "retries": 0,
+   "ms": 0
+  }
+ },
+ "opts": {
+  "asOfYear": 2026,
+  "reader": false,
+  "auditor": false,
+  "skeptic": false
+ },
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.4.2",
+ "replayed": true,
+ "liveCallsThisSession": 0
+}

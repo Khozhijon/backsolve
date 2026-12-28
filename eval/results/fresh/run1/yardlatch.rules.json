@@ -1,0 +1,117 @@
+{
+ "config": "rules",
+ "report": {
+  "deck": {
+   "name": "yardlatch.pdf",
+   "pages": 11,
+   "sha256": "1e9c5c72ff19b8c04ecfe57a128497b8c2016432854debeec20e8505d57d9020"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.4.2",
+  "findings": [],
+  "setAside": [],
+  "agentLog": {
+   "toolCalls": [],
+   "turnedDown": [],
+   "challengesRefused": 0
+  },
+  "questions": [],
+  "coverage": {
+   "read": 0,
+   "total": 0,
+   "unread": []
+  },
+  "claims": [],
+  "rejected": [],
+  "passed": [
+   {
+    "result": {
+     "tool": "written_product",
+     "verdict": "consistent",
+     "working": [
+      "$38K × 80% × 6 = $182.4K; the slide says $182.4K"
+     ],
+     "result": {
+      "product": 182400
+     },
+     "implied": [],
+     "explanation": "The written multiplication holds ($182.4K).",
+     "gap": 0
+    },
+    "claimIds": [],
+    "pages": [
+     8
+    ],
+    "category": "arithmetic",
+    "subject": "lifetime gross profit six life"
+   }
+  ],
+  "unreadPages": [],
+  "notChecked": [
+   "Model agents were switched off for this run; only the hidden-text check ran."
+  ],
+  "counts": {
+   "high": 0,
+   "medium": 0,
+   "low": 0
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "hidden_text": {
+    "status": "done",
+    "summary": "0 found"
+   },
+   "reader": {
+    "status": "done",
+    "summary": "off"
+   },
+   "verify": {
+    "status": "done",
+    "summary": "off"
+   },
+   "rules": {
+    "status": "done",
+    "summary": "1 checks · 0 findings"
+   },
+   "auditor": {
+    "status": "done",
+    "summary": "off"
+   },
+   "merge": {
+    "status": "done",
+    "summary": "0 findings"
+   },
+   "skeptic": {
+    "status": "done",
+    "summary": "off"
+   },
+   "report": {
+    "status": "done",
+    "summary": "0 high · 0 medium"
+   }
+  },
+  "calls": [],
+  "totals": {
+   "calls": 0,
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "retries": 0,
+   "ms": 1
+  }
+ },
+ "opts": {
+  "asOfYear": 2026,
+  "reader": false,
+  "auditor": false,
+  "skeptic": false
+ },
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.4.2",
+ "replayed": true,
+ "liveCallsThisSession": 0
+}

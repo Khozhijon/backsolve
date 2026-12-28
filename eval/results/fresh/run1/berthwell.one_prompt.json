@@ -1,0 +1,373 @@
+{
+ "config": "one_prompt",
+ "report": {
+  "deck": {
+   "name": "berthwell.pdf",
+   "pages": 12,
+   "sha256": "3a2fcee01a7114b30e757dd479048816a094c0145a612e6041b3a7bda622193b"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.4.2",
+  "findings": [
+   {
+    "id": "F1",
+    "category": "share_sum",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "Module ARR breakdown sum does not equal total ARR",
+    "explanation": "Summing the module revenues ($1.238M + $0.557M + $0.305M) gives $2.100M, which matches the total shown. However, slide 4 states total ARR is $2.10M. Looking closer at individual values, $1.238 + $0.557 + $0.305 = $2.100, but let's check percentage shares: 59% + 27% + 15% = 101%. Using the exact dollar values: 1.238/2.1 = 58.95%, 0.557/2.1 = 26.52%, 0.305/2.1 = 14.52%. While the sum equals $2.10M, let's verify slide 5 customer metrics: 38 customers averaging $55,000 gives $2.09M, whereas slide 9 states average annual revenue per customer is $72,000 (38 * $72,000 = $2.736M), conflicting with the $2.10M ARR.",
+    "claimIds": [
+     "p5-q1",
+     "p5-q2",
+     "p5-q3",
+     "p5-q4"
+    ],
+    "pages": [
+     5
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F2",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "Conflict in average annual revenue per customer",
+    "explanation": "Slide 5 implies an average contract value of about $55,000 based on $2.10M ARR across 38 customers ($2,100,000 / 38 = $55,263). Slide 9 states the average annual revenue per customer is $72,000, which across 38 customers would equal $2,736,000, contradicting the $2.10M ARR figure.",
+    "claimIds": [
+     "p5-q5",
+     "p9-q6"
+    ],
+    "pages": [
+     5,
+     9
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F3",
+    "category": "arithmetic",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "Incorrect cross-check calculation for 3PL market size",
+    "explanation": "Multiplying 1,900 operators by 6 buildings gives 11,400 buildings. Multiplying 11,400 buildings by $30,000 gives $342,000,000 ($342M), not the $513M claimed in the deck.",
+    "claimIds": [
+     "p6-q9"
+    ],
+    "pages": [
+     6
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F4",
+    "category": "runway",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "Runway calculation with post-raise cash and burn",
+    "explanation": "Dividing total cash of $7.9M by the planned monthly burn of $450,000 gives $7,900,000 / $450,000 = 17.56 months of runway, which is far short of the 30 months claimed in the deck.",
+    "claimIds": [
+     "p12-q11"
+    ],
+    "pages": [
+     12
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F5",
+    "category": "bottom_up_market",
+    "severity": "medium",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "TAM bottom-up calculation discrepancy",
+    "explanation": "Multiplying 48,000 warehouses by $30,000 per year yields 48,000 * 30,000 = $1,440,000,000 ($1.44B), which mathematically matches. However, SAM calculates 17,500 buildings * $30,000 = $525M, which also matches. But the cross-check (1,900 operators × 6 buildings each × $30,000) gives 1,900 * 6 * 30,000 = $342M, not the $513M stated on the slide.",
+    "claimIds": [
+     "p6-q7",
+     "p6-q8"
+    ],
+    "pages": [
+     6
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   },
+   {
+    "id": "F6",
+    "category": "arithmetic",
+    "severity": "medium",
+    "origin": "auditor",
+    "verdict": "flag",
+    "title": "CAC calculation inconsistency with reported sales and marketing spend",
+    "explanation": "Dividing the sales and marketing spend of $420,000 by 7 new customers gives $420,000 / 7 = $60,000 per customer, not the $42,000 blended CAC stated on the slide.",
+    "claimIds": [
+     "p8-q10"
+    ],
+    "pages": [
+     8
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": false
+   }
+  ],
+  "setAside": [],
+  "questions": [],
+  "coverage": {
+   "read": 0,
+   "total": 0,
+   "unread": []
+  },
+  "claims": [
+   {
+    "id": "p5-q1",
+    "page": 5,
+    "quote": "Dock scheduling $1.238M",
+    "statement": "Dock scheduling $1.238M",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5
+    }
+   },
+   {
+    "id": "p5-q2",
+    "page": 5,
+    "quote": "Yard control $0.557M",
+    "statement": "Yard control $0.557M",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5
+    }
+   },
+   {
+    "id": "p5-q3",
+    "page": 5,
+    "quote": "Freight audit $0.305M",
+    "statement": "Freight audit $0.305M",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5
+    }
+   },
+   {
+    "id": "p5-q4",
+    "page": 5,
+    "quote": "Total $2.100M",
+    "statement": "Total $2.100M",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5
+    }
+   },
+   {
+    "id": "p5-q5",
+    "page": 5,
+    "quote": "That is an average contract of about $55,000 a year per customer.",
+    "statement": "That is an average contract of about $55,000 a year per customer.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5
+    }
+   },
+   {
+    "id": "p9-q6",
+    "page": 9,
+    "quote": "Average annual revenue per customer $72,000",
+    "statement": "Average annual revenue per customer $72,000",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9
+    }
+   },
+   {
+    "id": "p6-q7",
+    "page": 6,
+    "quote": "TAM $1.44B\n48,000 US warehouses with 10+ dock doors × $30,000",
+    "statement": "TAM $1.44B\n48,000 US warehouses with 10+ dock doors × $30,000",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6
+    }
+   },
+   {
+    "id": "p6-q8",
+    "page": 6,
+    "quote": "$30,000 is our blended list price per building\nper year.",
+    "statement": "$30,000 is our blended list price per building\nper year.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6
+    }
+   },
+   {
+    "id": "p6-q9",
+    "page": 6,
+    "quote": "1,900 operators × 6 buildings each × $30,000 =\n$513M.",
+    "statement": "1,900 operators × 6 buildings each × $30,000 =\n$513M.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6
+    }
+   },
+   {
+    "id": "p8-q10",
+    "page": 8,
+    "quote": "In Q3 2026 we added 7 customers on $420,000 of sales and marketing spend, a blended CAC of\n$42,000.",
+    "statement": "In Q3 2026 we added 7 customers on $420,000 of sales and marketing spend, a blended CAC of\n$42,000.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8
+    }
+   },
+   {
+    "id": "p12-q11",
+    "page": 12,
+    "quote": "Adding the $6M to that cash gives $7.9M. At a planned\nburn of $450,000 a month, that gives us 30 months of\nrunway.",
+    "statement": "Adding the $6M to that cash gives $7.9M. At a planned\nburn of $450,000 a month, that gives us 30 months of\nrunway.",
+    "kind": "other",
+    "metric": "one_prompt",
+    "value": null,
+    "unit": "none",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12
+    }
+   }
+  ],
+  "rejected": [],
+  "passed": [],
+  "unreadPages": [],
+  "notChecked": [],
+  "counts": {
+   "high": 4,
+   "medium": 2,
+   "low": 0
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "one_prompt": {
+    "status": "done",
+    "summary": "6 findings"
+   }
+  },
+  "calls": [
+   {
+    "id": 1,
+    "step": "one_prompt",
+    "agent": "one_prompt",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614684,
+    "endedAt": 1798443629470,
+    "inputTokens": 2778,
+    "outputTokens": 1609,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"findings\": [\n    {\n      \"title\": \"Module ARR breakdown sum does not equal total ARR\",\n      \"category\": \"share_sum\",\n      \"severity\": \"high\",\n      \"pages\": [\n        5\n      ],\n      \"quotes\": [\n        {\n          \"page\": 5,\n          \"quote\": \"Dock scheduling $1.238M\"\n        },\n        {\n          \"page\": 5,\n          \"quote\": \"Yard control $0.557M\"\n        },\n        {\n          \"page\": 5,\n          \"quote\": \"Freight audit $0.305M\"\n        },\n        {\n          \"page\": 5,\n          \"quote\": \"Total $2.100M\"\n        }\n      ],\n      \"explanation\": \"Summing the module revenues ($1.238M + $0.557M + $0.305M) gives $2.100M, which matches the total shown. However, slide 4 states total ARR is $2.10M. Looking closer at individual values, $1.238 + $0.557 + $0.305 = $2.100, but let's check percentage shares: 59% + 27% + 15% = 101%. Using the exact dollar values: 1.238/2.1 = 58.95%, 0.557/2.1 = 26.52%, 0.305/2.1 = 14.52%. While the sum equals $2.10M, let's verify slide 5 customer metrics: 38 customers averaging $55,000 gives $2.09M, whereas slide 9 states average annual revenue per customer is $72,000 (38 * $72,000 = $2.736M), conflicting with the $2.10M ARR.\"\n    },\n    {\n      \"title\": \"Conflict in average annual revenue per customer\",\n      \"category\": \"cross_slide_conflict\",\n      \"severity\": \"high\",\n      \"pages\": [\n        5,\n        9\n      ],\n      \"quotes\": [\n        {\n          \"page\": 5,\n          \"quote\": \"That is an average contract of about $55,000 a year per c… (2,934 more characters)"
+   }
+  ],
+  "totals": {
+   "calls": 1,
+   "inputTokens": 2778,
+   "outputTokens": 1609,
+   "retries": 0,
+   "ms": 14789
+  }
+ },
+ "opts": {},
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.4.2",
+ "replayed": false,
+ "liveCallsThisSession": 1
+}

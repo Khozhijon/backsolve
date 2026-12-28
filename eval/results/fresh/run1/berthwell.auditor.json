@@ -1,0 +1,2573 @@
+{
+ "config": "auditor",
+ "report": {
+  "deck": {
+   "name": "berthwell.pdf",
+   "pages": 12,
+   "sha256": "3a2fcee01a7114b30e757dd479048816a094c0145a612e6041b3a7bda622193b"
+  },
+  "engine": "firebase",
+  "model": "gemini-3.5-flash-lite",
+  "pipelineVersion": "0.4.2",
+  "findings": [
+   {
+    "id": "F1",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on average wait hours",
+    "subject": "average_wait_hours",
+    "explanation": "Average wait hours is 2 on p.2 but 1 on p.3 (50.0% apart).",
+    "claimIds": [
+     "p2-c3",
+     "p3-c2"
+    ],
+    "pages": [
+     2,
+     3
+    ],
+    "working": [
+     "p.2: \"drivers at our sites waited an average\nof 2 h 24 min per visit\"",
+     "p.3: \"the average wait fell to 1 h 48 min\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F2",
+    "category": "cross_slide_conflict",
+    "severity": "high",
+    "origin": "consistency",
+    "verdict": "inconsistent",
+    "title": "Slides disagree on TAM",
+    "subject": "tam",
+    "explanation": "TAM is 41B on p.2 but 1.44B on p.6 (96.5% apart).",
+    "claimIds": [
+     "p2-c5",
+     "p6-c1"
+    ],
+    "pages": [
+     2,
+     6
+    ],
+    "working": [
+     "p.2: \"$41 billion\nis what US warehouses lose every year\"",
+     "p.6: \"TAM $1.44B\""
+    ],
+    "implied": [],
+    "grounded": true
+   },
+   {
+    "id": "F3",
+    "category": "arithmetic",
+    "severity": "high",
+    "origin": "rules",
+    "verdict": "inconsistent",
+    "title": "A sum written on the slide does not multiply out",
+    "subject": "operators buildings each",
+    "explanation": "The slide's own multiplication gives $342M, not $513M (50.0% off).",
+    "claimIds": [
+     "p6-c7",
+     "p6-c8",
+     "p6-c9"
+    ],
+    "pages": [
+     6
+    ],
+    "tool": "written_product",
+    "working": [
+     "1,900 × 6 × $30K = $342M; the slide says $513M"
+    ],
+    "implied": [
+     {
+      "key": "written_product",
+      "label": "What the slide’s own multiplication gives",
+      "value": 342000000,
+      "unit": "money",
+      "deckValue": 513000000
+     }
+    ],
+    "needed": [
+     {
+      "claim": "the $513M written on the slide",
+      "options": [
+       {
+        "value": 2850,
+        "unit": "count",
+        "stated": 1900,
+        "countOf": 1900,
+        "tail": " operators"
+       },
+       {
+        "value": 9,
+        "unit": "count",
+        "stated": 6,
+        "countOf": 6,
+        "tail": " buildings"
+       },
+       {
+        "value": 45000,
+        "unit": "money",
+        "stated": 30000,
+        "tail": " as the price"
+       }
+      ]
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F4",
+    "category": "runway",
+    "severity": "high",
+    "origin": "auditor",
+    "verdict": "inconsistent",
+    "title": "Post-raise runway arithmetic is incorrect",
+    "subject": "cash,runway_months,target_burn_monthly",
+    "explanation": "The deck claims 30 months; $7.9M at $450K/month lasts 17.6. The claim needs burn of $263.3K/month.",
+    "claimIds": [
+     "p12-c5",
+     "p12-c6",
+     "p12-c7"
+    ],
+    "pages": [
+     12
+    ],
+    "tool": "runway",
+    "working": [
+     "runway = $7.9M ÷ $450K/month = 17.6 months"
+    ],
+    "implied": [
+     {
+      "key": "implied_monthly_burn",
+      "label": "Monthly burn that 30 months of runway needs",
+      "value": 263333.3333333333,
+      "unit": "money",
+      "deckValue": 450000
+     }
+    ],
+    "needed": [
+     {
+      "claim": "30 months of runway",
+      "options": [
+       {
+        "value": 263333.3333333333,
+        "unit": "money",
+        "stated": 450000,
+        "tail": " of monthly net burn"
+       },
+       {
+        "value": 13500000,
+        "unit": "money",
+        "stated": 7900000,
+        "tail": " of cash"
+       }
+      ]
+     }
+    ],
+    "grounded": true
+   },
+   {
+    "id": "F5",
+    "category": "unsourced",
+    "severity": "low",
+    "origin": "rules",
+    "verdict": "flag",
+    "title": "Market size cites no source",
+    "explanation": "\"$41 billion\nis what US warehouses lose every year\" (p.2), \"TAM $1.44B\" (p.6), \"SAM $525M\" (p.6), \"SOM $42M ARR\" (p.6) have no source on the slide.",
+    "claimIds": [
+     "p2-c5",
+     "p6-c1",
+     "p6-c3",
+     "p6-c5"
+    ],
+    "pages": [
+     2,
+     6
+    ],
+    "working": [],
+    "implied": [],
+    "grounded": true
+   }
+  ],
+  "setAside": [],
+  "agentLog": {
+   "toolCalls": [
+    {
+     "id": 0,
+     "name": "bottom_up_market",
+     "args": {
+      "customers": 17500,
+      "perYear": 1,
+      "claimedMarket": 525000000,
+      "price": 30000
+     },
+     "verdict": "consistent",
+     "explanation": "Bottom-up math ($525M) is within 3× of the claimed market."
+    },
+    {
+     "id": 1,
+     "name": "bottom_up_market",
+     "args": {
+      "claimedMarket": 1440000000,
+      "customers": 48000,
+      "perYear": 1,
+      "price": 30000
+     },
+     "verdict": "consistent",
+     "explanation": "Bottom-up math ($1.44B) is within 3× of the claimed market."
+    },
+    {
+     "id": 2,
+     "name": "bottom_up_market",
+     "args": {
+      "price": 30000,
+      "perYear": 1,
+      "customers": 11400,
+      "claimedMarket": 513000000
+     },
+     "verdict": "not flagged",
+     "explanation": "The two figures are 50.0% apart. When a slide does not write the sum out, only a gap of 3× or more counts, so this call proves nothing either way."
+    },
+    {
+     "id": 3,
+     "name": "runway",
+     "args": {
+      "monthlyNetBurn": 310000,
+      "cash": 1900000,
+      "claimedMonths": 6
+     },
+     "verdict": "consistent",
+     "explanation": "Runway of 6.1 months agrees with the claim."
+    },
+    {
+     "id": 4,
+     "name": "runway",
+     "args": {
+      "cash": 7900000,
+      "claimedMonths": 30,
+      "monthlyNetBurn": 450000
+     },
+     "verdict": "inconsistent",
+     "explanation": "The deck claims 30 months; $7.9M at $450K/month lasts 17.6. The claim needs burn of $263.3K/month."
+    },
+    {
+     "id": 5,
+     "name": "unit_economics",
+     "args": {
+      "grossMargin": 0.74,
+      "claimedLtvCac": 6.3,
+      "revenueAnnual": 72000,
+      "churnMonthly": null,
+      "claimedPaybackMonths": null,
+      "claimedLtv": null,
+      "churnAnnual": null,
+      "arpuMonthly": null,
+      "cac": 42000
+     },
+     "verdict": "unverifiable",
+     "explanation": "Needs a positive revenue per customer and a churn between 0% and 100%."
+    },
+    {
+     "id": 6,
+     "name": "growth_rate",
+     "args": {
+      "start": 2600000,
+      "periods": 3,
+      "periodUnit": "year",
+      "end": 75000000
+     },
+     "verdict": "consistent",
+     "explanation": "Going from 2.6M to 75M in 3 years needs 206.7% per year."
+    },
+    {
+     "id": 7,
+     "name": "unit_economics",
+     "args": {
+      "cac": 42000,
+      "churnMonthly": null,
+      "arpuMonthly": null,
+      "grossMargin": null,
+      "claimedLtv": null,
+      "churnAnnual": null,
+      "revenueAnnual": null,
+      "claimedLtvCac": 6.3,
+      "claimedPaybackMonths": null
+     },
+     "verdict": "unverifiable",
+     "explanation": "Needs a positive revenue per customer and a churn between 0% and 100%."
+    },
+    {
+     "id": 8,
+     "name": "growth_rate",
+     "args": {
+      "end": 2100000,
+      "periodUnit": "month",
+      "start": 1100000,
+      "periods": 3
+     },
+     "verdict": "consistent",
+     "explanation": "Going from 1.1M to 2.1M in 3 months needs 24.1% per month."
+    }
+   ],
+   "turnedDown": [],
+   "challengesRefused": 0
+  },
+  "questions": [],
+  "coverage": {
+   "read": 103,
+   "total": 118,
+   "unread": [
+    {
+     "page": 1,
+     "start": 172,
+     "end": 174,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 3,
+     "start": 318,
+     "end": 320,
+     "raw": "48",
+     "kind": "count",
+     "value": 48,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 3,
+     "start": 482,
+     "end": 484,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 127,
+     "end": 129,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 323,
+     "end": 326,
+     "raw": "59%",
+     "kind": "percent",
+     "value": 59,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 374,
+     "end": 377,
+     "raw": "15%",
+     "kind": "percent",
+     "value": 15,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 445,
+     "end": 449,
+     "raw": "100%",
+     "kind": "percent",
+     "value": 100,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 5,
+     "start": 477,
+     "end": 479,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 6,
+     "start": 80,
+     "end": 83,
+     "raw": "10+",
+     "kind": "count",
+     "value": 10,
+     "approx": false,
+     "plus": true
+    },
+    {
+     "page": 6,
+     "start": 137,
+     "end": 139,
+     "raw": "20",
+     "kind": "count",
+     "value": 20,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 7
+    },
+    {
+     "page": 6,
+     "start": 140,
+     "end": 143,
+     "raw": "150",
+     "kind": "count",
+     "value": 150,
+     "approx": false,
+     "plus": false,
+     "rangeWith": 6
+    },
+    {
+     "page": 6,
+     "start": 237,
+     "end": 238,
+     "raw": "6",
+     "kind": "count",
+     "value": 6,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 9,
+     "start": 67,
+     "end": 69,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 11,
+     "start": 314,
+     "end": 316,
+     "raw": "30",
+     "kind": "count",
+     "value": 30,
+     "approx": false,
+     "plus": false
+    },
+    {
+     "page": 11,
+     "start": 365,
+     "end": 367,
+     "raw": "15",
+     "kind": "count",
+     "value": 15,
+     "approx": false,
+     "plus": false
+    }
+   ]
+  },
+  "claims": [
+   {
+    "id": "p1-c1",
+    "page": 1,
+    "quote": "Series A · Raising $6M · November 2026",
+    "statement": "The company is raising $6 million in a Series A round in November 2026.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 6000000,
+    "unit": "usd",
+    "period": "November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 1,
+     "start": 82,
+     "end": 120,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c1",
+    "page": 2,
+    "quote": "A typical 40-door building books 55 truck appointments",
+    "statement": "A typical building has 40 doors.",
+    "kind": "other",
+    "metric": "door_count",
+    "value": 40,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 47,
+     "end": 101,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c2",
+    "page": 2,
+    "quote": "A typical 40-door building books 55 truck appointments",
+    "statement": "A typical building books 55 truck appointments a day.",
+    "kind": "other",
+    "metric": "appointments_daily",
+    "value": 55,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 47,
+     "end": 101,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c3",
+    "page": 2,
+    "quote": "drivers at our sites waited an average\nof 2 h 24 min per visit",
+    "statement": "Drivers waited an average of 2 hours and 24 minutes per visit.",
+    "kind": "unit_economics",
+    "metric": "average_wait_hours",
+    "value": 2,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 127,
+     "end": 189,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c4",
+    "page": 2,
+    "quote": "Dock leads lose about 3 hours a shift to phone calls and\nspreadsheets.",
+    "statement": "Dock leads lose about 3 hours a shift to phone calls and spreadsheets.",
+    "kind": "other",
+    "metric": "lead_loss_hours",
+    "value": 3,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 191,
+     "end": 261,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c5",
+    "page": 2,
+    "quote": "$41 billion\nis what US warehouses lose every year",
+    "statement": "US warehouses lose $41 billion every year to detention fees and dock congestion.",
+    "kind": "market_size",
+    "metric": "tam",
+    "value": 41000000000,
+    "unit": "usd",
+    "period": "annually",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 262,
+     "end": 311,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c6",
+    "page": 2,
+    "quote": "Wait: gate logs, first 14 days at each of 61 sites.",
+    "statement": "Wait times were measured over the first 14 days at each of 61 sites.",
+    "kind": "other",
+    "metric": "sample_days",
+    "value": 14,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 399,
+     "end": 450,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c7",
+    "page": 2,
+    "quote": "Wait: gate logs, first 14 days at each of 61 sites.",
+    "statement": "Data was collected from 61 sites.",
+    "kind": "other",
+    "metric": "site_count",
+    "value": 61,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 399,
+     "end": 450,
+     "score": 1
+    }
+   },
+   {
+    "id": "p2-c8",
+    "page": 2,
+    "quote": "Dock-lead time: our interviews with 24 site managers, 2026.",
+    "statement": "Dock-lead time estimates are based on interviews with 24 site managers.",
+    "kind": "other",
+    "metric": "interview_count",
+    "value": 24,
+    "unit": "count",
+    "period": "2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 2,
+     "start": 451,
+     "end": 510,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c1",
+    "page": 3,
+    "quote": "90 days after go-live",
+    "statement": "Measurements were taken 90 days after go-live.",
+    "kind": "other",
+    "metric": "days_post_golive",
+    "value": 90,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 266,
+     "end": 287,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c2",
+    "page": 3,
+    "quote": "the average wait fell to 1 h 48 min",
+    "statement": "The average wait fell to 1 hour and 48 minutes.",
+    "kind": "unit_economics",
+    "metric": "average_wait_hours",
+    "value": 1,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 289,
+     "end": 324,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c3",
+    "page": 3,
+    "quote": "a 25% reduction.",
+    "statement": "The average wait experienced a 25% reduction.",
+    "kind": "traction",
+    "metric": "wait_reduction",
+    "value": 25,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 326,
+     "end": 342,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c4",
+    "page": 3,
+    "quote": "At 55 appointments a day",
+    "statement": "There are 55 appointments a day.",
+    "kind": "other",
+    "metric": "appointments_daily",
+    "value": 55,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 343,
+     "end": 367,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c5",
+    "page": 3,
+    "quote": "cutting 36 minutes from each visit",
+    "statement": "Cutting 36 minutes from each visit.",
+    "kind": "other",
+    "metric": "time_saved_minutes",
+    "value": 36,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 369,
+     "end": 403,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c6",
+    "page": 3,
+    "quote": "frees 33 truck-hours every day.",
+    "statement": "Frees 33 truck-hours every day.",
+    "kind": "traction",
+    "metric": "hours_saved_daily",
+    "value": 33,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 404,
+     "end": 435,
+     "score": 1
+    }
+   },
+   {
+    "id": "p3-c7",
+    "page": 3,
+    "quote": "sites live at least 90 days on 30 September 2026.",
+    "statement": "Sites have been live at least 90 days on 30 September 2026.",
+    "kind": "other",
+    "metric": "minimum_live_days",
+    "value": 90,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 3,
+     "start": 451,
+     "end": 500,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c1",
+    "page": 4,
+    "quote": "ARR up 91% in nine months",
+    "statement": "ARR is up 91% in nine months.",
+    "kind": "growth",
+    "metric": "growth_yoy",
+    "value": 91,
+    "unit": "percent",
+    "period": "9 months",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 0,
+     "end": 25,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c2",
+    "page": 4,
+    "quote": "$1.10M\nQ4 2025",
+    "statement": "ARR was $1.10M in Q4 2025.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1100000,
+    "unit": "usd",
+    "period": "Q4 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 26,
+     "end": 40,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c3",
+    "page": 4,
+    "quote": "$1.38M\nQ1 2026",
+    "statement": "ARR was $1.38M in Q1 2026.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1380000,
+    "unit": "usd",
+    "period": "Q1 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 41,
+     "end": 55,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c4",
+    "page": 4,
+    "quote": "$1.71M\nQ2 2026",
+    "statement": "ARR was $1.71M in Q2 2026.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1710000,
+    "unit": "usd",
+    "period": "Q2 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 56,
+     "end": 70,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c5",
+    "page": 4,
+    "quote": "$2.10M\nQ3 2026",
+    "statement": "ARR was $2.10M in Q3 2026.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 2100000,
+    "unit": "usd",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 71,
+     "end": 85,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c6",
+    "page": 4,
+    "quote": "ARR has grown 30% quarter on quarter for\neach of the last three quarters.",
+    "statement": "ARR has grown 30% quarter on quarter for each of the last three quarters.",
+    "kind": "growth",
+    "metric": "growth_qoq",
+    "value": 30,
+    "unit": "percent",
+    "period": "last three quarters",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 86,
+     "end": 159,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c7",
+    "page": 4,
+    "quote": "Q4 2025 22",
+    "statement": "There were 22 customers in Q4 2025.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 22,
+    "unit": "count",
+    "period": "Q4 2025",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 182,
+     "end": 192,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c8",
+    "page": 4,
+    "quote": "Q1 2026 26",
+    "statement": "There were 26 customers in Q1 2026.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 26,
+    "unit": "count",
+    "period": "Q1 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 193,
+     "end": 203,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c9",
+    "page": 4,
+    "quote": "Q2 2026 31",
+    "statement": "There were 31 customers in Q2 2026.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 31,
+    "unit": "count",
+    "period": "Q2 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 204,
+     "end": 214,
+     "score": 1
+    }
+   },
+   {
+    "id": "p4-c10",
+    "page": 4,
+    "quote": "Q3 2026 38",
+    "statement": "There were 38 customers in Q3 2026.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 38,
+    "unit": "count",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 4,
+     "start": 215,
+     "end": 225,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c1",
+    "page": 5,
+    "quote": "38 customers, 61 live sites",
+    "statement": "The company has 38 customers.",
+    "kind": "users",
+    "metric": "customer_count",
+    "value": 38,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 0,
+     "end": 27,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c2",
+    "page": 5,
+    "quote": "38 customers, 61 live sites",
+    "statement": "The company has 61 live sites.",
+    "kind": "users",
+    "metric": "live_sites",
+    "value": 61,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 0,
+     "end": 27,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c3",
+    "page": 5,
+    "quote": "That is an average contract of about $55,000 a year per customer.",
+    "statement": "The average contract is about $55,000 a year per customer.",
+    "kind": "unit_economics",
+    "metric": "arpu_annual",
+    "value": 55000,
+    "unit": "usd",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 28,
+     "end": 93,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c4",
+    "page": 5,
+    "quote": "Third-party logistics 46%",
+    "statement": "Third-party logistics accounts for 46% of ARR share.",
+    "kind": "revenue",
+    "metric": "arr_share_3pl",
+    "value": 46,
+    "unit": "percent",
+    "period": "30 Sep 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 139,
+     "end": 164,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c5",
+    "page": 5,
+    "quote": "Food and beverage 27%",
+    "statement": "Food and beverage accounts for 27% of ARR share.",
+    "kind": "revenue",
+    "metric": "arr_share_food_beverage",
+    "value": 27,
+    "unit": "percent",
+    "period": "30 Sep 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 165,
+     "end": 186,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c6",
+    "page": 5,
+    "quote": "Retail distribution 19%",
+    "statement": "Retail distribution accounts for 19% of ARR share.",
+    "kind": "revenue",
+    "metric": "arr_share_retail_distribution",
+    "value": 19,
+    "unit": "percent",
+    "period": "30 Sep 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 187,
+     "end": 210,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c7",
+    "page": 5,
+    "quote": "Manufacturing 12%",
+    "statement": "Manufacturing accounts for 12% of ARR share.",
+    "kind": "revenue",
+    "metric": "arr_share_manufacturing",
+    "value": 12,
+    "unit": "percent",
+    "period": "30 Sep 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 211,
+     "end": 228,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c8",
+    "page": 5,
+    "quote": "Dock scheduling $1.238M 59%",
+    "statement": "Dock scheduling ARR is $1.238M.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 1238000,
+    "unit": "usd",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 299,
+     "end": 326,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c9",
+    "page": 5,
+    "quote": "Yard control $0.557M 27%",
+    "statement": "Yard control ARR is $0.557M.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 557000,
+    "unit": "usd",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 327,
+     "end": 351,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c10",
+    "page": 5,
+    "quote": "Freight audit $0.305M 15%",
+    "statement": "Freight audit ARR is $0.305M.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 305000,
+    "unit": "usd",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 352,
+     "end": 377,
+     "score": 1
+    }
+   },
+   {
+    "id": "p5-c11",
+    "page": 5,
+    "quote": "Total $2.100M",
+    "statement": "Total ARR is $2.100M.",
+    "kind": "revenue",
+    "metric": "arr",
+    "value": 2100000,
+    "unit": "usd",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 5,
+     "start": 378,
+     "end": 391,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c1",
+    "page": 6,
+    "quote": "TAM $1.44B",
+    "statement": "TAM is $1.44B.",
+    "kind": "market_size",
+    "metric": "tam",
+    "value": 1440000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 43,
+     "end": 53,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c2",
+    "page": 6,
+    "quote": "48,000 US warehouses with 10+ dock doors × $30,000",
+    "statement": "There are 48,000 US warehouses with 10+ dock doors.",
+    "kind": "market_size",
+    "metric": "warehouse_count",
+    "value": 48000,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 54,
+     "end": 104,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c3",
+    "page": 6,
+    "quote": "SAM $525M",
+    "statement": "SAM is $525M.",
+    "kind": "market_size",
+    "metric": "sam",
+    "value": 525000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 105,
+     "end": 114,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c4",
+    "page": 6,
+    "quote": "17,500 buildings with 20–150 doors × $30,000",
+    "statement": "There are 17,500 buildings with 20-150 doors.",
+    "kind": "market_size",
+    "metric": "building_count",
+    "value": 17500,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 115,
+     "end": 159,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c5",
+    "page": 6,
+    "quote": "SOM $42M ARR",
+    "statement": "SOM is $42M ARR.",
+    "kind": "market_size",
+    "metric": "som",
+    "value": 42000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 160,
+     "end": 172,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c6",
+    "page": 6,
+    "quote": "8% of SAM by 2030",
+    "statement": "Target market share is 8% of SAM by 2030.",
+    "kind": "market_size",
+    "metric": "target_sam_share",
+    "value": 8,
+    "unit": "percent",
+    "period": "by 2030",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 173,
+     "end": 190,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c7",
+    "page": 6,
+    "quote": "1,900 operators × 6 buildings each × $30,000 =",
+    "statement": "There are 1,900 operators with 6 buildings each.",
+    "kind": "market_size",
+    "metric": "operator_count",
+    "value": 1900,
+    "unit": "count",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 219,
+     "end": 265,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c8",
+    "page": 6,
+    "quote": "$513M.",
+    "statement": "Cross-check market size from 3PLs alone is $513M.",
+    "kind": "market_size",
+    "metric": "cross_check_market_size",
+    "value": 513000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 266,
+     "end": 272,
+     "score": 1
+    }
+   },
+   {
+    "id": "p6-c9",
+    "page": 6,
+    "quote": "$30,000 is our blended list price per building",
+    "statement": "Blended list price per building per year is $30,000.",
+    "kind": "pricing",
+    "metric": "price_annual",
+    "value": 30000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 6,
+     "start": 273,
+     "end": 319,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c1",
+    "page": 7,
+    "quote": "Dock scheduling $1,900 per site per month",
+    "statement": "Dock scheduling list price is $1,900 per site per month.",
+    "kind": "pricing",
+    "metric": "price_monthly",
+    "value": 1900,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 49,
+     "end": 90,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c2",
+    "page": 7,
+    "quote": "Yard control add-on $900 per site per month",
+    "statement": "Yard control add-on list price is $900 per site per month.",
+    "kind": "pricing",
+    "metric": "price_monthly",
+    "value": 900,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 91,
+     "end": 134,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c3",
+    "page": 7,
+    "quote": "Freight audit add-on 0.4% of audited spend",
+    "statement": "Freight audit add-on is 0.4% of audited spend.",
+    "kind": "pricing",
+    "metric": "freight_audit_rate",
+    "value": 0.4,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 135,
+     "end": 177,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c4",
+    "page": 7,
+    "quote": "74%\nQ3 2026 gross margin, on recognised revenue of",
+    "statement": "Q3 2026 gross margin is 74%.",
+    "kind": "unit_economics",
+    "metric": "gross_margin",
+    "value": 74,
+    "unit": "percent",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 178,
+     "end": 228,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c5",
+    "page": 7,
+    "quote": "$498,000 and cost of revenue of $129,500.",
+    "statement": "Recognised revenue for Q3 2026 is $498,000.",
+    "kind": "revenue",
+    "metric": "revenue",
+    "value": 498000,
+    "unit": "usd",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 229,
+     "end": 270,
+     "score": 1
+    }
+   },
+   {
+    "id": "p7-c6",
+    "page": 7,
+    "quote": "$498,000 and cost of revenue of $129,500.",
+    "statement": "Cost of revenue for Q3 2026 is $129,500.",
+    "kind": "unit_economics",
+    "metric": "cost_of_revenue",
+    "value": 129500,
+    "unit": "usd",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 7,
+     "start": 229,
+     "end": 270,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c1",
+    "page": 8,
+    "quote": "In Q3 2026 we added 7 customers on $420,000 of sales and marketing spend, a blended CAC of",
+    "statement": "Added 7 customers in Q3 2026.",
+    "kind": "traction",
+    "metric": "customer_count_added",
+    "value": 7,
+    "unit": "count",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 112,
+     "end": 202,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c2",
+    "page": 8,
+    "quote": "In Q3 2026 we added 7 customers on $420,000 of sales and marketing spend, a blended CAC of",
+    "statement": "Sales and marketing spend in Q3 2026 was $420,000.",
+    "kind": "burn_runway",
+    "metric": "sales_marketing_spend",
+    "value": 420000,
+    "unit": "usd",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 112,
+     "end": 202,
+     "score": 1
+    }
+   },
+   {
+    "id": "p8-c3",
+    "page": 8,
+    "quote": "$42,000.",
+    "statement": "Blended CAC is $42,000.",
+    "kind": "unit_economics",
+    "metric": "cac",
+    "value": 42000,
+    "unit": "usd",
+    "period": "Q3 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 8,
+     "start": 203,
+     "end": 211,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c1",
+    "page": 9,
+    "quote": "Across our 38 customers at 30 September 2026:",
+    "statement": "The company has 38 customers at 30 September 2026.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 38,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 40,
+     "end": 85,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c2",
+    "page": 9,
+    "quote": "Average annual revenue per customer $72,000",
+    "statement": "The average annual revenue per customer is $72,000.",
+    "kind": "unit_economics",
+    "metric": "arpu_monthly",
+    "value": 72000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 86,
+     "end": 129,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c3",
+    "page": 9,
+    "quote": "Gross margin 74%",
+    "statement": "The gross margin is 74%.",
+    "kind": "unit_economics",
+    "metric": "gross_margin",
+    "value": 74,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 130,
+     "end": 146,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c4",
+    "page": 9,
+    "quote": "Customer life (modelled) 5 years",
+    "statement": "The modelled customer life is 5 years.",
+    "kind": "unit_economics",
+    "metric": "customer_life_years",
+    "value": 5,
+    "unit": "years",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 147,
+     "end": 179,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c5",
+    "page": 9,
+    "quote": "Lifetime gross profit $266,400",
+    "statement": "The lifetime gross profit is $266,400.",
+    "kind": "unit_economics",
+    "metric": "lifetime_gross_profit",
+    "value": 266400,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 180,
+     "end": 210,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c6",
+    "page": 9,
+    "quote": "Acquisition cost $42,000",
+    "statement": "The customer acquisition cost is $42,000.",
+    "kind": "unit_economics",
+    "metric": "cac",
+    "value": 42000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 211,
+     "end": 235,
+     "score": 1
+    }
+   },
+   {
+    "id": "p9-c7",
+    "page": 9,
+    "quote": "LTV / CAC 6.3×",
+    "statement": "The LTV to CAC ratio is 6.3x.",
+    "kind": "unit_economics",
+    "metric": "ltv_cac",
+    "value": 6.3,
+    "unit": "multiple",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 9,
+     "start": 236,
+     "end": 250,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c1",
+    "page": 10,
+    "quote": "Plan: from $2.6M to $75M in three years",
+    "statement": "The plan projects revenue from $2.6M to $75M in three years.",
+    "kind": "growth",
+    "metric": "forecast_revenue",
+    "value": 2600000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 0,
+     "end": 39,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c2",
+    "page": 10,
+    "quote": "Plan: from $2.6M to $75M in three years",
+    "statement": "The plan projects revenue from $2.6M to $75M in three years.",
+    "kind": "growth",
+    "metric": "forecast_revenue",
+    "value": 75000000,
+    "unit": "usd",
+    "period": "2029P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 0,
+     "end": 39,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c3",
+    "page": 10,
+    "quote": "Year-end ARR $2.6M $6.0M $18.0M $75.0M",
+    "statement": "The year-end ARR is forecasted to be $2.6M for 2026E.",
+    "kind": "growth",
+    "metric": "forecast_arr",
+    "value": 2600000,
+    "unit": "usd",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 119,
+     "end": 157,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c4",
+    "page": 10,
+    "quote": "Year-end ARR $2.6M $6.0M $18.0M $75.0M",
+    "statement": "The year-end ARR is forecasted to be $6.0M for 2027P.",
+    "kind": "growth",
+    "metric": "forecast_arr",
+    "value": 6000000,
+    "unit": "usd",
+    "period": "2027P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 119,
+     "end": 157,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c5",
+    "page": 10,
+    "quote": "Year-end ARR $2.6M $6.0M $18.0M $75.0M",
+    "statement": "The year-end ARR is forecasted to be $18.0M for 2028P.",
+    "kind": "growth",
+    "metric": "forecast_arr",
+    "value": 18000000,
+    "unit": "usd",
+    "period": "2028P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 119,
+     "end": 157,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c6",
+    "page": 10,
+    "quote": "Year-end ARR $2.6M $6.0M $18.0M $75.0M",
+    "statement": "The year-end ARR is forecasted to be $75.0M for 2029P.",
+    "kind": "growth",
+    "metric": "forecast_arr",
+    "value": 75000000,
+    "unit": "usd",
+    "period": "2029P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 119,
+     "end": 157,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c7",
+    "page": 10,
+    "quote": "Gross margin 74% 76% 78% 79%",
+    "statement": "The forecasted gross margin is 74% for 2026E.",
+    "kind": "growth",
+    "metric": "forecast_gross_margin",
+    "value": 74,
+    "unit": "percent",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 158,
+     "end": 186,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c8",
+    "page": 10,
+    "quote": "Gross margin 74% 76% 78% 79%",
+    "statement": "The forecasted gross margin is 76% for 2027P.",
+    "kind": "growth",
+    "metric": "forecast_gross_margin",
+    "value": 76,
+    "unit": "percent",
+    "period": "2027P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 158,
+     "end": 186,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c9",
+    "page": 10,
+    "quote": "Gross margin 74% 76% 78% 79%",
+    "statement": "The forecasted gross margin is 78% for 2028P.",
+    "kind": "growth",
+    "metric": "forecast_gross_margin",
+    "value": 78,
+    "unit": "percent",
+    "period": "2028P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 158,
+     "end": 186,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c10",
+    "page": 10,
+    "quote": "Gross margin 74% 76% 78% 79%",
+    "statement": "The forecasted gross margin is 79% for 2029P.",
+    "kind": "growth",
+    "metric": "forecast_gross_margin",
+    "value": 79,
+    "unit": "percent",
+    "period": "2029P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 158,
+     "end": 186,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c11",
+    "page": 10,
+    "quote": "Headcount 17 38 85 240",
+    "statement": "The forecasted headcount is 17 for 2026E.",
+    "kind": "team",
+    "metric": "forecast_headcount",
+    "value": 17,
+    "unit": "count",
+    "period": "2026E",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 187,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c12",
+    "page": 10,
+    "quote": "Headcount 17 38 85 240",
+    "statement": "The forecasted headcount is 38 for 2027P.",
+    "kind": "team",
+    "metric": "forecast_headcount",
+    "value": 38,
+    "unit": "count",
+    "period": "2027P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 187,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c13",
+    "page": 10,
+    "quote": "Headcount 17 38 85 240",
+    "statement": "The forecasted headcount is 85 for 2028P.",
+    "kind": "team",
+    "metric": "forecast_headcount",
+    "value": 85,
+    "unit": "count",
+    "period": "2028P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 187,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p10-c14",
+    "page": 10,
+    "quote": "Headcount 17 38 85 240",
+    "statement": "The forecasted headcount is 240 for 2029P.",
+    "kind": "team",
+    "metric": "forecast_headcount",
+    "value": 240,
+    "unit": "count",
+    "period": "2029P",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 10,
+     "start": 187,
+     "end": 209,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c1",
+    "page": 11,
+    "quote": "14 people on 30 September 2026.",
+    "statement": "There were 14 people on 30 September 2026.",
+    "kind": "team",
+    "metric": "headcount",
+    "value": 14,
+    "unit": "count",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 301,
+     "end": 332,
+     "score": 1
+    }
+   },
+   {
+    "id": "p11-c2",
+    "page": 11,
+    "quote": "66 sites live as of 15 November 2026.",
+    "statement": "There are 66 sites live as of 15 November 2026.",
+    "kind": "traction",
+    "metric": "customer_count",
+    "value": 66,
+    "unit": "count",
+    "period": "15 November 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 11,
+     "start": 345,
+     "end": 382,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c1",
+    "page": 12,
+    "quote": "The ask: $6M Series A",
+    "statement": "The funding ask is $6M for the Series A.",
+    "kind": "funding",
+    "metric": "raise_amount",
+    "value": 6000000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 0,
+     "end": 21,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c2",
+    "page": 12,
+    "quote": "Cash on hand at 30 September 2026 was $1.9M.",
+    "statement": "Cash on hand at 30 September 2026 was $1.9M.",
+    "kind": "burn_runway",
+    "metric": "cash",
+    "value": 1900000,
+    "unit": "usd",
+    "period": "30 September 2026",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 22,
+     "end": 66,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c3",
+    "page": 12,
+    "quote": "net burn of $310,000 a month",
+    "statement": "The net burn is $310,000 per month.",
+    "kind": "burn_runway",
+    "metric": "burn_monthly",
+    "value": 310000,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 72,
+     "end": 100,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c4",
+    "page": 12,
+    "quote": "about 6 months of runway.",
+    "statement": "There is about 6 months of runway.",
+    "kind": "burn_runway",
+    "metric": "runway_months",
+    "value": 6,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 110,
+     "end": 135,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c5",
+    "page": 12,
+    "quote": "Adding the $6M to that cash gives $7.9M.",
+    "statement": "Adding the $6M to existing cash gives $7.9M.",
+    "kind": "burn_runway",
+    "metric": "cash",
+    "value": 7900000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 136,
+     "end": 176,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c6",
+    "page": 12,
+    "quote": "planned burn of $450,000 a month",
+    "statement": "The planned monthly burn is $450,000.",
+    "kind": "burn_runway",
+    "metric": "target_burn_monthly",
+    "value": 450000,
+    "unit": "usd",
+    "period": "per month",
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 182,
+     "end": 214,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c7",
+    "page": 12,
+    "quote": "gives us 30 months of runway.",
+    "statement": "This gives us 30 months of runway.",
+    "kind": "burn_runway",
+    "metric": "runway_months",
+    "value": 30,
+    "unit": "months",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 221,
+     "end": 250,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c8",
+    "page": 12,
+    "quote": "Engineering $2.7M 45%",
+    "statement": "Engineering funding amount is $2.7M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 2700000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 277,
+     "end": 298,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c9",
+    "page": 12,
+    "quote": "Engineering $2.7M 45%",
+    "statement": "Engineering funding share is 45%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 45,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 277,
+     "end": 298,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c10",
+    "page": 12,
+    "quote": "Sales and marketing $2.1M 35%",
+    "statement": "Sales and marketing funding amount is $2.1M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 2100000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 299,
+     "end": 328,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c11",
+    "page": 12,
+    "quote": "Sales and marketing $2.1M 35%",
+    "statement": "Sales and marketing funding share is 35%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 35,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 299,
+     "end": 328,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c12",
+    "page": 12,
+    "quote": "G&A and reserve $1.2M 20%",
+    "statement": "G&A and reserve funding amount is $1.2M.",
+    "kind": "funding",
+    "metric": "use_of_funds_amount",
+    "value": 1200000,
+    "unit": "usd",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 329,
+     "end": 354,
+     "score": 1
+    }
+   },
+   {
+    "id": "p12-c13",
+    "page": 12,
+    "quote": "G&A and reserve $1.2M 20%",
+    "statement": "G&A and reserve funding share is 20%.",
+    "kind": "funding",
+    "metric": "use_of_funds_share",
+    "value": 20,
+    "unit": "percent",
+    "period": null,
+    "source": null,
+    "from": "text",
+    "verification": {
+     "status": "exact",
+     "page": 12,
+     "start": 329,
+     "end": 354,
+     "score": 1
+    }
+   }
+  ],
+  "rejected": [],
+  "passed": [
+   {
+    "result": {
+     "tool": "market_funnel",
+     "verdict": "consistent",
+     "working": [
+      "SOM ÷ SAM = $42M ÷ $525M = 8.0%"
+     ],
+     "result": {
+      "somShareOfSam": 0.08
+     },
+     "implied": [
+      {
+       "key": "som_share_of_sam",
+       "label": "Share of SAM the SOM implies",
+       "value": 0.08,
+       "unit": "ratio"
+      }
+     ],
+     "explanation": "TAM ≥ SAM ≥ SOM holds."
+    },
+    "claimIds": [
+     "p6-c3",
+     "p6-c5"
+    ],
+    "pages": [
+     6
+    ],
+    "category": "market_funnel"
+   },
+   {
+    "result": {
+     "tool": "share_sum",
+     "verdict": "consistent",
+     "working": [
+      "45.0% + 35.0% + 20.0% = 100.0%"
+     ],
+     "result": {
+      "sum": 1
+     },
+     "implied": [],
+     "explanation": "Use of funds sums to 100%.",
+     "gap": 0
+    },
+    "claimIds": [
+     "p12-c9",
+     "p12-c11",
+     "p12-c13"
+    ],
+    "pages": [
+     12
+    ],
+    "category": "share_sum",
+    "subject": "shares"
+   },
+   {
+    "result": {
+     "tool": "share_sum",
+     "verdict": "consistent",
+     "working": [
+      "45.0% + 35.0% + 20.0% = 100.0%"
+     ],
+     "result": {
+      "sum": 1
+     },
+     "implied": [],
+     "explanation": "Use-of-funds amounts against the $6M raise sums to 100%.",
+     "gap": 0
+    },
+    "claimIds": [
+     "p12-c1",
+     "p12-c8",
+     "p12-c10",
+     "p12-c12"
+    ],
+    "pages": [
+     12
+    ],
+    "category": "share_sum",
+    "subject": "amounts"
+   }
+  ],
+  "unreadPages": [],
+  "notChecked": [
+   "Stated more than once with different values: arr, runway_months, tam."
+  ],
+  "counts": {
+   "high": 4,
+   "medium": 0,
+   "low": 1
+  },
+  "clean": false
+ },
+ "trace": {
+  "status": "done",
+  "steps": {
+   "hidden_text": {
+    "status": "done",
+    "summary": "0 found"
+   },
+   "reader": {
+    "status": "done",
+    "summary": "91 claims"
+   },
+   "verify": {
+    "status": "done",
+    "summary": "91 kept · 0 visual · 0 rejected"
+   },
+   "rules": {
+    "status": "done",
+    "summary": "4 checks · 4 findings"
+   },
+   "auditor": {
+    "status": "done",
+    "summary": "9 tool calls · 1 findings"
+   },
+   "merge": {
+    "status": "done",
+    "summary": "5 findings"
+   },
+   "skeptic": {
+    "status": "done",
+    "summary": "off"
+   },
+   "report": {
+    "status": "done",
+    "summary": "4 high · 0 medium"
+   }
+  },
+  "calls": [
+   {
+    "id": 1,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614644,
+    "endedAt": 1798443614647,
+    "inputTokens": 1656,
+    "outputTokens": 3029,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"claims\": [\n    {\n      \"page\": 1,\n      \"quote\": \"Series A · Raising $6M · November 2026\",\n      \"statement\": \"The company is raising $6 million in a Series A round in November 2026.\",\n      \"kind\": \"funding\",\n      \"metric\": \"raise_amount\",\n      \"value\": 6000000,\n      \"unit\": \"usd\",\n      \"period\": \"November 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"A typical 40-door building books 55 truck appointments\",\n      \"statement\": \"A typical building has 40 doors.\",\n      \"kind\": \"other\",\n      \"metric\": \"door_count\",\n      \"value\": 40,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"A typical 40-door building books 55 truck appointments\",\n      \"statement\": \"A typical building books 55 truck appointments a day.\",\n      \"kind\": \"other\",\n      \"metric\": \"appointments_daily\",\n      \"value\": 55,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"drivers at our sites waited an average\\nof 2 h 24 min per visit\",\n      \"statement\": \"Drivers waited an average of 2 hours and 24 minutes per visit.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"average_wait_hours\",\n      \"value\": 2,\n      \"unit\": \"count\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 2,\n      \"quote\": \"Dock leads lose about 3 hours a shift to phone c… (6,855 more characters)"
+   },
+   {
+    "id": 2,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614644,
+    "endedAt": 1798443614647,
+    "inputTokens": 1856,
+    "outputTokens": 3497,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"claims\": [\n    {\n      \"page\": 5,\n      \"quote\": \"38 customers, 61 live sites\",\n      \"statement\": \"The company has 38 customers.\",\n      \"kind\": \"users\",\n      \"metric\": \"customer_count\",\n      \"value\": 38,\n      \"unit\": \"count\",\n      \"period\": \"30 September 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"38 customers, 61 live sites\",\n      \"statement\": \"The company has 61 live sites.\",\n      \"kind\": \"users\",\n      \"metric\": \"live_sites\",\n      \"value\": 61,\n      \"unit\": \"count\",\n      \"period\": \"30 September 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"That is an average contract of about $55,000 a year per customer.\",\n      \"statement\": \"The average contract is about $55,000 a year per customer.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"arpu_annual\",\n      \"value\": 55000,\n      \"unit\": \"usd\",\n      \"period\": \"30 September 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Third-party logistics 46%\",\n      \"statement\": \"Third-party logistics accounts for 46% of ARR share.\",\n      \"kind\": \"revenue\",\n      \"metric\": \"arr_share_3pl\",\n      \"value\": 46,\n      \"unit\": \"percent\",\n      \"period\": \"30 Sep 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 5,\n      \"quote\": \"Food and beverage 27%\",\n      \"statement\": \"Food and beverage accounts for 27% of ARR share.\",\n      \"kind\": \"revenue\",\n      \"m… (7,789 more characters)"
+   },
+   {
+    "id": 3,
+    "step": "reader",
+    "agent": "reader",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614645,
+    "endedAt": 1798443614647,
+    "inputTokens": 1831,
+    "outputTokens": 4380,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "{\n  \"claims\": [\n    {\n      \"page\": 9,\n      \"quote\": \"Across our 38 customers at 30 September 2026:\",\n      \"statement\": \"The company has 38 customers at 30 September 2026.\",\n      \"kind\": \"traction\",\n      \"metric\": \"customer_count\",\n      \"value\": 38,\n      \"unit\": \"count\",\n      \"period\": \"30 September 2026\",\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Average annual revenue per customer $72,000\",\n      \"statement\": \"The average annual revenue per customer is $72,000.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"arpu_monthly\",\n      \"value\": 72000,\n      \"unit\": \"usd\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Gross margin 74%\",\n      \"statement\": \"The gross margin is 74%.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"gross_margin\",\n      \"value\": 74,\n      \"unit\": \"percent\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Customer life (modelled) 5 years\",\n      \"statement\": \"The modelled customer life is 5 years.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"customer_life_years\",\n      \"value\": 5,\n      \"unit\": \"years\",\n      \"period\": null,\n      \"source\": null,\n      \"from\": \"text\"\n    },\n    {\n      \"page\": 9,\n      \"quote\": \"Lifetime gross profit $266,400\",\n      \"statement\": \"The lifetime gross profit is $266,400.\",\n      \"kind\": \"unit_economics\",\n      \"metric\": \"lifetime_gr… (9,983 more characters)"
+   },
+   {
+    "id": 4,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614657,
+    "endedAt": 1798443614658,
+    "inputTokens": 7774,
+    "outputTokens": 174,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "bottom_up_market({\"customers\":17500,\"perYear\":1,\"claimedMarket\":525000000,\"price\":30000})\nbottom_up_market({\"claimedMarket\":1440000000,\"customers\":48000,\"perYear\":1,\"price\":30000})\nbottom_up_market({\"price\":30000,\"perYear\":1,\"customers\":11400,\"claimedMarket\":513000000})\nrunway({\"monthlyNetBurn\":310000,\"cash\":1900000,\"claimedMonths\":6})"
+   },
+   {
+    "id": 5,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614658,
+    "endedAt": 1798443614659,
+    "inputTokens": 8396,
+    "outputTokens": 110,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "runway({\"cash\":7900000,\"claimedMonths\":30,\"monthlyNetBurn\":450000})\nunit_economics({\"grossMargin\":0.74,\"claimedLtvCac\":6.3,\"revenueAnnual\":72000,\"churnMonthly\":null,\"claimedPaybackMonths\":null,\"claimedLtv\":null,\"churnAnnual\":null,\"arpuMonthly\":null,\"cac\":42000})"
+   },
+   {
+    "id": 6,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614660,
+    "endedAt": 1798443614661,
+    "inputTokens": 8693,
+    "outputTokens": 42,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "growth_rate({\"start\":2600000,\"periods\":3,\"periodUnit\":\"year\",\"end\":75000000})"
+   },
+   {
+    "id": 7,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614661,
+    "endedAt": 1798443614662,
+    "inputTokens": 8874,
+    "outputTokens": 67,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "unit_economics({\"cac\":42000,\"churnMonthly\":null,\"arpuMonthly\":null,\"grossMargin\":null,\"claimedLtv\":null,\"churnAnnual\":null,\"revenueAnnual\":null,\"claimedLtvCac\":6.3,\"claimedPaybackMonths\":null})"
+   },
+   {
+    "id": 8,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614662,
+    "endedAt": 1798443614663,
+    "inputTokens": 8995,
+    "outputTokens": 41,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "growth_rate({\"end\":2100000,\"periodUnit\":\"month\",\"start\":1100000,\"periods\":3})"
+   },
+   {
+    "id": 9,
+    "step": "auditor",
+    "agent": "auditor",
+    "model": "gemini-3.5-flash-lite",
+    "startedAt": 1798443614663,
+    "endedAt": 1798443614664,
+    "inputTokens": 7763,
+    "outputTokens": 115,
+    "retries": [],
+    "cached": false,
+    "status": "ok",
+    "returned": "submit_findings({\"findings\":[{\"verdict\":\"inconsistent\",\"title\":\"Post-raise runway arithmetic is incorrect\",\"tool_call_id\":4,\"explanation\":\"With $7.9M cash and $450k monthly burn, runway is 17.6 months, not 30 months.\",\"category\":\"runway\",\"claim_ids\":[\"p12-c5\",\"p12-c6\",\"p12-c7\"]}]})"
+   }
+  ],
+  "totals": {
+   "calls": 9,
+   "inputTokens": 55838,
+   "outputTokens": 11455,
+   "retries": 0,
+   "ms": 21
+  }
+ },
+ "opts": {
+  "asOfYear": 2026,
+  "skeptic": false
+ },
+ "engine": "firebase",
+ "model": "gemini-3.5-flash-lite",
+ "pipelineVersion": "0.4.2",
+ "replayed": true,
+ "liveCallsThisSession": 0
+}
