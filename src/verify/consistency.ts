@@ -25,7 +25,6 @@ const ALIASES: Record<string, string> = {
   monthly_churn: 'churn_monthly',
   churn: 'churn_monthly',
   customers: 'customer_count',
-  paying_customers: 'customer_count',
   raise: 'raise_amount',
   round_size: 'raise_amount',
 };
@@ -60,6 +59,8 @@ export function claimMetric(c: Pick<VerifiedClaim, 'metric' | 'quote' | 'period'
   const k = canonicalMetric(c.metric);
   if (/arpu/.test(k) && PER_UNIT.test(`${c.quote} ${c.period ?? ''}`)) return 'unit_price';
   if (/churn/.test(k) && /\b(?:renewal|retention|retained)\b/i.test(c.quote) && !/churn/i.test(c.quote)) return 'retention_rate';
+  // Paying customers are not all customers: "1,200 users, free and paid" and "300 paying customers" are both right.
+  if (k === 'customer_count' && /\b(?:paying|paid)\b/i.test(c.quote) && !/\b(?:free|unpaid)\b/i.test(c.quote)) return 'paying_customers';
   return k;
 }
 
@@ -88,6 +89,33 @@ function samePeriod(a: Period | null, b: Period | null): boolean {
 }
 
 const periodWords = (c: VerifiedClaim) => (c.period ?? '').trim().toLowerCase();
+
+/** The Reader files several percentages under "gross margin"; the slide's words say which one each is. */
+function marginKind(c: VerifiedClaim): string {
+  const t = `${c.quote} ${c.statement}`.toLowerCase();
+  if (/\bof (?:gmv|gross (?:merchandise|booking)|bookings|transaction)|\btake[- ]rate\b/.test(t)) return 'share_of_volume';
+  return /\b(contribution|gross|net|operating|ebitda)\s+(?:profit\s+)?margin/.exec(t)?.[1] ?? 'unnamed';
+}
+
+/** What a use-of-funds line is for: its words without the figures. */
+const lineWords = (c: VerifiedClaim) => new Set(c.quote.toLowerCase().match(/[a-z]{2,}/g) ?? []);
+function sameLine(a: VerifiedClaim, b: VerifiedClaim): boolean {
+  const [x, y] = [lineWords(a), lineWords(b)];
+  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+  return small.size > 0 && [...small].every((w) => big.has(w));
+}
+
+/** Two figures of different things, although the Reader gave them one key. */
+function notComparable(a: { c: VerifiedClaim; t: TypedValue }, b: { c: VerifiedClaim; t: TypedValue }, metric: string): boolean {
+  if (/margin/.test(metric)) {
+    const [x, y] = [marginKind(a.c), marginKind(b.c)];
+    if (x === 'share_of_volume' || y === 'share_of_volume' ? x !== y : x !== 'unnamed' && y !== 'unnamed' && x !== y) return true;
+  }
+  if (/use_of_funds/.test(metric)) return !sameLine(a.c, b.c);
+  // A quarter's revenue is not a year's.
+  if (/revenue|gmv|bookings|sales/.test(metric) && !a.t.runRate && !b.t.runRate && a.t.cadence && b.t.cadence && a.t.cadence !== b.t.cadence) return true;
+  return false;
+}
 
 function agrees(a: TypedValue, b: TypedValue): boolean {
   const inRange = (x: TypedValue, y: number) => x.range && y >= x.range.low * (1 - CONSISTENCY_BAND) && y <= x.range.high * (1 + CONSISTENCY_BAND);
@@ -122,6 +150,8 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
       if (isNotActual(a.c) !== isNotActual(b.c)) continue; // an actual figure against a target or benchmark
       if (a.c.verification.page === b.c.verification.page) continue; // one slide repeating itself is a layout matter
       if (!samePeriod(a.t.period, b.t.period)) continue;
+      if (notComparable(a, b, a.metric)) continue;
+      if (a.t.historic || b.t.historic) continue;
       // Two targets or benchmarks are the same statement only when the slides give them the same period in the same words.
       if (isNotActual(a.c) && periodWords(a.c) !== periodWords(b.c)) continue;
       if (agrees(a.t, b.t) || sameOnceAnnualised(a.t, b.t)) continue;

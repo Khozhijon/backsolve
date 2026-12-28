@@ -33,13 +33,17 @@ export interface AnswerFigure {
   material: boolean;
 }
 
-function sameSort(a: SpanKind, b: SpanKind): boolean {
-  if (a === b) return true;
-  // People drop the currency sign when they talk.
-  const loose = (k: SpanKind) => k === 'count' || k === 'currency';
-  if (loose(a) && loose(b)) return true;
-  return (a === 'multiple' && b === 'count') || (a === 'count' && b === 'multiple');
+/** Whether a figure as said can be the figure as known. One way only for money. */
+function sameSort(said: SpanKind, known: SpanKind): boolean {
+  if (said === known) return true;
+  // People drop the currency sign when they talk. A count on a slide is no backing for a sum of money:
+  // "214,000 restaurants" does not put "$214K" on the slide.
+  if (said === 'count' && known === 'currency') return true;
+  return (said === 'multiple' && known === 'count') || (said === 'count' && known === 'multiple');
 }
+
+/** A unit after a number that makes even a small one a figure. */
+const MEASURED = /^\s*(?:[a-z-]+\s+){0,2}?(?:months?|years?|weeks?|customers?|clients?|users?|restaurants?|contracts?|pilots?|lois?|sites?|locations?|stores?|farms?|clinics?|schools?|dealers?|employees|people|engineers|cities|metros|states|countries)\b/i;
 
 /** "slide 4", "slides 3 and 6", "p. 10" are places, not figures. */
 function withoutSlideRefs(text: string): string {
@@ -85,6 +89,7 @@ const matches = (s: Pick<NumberSpan, 'value' | 'kind'>, known: Known[]) => known
 export function checkAnswerFigures(answer: string, deck: Known[], computed: Known[], findingPages: number[]): AnswerFigure[] {
   const seen = new Set<string>();
   const out: AnswerFigure[] = [];
+  const said = withoutSlideRefs(answer);
   for (const s of figuresIn(answer)) {
     const key = `${s.kind}:${s.value}`;
     if (seen.has(key)) continue;
@@ -92,11 +97,12 @@ export function checkAnswerFigures(answer: string, deck: Known[], computed: Know
     const printed = matches(s, deck);
     const pages = [...new Set(printed.map((k) => k.page!))].sort((a, b) => a - b);
     const status = printed.length > 0 ? 'on_slides' : matches(s, computed).length > 0 ? 'computed' : 'new';
-    const material = s.kind !== 'count' || Math.abs(s.value) >= 100;
+    // "90 signed customers" and "18 months" are claims about the business; "2 reasons" is language.
+    const material = s.kind !== 'count' || Math.abs(s.value) >= 100 || MEASURED.test(said.slice(s.end));
     const figure: AnswerFigure = { raw: s.raw, value: s.value, status, pages, material };
     if (status === 'new' && s.value > 0) {
       const near = deck
-        .filter((k) => k.page !== undefined && findingPages.includes(k.page) && sameSort(s.kind, k.kind) && k.value > 0)
+        .filter((k) => k.page !== undefined && findingPages.includes(k.page) && (sameSort(s.kind, k.kind) || sameSort(k.kind, s.kind)) && k.value > 0)
         .map((k) => ({ k, off: Math.abs(Math.log(k.value / s.value)) }))
         .filter((x) => x.off <= Math.log(3))
         .sort((a, b) => a.off - b.off)[0];

@@ -98,7 +98,8 @@ export function hiddenTextFindings(deck: Deck): Finding[] {
     severity: h.severity,
     origin: 'hidden_text' as const,
     verdict: 'flag' as const,
-    title: h.reasons.includes('instruction') ? 'Hidden text aimed at AI' : 'Hidden text',
+    // Visible text is not called hidden.
+    title: h.reasons.includes('instruction') ? (h.severity === 'high' ? 'Hidden text aimed at AI' : 'Text addressed to AI tools') : 'Hidden text',
     explanation:
       `Text on p.${h.page} ${h.reasons.includes('tiny') ? `is ${h.minFontSize.toFixed(1)} pt (unreadable to people)` : ''}` +
       `${h.reasons.includes('off_page') ? ' sits outside the slide' : ''}` +
@@ -156,7 +157,8 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       label: 'Code checks',
       dependsOn: ['verify'],
       run: async (ctx, api) => {
-        ctx.rules = runRules(ctx.claims, { pages: ctx.deck.pages, ...(ctx.opts.asOfYear !== undefined ? { asOfYear: ctx.opts.asOfYear } : {}) });
+        // Code reads the slides as a person sees them: hidden text must not source a figure or complete a sum.
+        ctx.rules = runRules(ctx.claims, { pages: ctx.deck.pages.map(visibleView), ...(ctx.opts.asOfYear !== undefined ? { asOfYear: ctx.opts.asOfYear } : {}) });
         // Code-proven findings appear in the run view before the Auditor finishes.
         for (const f of capVisual(ctx.rules.findings, ctx.claims)) api.partial({ kind: 'finding', finding: f });
         return `${ctx.rules.runs.length} checks · ${ctx.rules.findings.length} findings`;
@@ -189,7 +191,7 @@ export function pipelineSteps(): StepDef<PipelineContext>[] {
       dependsOn: ['merge'],
       run: async (ctx, api) => {
         if (ctx.opts.skeptic === false) return 'off';
-        ctx.skeptic = await runSkeptic(ctx.findings, ctx.claims, ctx.deck.pages, api);
+        ctx.skeptic = await runSkeptic(ctx.findings, ctx.claims, ctx.deck.pages.map(visibleView), api);
         if (ctx.skeptic.skipped) return 'nothing to ask';
         const down = ctx.skeptic.challenges.length;
         return `${ctx.skeptic.questions.length} questions${down ? ` · ${down} finding${down > 1 ? 's' : ''} argued down` : ''}`;
@@ -214,6 +216,7 @@ function buildReport(ctx: PipelineContext): Report {
   else if (!ctx.reader) notChecked.push('The slides could not be read (Reader failed); only the hidden-text check ran.');
   if (ctx.reader?.unreadPages.length) notChecked.push(`Slides ${ctx.reader.unreadPages.join(', ')} could not be read.`);
   if (ctx.reader && !ctx.auditor && ctx.opts.auditor !== false) notChecked.push('The Auditor did not finish; only code checks ran.');
+  if (ctx.opts.skeptic !== false && ctx.reader && ctx.findings.length > 0 && !ctx.skeptic) notChecked.push('The Skeptic step failed: no finding was challenged and no investor questions were written.');
   if (ctx.rules?.ambiguous.length) notChecked.push(`Stated more than once with different values: ${ctx.rules.ambiguous.join(', ')}.`);
   const kept = ctx.claims.filter((c) => c.verification.status !== 'rejected').length;
   const rejectedCount = ctx.claims.length - kept;

@@ -8,7 +8,7 @@
 
 ![A Backsolve report: the verdict, the list of problems, and one problem with its slide, a close-up of the numbers, what the deck's own math gives and the question an investor will ask](docs/images/report.png)
 
-> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.0 adds fixes found on the sample decks and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
+> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.2 adds later fixes (from the sample decks and from reviews) and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
 
 > **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. Each rehearsal answer you type is 1 to 4 more requests. The three sample decks, the Platewren second draft and the suggested rehearsal answers replay recordings of real model answers, so they use no quota and make no live call.
 
@@ -43,7 +43,7 @@ Browser (static site)
  │                question; code checks your figures first and may overrule its verdict
  └─ Memory        code: which earlier audit this deck is, and what became of each problem (browser only)
           │
-          ▼  Firebase AI Logic (App Check in monitoring mode)  →  Gemini
+          ▼  Firebase AI Logic (App Check is not set up yet)  →  Gemini
 ```
 
 The orchestrator (`src/orchestrator/`) runs these steps as a graph. Hidden text and the Reader start in parallel. It also handles:
@@ -77,9 +77,9 @@ Diagram, data contracts and security: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 
 ## How it differs from other deck checkers
 
-Checking the numbers in a deck is not new. [Macabacus Deck Check AIR](https://macabacus.com/features/deckcheck-air) and [UpSlide AI Consistency Check](https://upslide.com/features/ai-powerpoint-consistency-check/) look for miscalculations and inconsistencies across slides; as their own pages describe them (read 7 Dec 2026, we have not tried either), they are add-ins for finance teams working in PowerPoint. Backsolve is aimed at a different person and moment: a founder, before sending the deck.
+Checking the numbers in a deck is not new. [Macabacus Deck Check AIR](https://macabacus.com/features/deckcheck-air) and [UpSlide AI Consistency Check](https://upslide.com/features/ai-powerpoint-consistency-check/) look for miscalculations and inconsistencies across slides; as their own pages describe them (Macabacus read 7 Dec 2026, UpSlide 27 Dec 2026; we have not tried either), both are built for finance teams working in PowerPoint; UpSlide's page says its Consistency Check also runs directly on PDF files. Backsolve is aimed at a different person and moment: a founder, before sending the deck.
 
-- A PDF in the browser: no add-in, no account, no IT rollout.
+- A web page a founder can open with a PDF: no add-in, no account, no IT rollout.
 - Startup math (LTV and CAC, runway, bottom-up market, growth claims), recomputed by code, with what the deck's own numbers imply.
 - It does not stop at the list: it asks the investor's question and pushes back on your answer.
 
@@ -101,7 +101,7 @@ Because of the free-tier limit, each deck was run live **once**, and every model
 
 ### Held-out results
 
-These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0 and 0.4.0 (which also lets the Skeptic argue down model-judged findings); the held-out set was not opened or run again for them, so neither has a held-out figure (decision 14).
+These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0, 0.4.0 (which also lets the Skeptic argue down model-judged findings) and 0.4.1; the held-out set was not opened or run again for them, so none of them has a held-out figure (decisions 14 and 18).
 
 Run once on **4 Dec 2026** (03:18 to 03:23 ET), at commit `167d706`, pipeline **0.2.5**, model **`gemini-3.5-flash-lite`**. This is a **lite** model. All three decks went through in one pass: 23 live calls, no retries, no fallback. Nothing was tuned after seeing them.
 
@@ -133,7 +133,7 @@ Counts and ids, as the script prints them: [eval/results/heldout/run1-score.json
 ```bash
 npm ci
 npm run dev        # http://localhost:5173/backsolve/
-npm run ci         # typecheck + lint + 240+ tests
+npm run ci         # typecheck + lint + 290+ tests
 npm run build
 ```
 
@@ -146,6 +146,8 @@ The sample decks in `fixtures/decks/` are fictional, with answer keys. Rebuild t
 ## Privacy
 
 The PDF is read in your browser. Only slide text and the images of image-only slides are sent to Gemini through Firebase AI Logic, plus, when you rehearse, your typed answer. On the free tier Google may use inputs to improve its products, so do not upload confidential decks; use the samples. We run no server and keep nothing of yours on one. Your slide text does go to Google (Gemini, through Firebase), and Google's own terms apply to it; this entry gives no confidentiality promise, so do not upload decks under NDA. Reports, rehearsal answers and set-aside notes are kept only in your own browser.
+
+The site has a [privacy page](public/privacy.html). Before a deck of your own can be uploaded, you are asked to confirm that you are 18 or over and outside the EEA, Switzerland and the UK (Google's free tier may not be offered there), that the deck holds no confidential or personal information and that you may share it. The samples need no confirmation. The licences of the software in the built site ship with it as `third-party-licences.txt`.
 
 ## Credits
 

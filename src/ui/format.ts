@@ -1,4 +1,4 @@
-import type { Implied } from '../tools/calculators';
+import type { Implied, Needed, NeededOption } from '../tools/calculators';
 
 /** $1.2M, $142K, $1,150 (two significant decimals at most). */
 export function fmtMoney(v: number): string {
@@ -29,6 +29,19 @@ export function fmtImplied(i: Pick<Implied, 'unit'>, v: number): string {
     case 'count':
       return Math.round(v).toLocaleString('en-US');
   }
+}
+
+/** A figure in a "what would have to be true" line: prices under $100 keep their cents, small rates two decimals. */
+export function fmtNeeded(o: Pick<NeededOption, 'unit'>, v: number): string {
+  if (o.unit === 'money' && Math.abs(v) < 100 && !Number.isInteger(v)) return `$${v.toFixed(2)}`;
+  if (o.unit === 'ratio' && v < 0.1) return `${String(Number((v * 100).toFixed(2)))}%`;
+  return fmtImplied({ unit: o.unit === 'amount' ? 'count' : o.unit }, v);
+}
+
+/** One whole sentence, for the Markdown report. It says what would be needed, never what to change. */
+export function neededText(n: Needed): string {
+  const options = n.options.map((o) => `${o.lead ?? ''}${fmtNeeded(o, o.value)}${o.tail ?? ''} (the deck says ${fmtNeeded(o, o.stated)})`);
+  return `For ${n.claim} to hold, it would take ${options.join(', or ')}.`;
 }
 
 export function fmtPages(pages: number[]): string {

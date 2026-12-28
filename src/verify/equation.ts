@@ -65,9 +65,12 @@ export function writtenEquationsOnPage(pageText: string): string[] {
 
 /** A written chain with a share or three or more factors: "3,200 farms × 18% × $4,900 = $4.1M". */
 export interface WrittenChain {
-  factors: Array<{ value: number; kind: 'currency' | 'percent' | 'count' }>;
+  /** `noun` marks a count of things ("12 metros"), as opposed to a bare 12 or "12 months". */
+  factors: Array<{ value: number; kind: 'currency' | 'percent' | 'count'; noun?: boolean }>;
   claimed: number;
   monthly: boolean;
+  /** The words of the sum without its figures, which name it when a deck has more than one. */
+  words: string;
 }
 
 /**
@@ -90,13 +93,15 @@ export function parseWrittenChain(equation: string): WrittenChain | null {
     const spans = spotNumbers(0, part.replace(/\s+/g, ' '));
     const [only] = spans;
     if (spans.length !== 1 || !only || (only.kind !== 'currency' && only.kind !== 'percent' && only.kind !== 'count') || only.rangeWith !== undefined) return null;
-    factors.push({ value: only.value, kind: only.kind });
+    const after = part.replace(/\s+/g, ' ').split(only.raw)[1] ?? '';
+    factors.push({ value: only.value, kind: only.kind, ...(only.value === 12 && /^\s*(?!months?\b|mos?\b)[a-z]{3,}/i.test(after) ? { noun: true } : {}) });
   }
   const money = factors.filter((f) => f.kind === 'currency').length;
   if (money > 1 || !(factors.length >= 3 || (factors.length === 2 && factors.some((f) => f.kind === 'percent')))) return null;
   const result = spotNumbers(0, text.slice(equals + 1))[0];
   if (!result || result.kind !== (money ? 'currency' : 'count')) return null;
-  return { factors, claimed: result.value, monthly: /\/\s?mo\b|month/i.test(text) };
+  const words = (parts.join(' ').toLowerCase().match(/[a-z]{3,}/g) ?? []).filter((w) => !/^(?:months?|years?)$/.test(w)).slice(0, 6).join(' ');
+  return { factors, claimed: result.value, monthly: /\/\s?mo\b|month/i.test(text), words };
 }
 
 /** Every chain a slide writes out, once per result: the reading with the most factors. */

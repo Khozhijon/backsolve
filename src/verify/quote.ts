@@ -51,8 +51,12 @@ export function locateQuote(page: PageText, quote: string): Located | null {
   const q = normalize(quote);
   if (q.length === 0) return null;
   const { text, map } = normalizeWithMap(page.text);
-  const at = text.indexOf(q);
-  if (at >= 0) return { status: 'exact', start: map[at]!, end: map[at + q.length - 1]! + 1, score: 1 };
+  for (let at = text.indexOf(q); at >= 0; at = text.indexOf(q, at + 1)) {
+    // A footnote mark ("214,000¹") folds to a digit but is not part of the number.
+    const next = map[at + q.length];
+    const footnote = next !== undefined && /[\u00b9\u00b2\u00b3\u2070-\u2079]/.test(page.text[next]!);
+    if (standsAlone(text, at, footnote ? { end: text.length } : { end: at + q.length }, q)) return { status: 'exact', start: map[at]!, end: map[at + q.length - 1]! + 1, score: 1 };
+  }
 
   const qTokens = tokenize(quote).map((t) => t.t);
   if (qTokens.length < FUZZY_MIN_TOKENS) return null;
@@ -63,9 +67,10 @@ export function locateQuote(page: PageText, quote: string): Located | null {
     for (let i = 0; i + len <= pTokens.length; i++) {
       const window = pTokens.slice(i, i + len);
       const wTokens = window.map((w) => w.t);
-      const score = overlap(qTokens, wTokens);
+      const score = inOrder(qTokens, wTokens) / qTokens.length;
       if (score < FUZZY_MIN_OVERLAP || (best && score <= best.score)) continue;
-      if (overlap(qNumbers, wTokens) === 1) {
+      // Every number in the order quoted, no key term swapped, and no "not" left out.
+      if (inOrder(qNumbers, wTokens) === qNumbers.length && keepsMeaning(qTokens, wTokens, pTokens.slice(Math.max(0, i - 2), i).map((w) => w.t))) {
         best = { status: 'fuzzy', start: window[0]!.start, end: window[len - 1]!.end, score };
       }
     }
@@ -108,20 +113,40 @@ export function locateTableCell(page: PageText, quote: string, period: string | 
   return null;
 }
 
-/** Share of `quote` tokens found in `window` (multiset, order-insensitive). */
-function overlap(quote: string[], window: string[]): number {
-  if (quote.length === 0) return 1;
-  const pool = new Map<string, number>();
-  for (const w of window) pool.set(w, (pool.get(w) ?? 0) + 1);
-  let hit = 0;
+/** True when a match is not cut out of a longer number or word ("4%" in "14%") and not negated just before. */
+function standsAlone(text: string, at: number, span: { end: number }, q: string): boolean {
+  const before = text.slice(0, at);
+  const after = text.slice(span.end);
+  if (/^[a-z0-9$€£]/.test(q) && /[a-z0-9]$/.test(before)) return false;
+  if (/^\d/.test(q) && /\d[.,]$/.test(before)) return false;
+  if (/[a-z0-9]$/.test(q) && /^[a-z0-9]/.test(after)) return false;
+  if (/\d$/.test(q) && /^[.,]\d/.test(after)) return false;
+  return !/\b(?:not|never)(?: yet)? $/.test(before);
+}
+
+/** How many of `quote`'s tokens appear in `window` in the same order (longest common subsequence). */
+function inOrder(quote: string[], window: string[]): number {
+  const row = new Array<number>(window.length + 1).fill(0);
   for (const q of quote) {
-    const n = pool.get(q) ?? 0;
-    if (n > 0) {
-      hit++;
-      pool.set(q, n - 1);
+    let diagonal = 0;
+    for (let j = 1; j <= window.length; j++) {
+      const above = row[j]!;
+      row[j] = q === window[j - 1] ? diagonal + 1 : Math.max(above, row[j - 1]!);
+      diagonal = above;
     }
   }
-  return hit / quote.length;
+  return row[window.length]!;
+}
+
+const NEGATIONS = new Set(['not', 'no', 'never', 'without', 'cannot', 'isn', 'aren', 'wasn', 'don', 'doesn', 'didn', 'won']);
+/** Words that change which figure is meant: a near match must not lose one. */
+const KEY_TERMS = new Set(['tam', 'sam', 'som', 'arr', 'mrr', 'ltv', 'cac', 'arpu', 'acv', 'gmv', 'gross', 'net', 'monthly', 'quarterly', 'annual', 'annually', 'yearly', 'paying']);
+
+function keepsMeaning(quote: string[], window: string[], justBefore: string[]): boolean {
+  const said = new Set(quote);
+  if ([...window, ...justBefore].some((t) => NEGATIONS.has(t) && !said.has(t))) return false;
+  const there = new Set(window);
+  return quote.every((t) => !KEY_TERMS.has(t) || there.has(t));
 }
 
 export function valuesClose(a: number, b: number, tol = VALUE_REL_TOLERANCE): boolean {

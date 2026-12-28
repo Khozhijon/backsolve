@@ -1,6 +1,7 @@
 import type { VerifiedClaim } from '../schema/claim';
 import type { Finding, FindingCategory, FindingOrigin, Severity } from '../schema/finding';
 import type { Verdict } from '../tools/calculators';
+import { settleNeeded } from './needed';
 
 /**
  * Severity rules (precision over recall). A judge or founder should be able
@@ -38,7 +39,7 @@ export function assignSeverity(args: {
  */
 export function capVisual(findings: Finding[], claims: VerifiedClaim[]): Finding[] {
   const visual = new Set(claims.filter((c) => c.verification.status === 'visual').map((c) => c.id));
-  return findings.map((f) => (f.claimIds.some((id) => visual.has(id)) ? { ...f, severity: f.severity === 'high' ? 'medium' : f.severity, grounded: false } : f));
+  return findings.map((f) => settleNeeded(f.claimIds.some((id) => visual.has(id)) ? { ...f, severity: f.severity === 'high' ? 'medium' : f.severity, grounded: false } : f, claims));
 }
 
 export const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2 };

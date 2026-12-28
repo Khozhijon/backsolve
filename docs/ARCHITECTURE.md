@@ -81,10 +81,10 @@ The free Gemini tier allows about 20 requests a day per model and 5 a minute, fo
 
 - Deck text is untrusted input: it is passed as delimited data, and an instruction inside a deck is itself a finding.
 - The model never does arithmetic and cannot raise a finding's severity.
-- The web config in the bundle is public by design (it identifies the project). Access control is Firebase App Check:
-  currently in monitoring mode; enforcing it needs a reCAPTCHA Enterprise key, which this project does not have yet.
+- The web config in the bundle is public by design (it identifies the project). Access control would be Firebase App Check:
+  it is not set up, because it needs a reCAPTCHA Enterprise key, which this project does not have; no App Check token is sent.
 - No server of ours receives or stores the deck. Slide text and images of image-only slides go to Gemini; on the free
-  tier Google may use them to improve its products. Hidden text is found by font size, position and instruction wording; text coloured like its background is not detected. Reports are cached only in the visitor's browser (IndexedDB), and rehearsal answers and notes in its local storage.
+  tier Google may use them to improve its products. Hidden text is found by font size, position and instruction wording; text coloured like its background is not detected. Reports are cached only in the visitor's browser (IndexedDB), and rehearsal answers and notes in its local storage. A live upload is asked for only after the visitor confirms age, location and the deck's contents; `public/privacy.html` says what is sent.
 
 ## Failure handling and tests
 

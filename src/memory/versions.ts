@@ -11,9 +11,28 @@ import { valuesClose } from '../verify/quote';
 export const SAME_DECK_OVERLAP = 0.5;
 export const SAME_DECK_MIN_FIGURES = 5;
 
-/** Stable name of a problem: what is wrong, not which run or which id. Slide numbers move between versions. */
-export function fingerprint(f: Pick<Finding, 'category' | 'title'>): string {
-  return `${f.category}|${f.title.toLowerCase().replace(/\bslides? [\d and,]+/g, 'slides').trim()}`;
+/**
+ * Stable name of a problem: what is wrong, not which run or which id. Slide numbers move between versions.
+ * The subject tells two problems of one kind apart; the Auditor words its titles afresh each run, so there the
+ * subject replaces the title.
+ */
+export function fingerprint(f: Pick<Finding, 'category' | 'title' | 'subject'> & { origin?: Finding['origin'] }): string {
+  const title = f.title.toLowerCase().replace(/\bslides? [\d and,]+/g, 'slides').trim();
+  if (!f.subject) return `${f.category}|${title}`;
+  return f.origin === 'auditor' ? `${f.category}|${f.subject}` : `${f.category}|${title}|${f.subject}`;
+}
+
+/** One key per finding of a report, for notes and set-asides: two that would share a fingerprint are numbered. */
+export function problemKeys(findings: readonly Finding[]): Map<string, string> {
+  const seen = new Map<string, number>();
+  const keys = new Map<string, string>();
+  for (const f of [...findings].sort((a, b) => (a.pages[0] ?? 0) - (b.pages[0] ?? 0))) {
+    const base = fingerprint(f);
+    const n = (seen.get(base) ?? 0) + 1;
+    seen.set(base, n);
+    keys.set(f.id, n === 1 ? base : `${base}#${n}`);
+  }
+  return keys;
 }
 
 function figures(report: Report): number[] {

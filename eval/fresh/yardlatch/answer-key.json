@@ -1,0 +1,201 @@
+{
+  "deck": "yardlatch",
+  "company": "Yardlatch",
+  "sector": "Construction-site equipment rental software",
+  "pages": 11,
+  "planted": [
+    {
+      "id": "yardlatch-P1",
+      "category": "cross_slide_conflict",
+      "pages": [
+        4,
+        7
+      ],
+      "quotes": [
+        "84 rental companies and 212 branches were live on 30 September 2026.",
+        "On average, each customer runs 3.4 branches on Yardlatch."
+      ],
+      "what_is_wrong": "212 / 84 = 2.5 branches per customer, not 3.4 (3.4 x 84 = 286 branches, and 286 x $15,000 = $4.3M, not $3.19M ARR).",
+      "expected_severity": "medium",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "yardlatch-P2",
+      "category": "cross_slide_conflict",
+      "pages": [
+        4,
+        5
+      ],
+      "quotes": [
+        "Net revenue retention of 118% over the last twelve months.",
+        "The 49 customers we had in September 2025 paid us $1.45M of ARR then. Today the same group pays $1.57M, after counting those who left."
+      ],
+      "what_is_wrong": "Net revenue retention from the cohort is 1.57 / 1.45 = 108%, not 118%.",
+      "expected_severity": "high",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "yardlatch-P3",
+      "category": "unit_economics",
+      "pages": [
+        8
+      ],
+      "quotes": [
+        "$18,500",
+        "$3,170",
+        "80%",
+        "4 months"
+      ],
+      "what_is_wrong": "Payback = 18,500 / (3,170 x 80%) = 7.3 months, not 4 (4 months would recover only about $10,100 of gross profit).",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    }
+  ],
+  "clean": [
+    {
+      "id": "yardlatch-C1",
+      "pages": [
+        2
+      ],
+      "quotes": [
+        "41 of the 63 yard managers we interviewed had double-booked a machine in the previous month: 65%."
+      ],
+      "why_it_is_right": "41 / 63 = 65.1%."
+    },
+    {
+      "id": "yardlatch-C2",
+      "pages": [
+        4
+      ],
+      "quotes": [
+        "ARR grew 2.2× in twelve months"
+      ],
+      "why_it_is_right": "3.19 / 1.45 = 2.2."
+    },
+    {
+      "id": "yardlatch-C3",
+      "pages": [
+        5
+      ],
+      "quotes": [
+        "52%",
+        "28%",
+        "14%",
+        "6%",
+        "$3.19M"
+      ],
+      "why_it_is_right": "1.66 + 0.89 + 0.45 + 0.19 = 3.19; shares are 52.0, 27.9, 14.1 and 6.0, total 100."
+    },
+    {
+      "id": "yardlatch-C4",
+      "pages": [
+        5
+      ],
+      "quotes": [
+        "Across all 84 customers, average ARR is about $38,000."
+      ],
+      "why_it_is_right": "$3.19M / 84 = $37,976."
+    },
+    {
+      "id": "yardlatch-C5",
+      "pages": [
+        6
+      ],
+      "quotes": [
+        "$268.5M",
+        "$138M",
+        "$16.5M",
+        "Our 2029 target is 12% of serviceable branches."
+      ],
+      "why_it_is_right": "17,900 x 15,000 = 268.5M; 9,200 x 15,000 = 138M; 1,100 x 15,000 = 16.5M; 1,100 / 9,200 = 12.0%."
+    },
+    {
+      "id": "yardlatch-C6",
+      "pages": [
+        7
+      ],
+      "quotes": [
+        "At list price, our 212 branches come to about $3.2M a year."
+      ],
+      "why_it_is_right": "212 x 1,250 x 12 = $3.18M; consistent with $3.19M ARR within rounding."
+    },
+    {
+      "id": "yardlatch-C7",
+      "pages": [
+        8
+      ],
+      "quotes": [
+        "$703,000 of sales and marketing in the twelve months to September, divided by 38 new customers, is $18,500 each."
+      ],
+      "why_it_is_right": "703,000 / 38 = 18,500; 38 new customers agrees with 84 - (49 - 3) = 38."
+    },
+    {
+      "id": "yardlatch-C8",
+      "pages": [
+        8
+      ],
+      "quotes": [
+        "Lifetime gross profit on a six-year life: $38,000 × 80% × 6 = $182,400.",
+        "Lifetime value to acquisition cost: 9.9×."
+      ],
+      "why_it_is_right": "38,000 x 0.8 x 6 = 182,400; / 18,500 = 9.86."
+    },
+    {
+      "id": "yardlatch-C9",
+      "pages": [
+        9
+      ],
+      "quotes": [
+        "$3.6M",
+        "$6.5M",
+        "$10.5M",
+        "$16.5M"
+      ],
+      "why_it_is_right": "240, 430, 700 and 1,100 branches x $15,000 = 3.6, 6.45 (6.5), 10.5, 16.5M."
+    },
+    {
+      "id": "yardlatch-C10",
+      "pages": [
+        4,
+        10
+      ],
+      "quotes": [
+        "84 rental companies and 212 branches were live on 30 September 2026.",
+        "As of 15 November 2026 we serve 88 rental companies."
+      ],
+      "why_it_is_right": "88 differs from 84 because it is a later date."
+    },
+    {
+      "id": "yardlatch-C11",
+      "pages": [
+        11
+      ],
+      "quotes": [
+        "We hold $2.1M in cash. Net burn averaged $95,000 a month in Q3 2026, so we have 22 months of runway before this round."
+      ],
+      "why_it_is_right": "2.1 / 0.095 = 22.1."
+    },
+    {
+      "id": "yardlatch-C12",
+      "pages": [
+        11
+      ],
+      "quotes": [
+        "With the $5M we will have $7.1M. At a planned burn of $240,000 a month that is about 30 months."
+      ],
+      "why_it_is_right": "7.1 / 0.24 = 29.6."
+    },
+    {
+      "id": "yardlatch-C13",
+      "pages": [
+        11
+      ],
+      "quotes": [
+        "$2.00M",
+        "$2.25M",
+        "$0.75M"
+      ],
+      "why_it_is_right": "Sum $5.0M; 40 + 45 + 15 = 100%."
+    }
+  ]
+}

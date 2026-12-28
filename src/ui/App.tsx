@@ -30,12 +30,14 @@ type Phase =
 
 /** Our own fictional dev decks, bundled as samples. */
 const SAMPLES = [
-  { name: 'platewren.pdf', url: platewrenUrl, company: 'Platewren', what: 'Restaurant fintech, seed round', shows: 'Numbers that do not multiply out', focus: 'bottom_up_market' },
-  { name: 'siltbeacon.pdf', url: siltbeaconUrl, company: 'Siltbeacon', what: 'Farm technology', shows: 'A hidden message to AI reviewers', focus: 'hidden_text' },
+  { name: 'platewren.pdf', url: platewrenUrl, company: 'Platewren', what: 'Restaurant fintech, seed round', shows: 'Numbers that do not multiply out' },
+  { name: 'siltbeacon.pdf', url: siltbeaconUrl, company: 'Siltbeacon', what: 'Farm technology', shows: 'A hidden message to AI reviewers' },
   { name: 'lessonmoor.pdf', url: lessonmoorUrl, company: 'Lessonmoor', what: 'Education software', shows: 'A deck that checks out' },
 ];
 
 const REPO = 'https://github.com/Khozhijon/backsolve';
+const PRIVACY = `${import.meta.env.BASE_URL}privacy.html`;
+const LICENCES = `${import.meta.env.BASE_URL}third-party-licences.txt`;
 
 /** One limiter for the whole tab, so two audits in a row share the quota. */
 const limiter = new TokenBucket();
@@ -83,10 +85,22 @@ export function App() {
     return () => clearInterval(t);
   }, [phase.kind]);
 
-  // A new screen starts at its top, not wherever the last one was scrolled to.
+  // A new screen starts at its top, not wherever the last one was scrolled to, with the focus on its heading so that
+  // a keyboard or screen reader starts there too. The page as first opened is left alone.
+  const lastScreen = useRef<Phase['kind']>('idle');
   useEffect(() => {
-    if (phase.kind === 'running' || phase.kind === 'report') window.scrollTo(0, 0);
+    const from = lastScreen.current;
+    lastScreen.current = phase.kind;
+    const backHome = phase.kind === 'idle' && from === 'report';
+    if (phase.kind !== 'running' && phase.kind !== 'report' && !backHome) return;
+    window.scrollTo(0, 0);
+    const heading = document.querySelector<HTMLElement>('.run h2, .report h1, .hero h1');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus({ preventScroll: true });
   }, [phase.kind]);
+
+  /** Ticked by the visitor before a deck of their own may be sent to the model. The samples need none of it. */
+  const [agreed, setAgreed] = useState(false);
 
   /**
    * `sample`: the id of a bundled sample deck; when a recording of real answers exists for it, it is replayed instead of calling the model.
@@ -144,7 +158,7 @@ export function App() {
   }
 
   const onFile = (file: File | undefined) => {
-    if (file) void start((onSlide) => loadDeckFile(file, onSlide), file.name);
+    if (file && agreed) void start((onSlide) => loadDeckFile(file, onSlide), file.name);
   };
 
   /** Who answers a rehearsal: the recording for a sample answer, the live model for anything else. */
@@ -169,8 +183,8 @@ export function App() {
         if (said.length > 0 && said[0] !== forProblem.find((a) => a.turn === 0)?.answer) return [];
         return forProblem.filter((a) => a.turn === said.length).map((a) => a.answer);
       },
-      note: 'Your answer and these slides go to Gemini.',
-      ...(slug ? { chipsNote: 'The suggested answers replay real model replies. Your own words go to Gemini, live.' } : {}),
+      note: 'Your answer and these slides go to Google’s Gemini, which may keep and read them. Answer live only if you are 18 or over, outside the EEA, Switzerland and the UK, with nothing confidential or personal.',
+      ...(slug ? { chipsNote: 'The suggested answers replay real model replies. Your own words go to Gemini, live, which may keep and read them: 18 or over only, not from the EEA, Switzerland or the UK, nothing confidential or personal.' } : {}),
     };
   };
 
@@ -181,8 +195,6 @@ export function App() {
     phase.kind === 'report' && phase.sample && phase.report.deck.name === 'platewren.pdf'
       ? () => void start((onSlide) => loadSample(platewrenDraft2Url, 'platewren-v2.pdf', onSlide), 'platewren-v2.pdf', 'platewren-v2', { report: phase.report, savedAt: Date.now(), sample: true })
       : undefined;
-  const focus = phase.kind === 'report' && phase.sample ? SAMPLES.find((s) => s.name === phase.report.deck.name)?.focus : undefined;
-
   const home = phase.kind === 'idle' || phase.kind === 'error' || phase.kind === 'loading';
 
   return (
@@ -218,18 +230,26 @@ export function App() {
               {!engine ? (
                 <p class="note">The live model is being connected. Audits open here as soon as it is.</p>
               ) : (
-                <label
-                  class="drop"
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    onFile(e.dataTransfer?.files[0]);
-                  }}
-                >
-                  <input type="file" accept="application/pdf,.pdf" aria-label="Choose a pitch deck PDF" onChange={(e) => onFile((e.target as HTMLInputElement).files?.[0])} />
-                  <span class="btn big">{phase.kind === 'loading' ? `Reading ${phase.name}…` : 'Check my deck'}</span>
-                  <span class="muted small">or drop a PDF here · up to 30 slides · slide text goes to Google’s Gemini, so no confidential decks on this free version</span>
-                </label>
+                <>
+                  <label class="consent small">
+                    <input type="checkbox" checked={agreed} onChange={(e) => setAgreed((e.target as HTMLInputElement).checked)} />
+                    <span>
+                      To check my own deck: I am 18 or over and not in the EEA, Switzerland or the UK; I may share this deck and it holds no confidential or personal information; and I know its text goes to Google’s Gemini, where human reviewers may read it. <a href={PRIVACY}>Privacy</a>
+                    </span>
+                  </label>
+                  <label
+                    class={agreed ? 'drop' : 'drop off'}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      onFile(e.dataTransfer?.files[0]);
+                    }}
+                  >
+                    <input type="file" accept="application/pdf,.pdf" aria-label="Choose a pitch deck PDF" disabled={!agreed} onChange={(e) => onFile((e.target as HTMLInputElement).files?.[0])} />
+                    <span class="btn big">{phase.kind === 'loading' ? `Reading ${phase.name}…` : 'Check my deck'}</span>
+                    <span class="muted small">{agreed ? 'or drop a PDF here · up to 30 slides' : 'tick the box above first · the samples below need no tick'}</span>
+                  </label>
+                </>
               )}
               <p class="muted small">The three sample decks below always work, with recorded model answers. A live audit of your own deck uses a shared free quota and may be refused when it runs out.</p>
               {phase.kind === 'error' && (
@@ -337,13 +357,12 @@ export function App() {
           {...(text && text.sha256 === phase.report.deck.sha256 ? { pages: text.pages } : {})}
           {...(rehearsal ? { rehearsal } : {})}
           {...(previous ? { previous } : {})}
-          {...(focus ? { focus } : {})}
           {...(nextDraft ? { onNextDraft: nextDraft } : {})}
           onBack={() => setPhase({ kind: 'idle' })} />
       )}
 
       <footer class="foot">
-        Built by <a href="https://github.com/Khozhijon">Khozhijon</a> · checks whether a deck agrees with itself, not whether its market data is true · pipeline {PIPELINE_VERSION}
+        Built by <a href="https://github.com/Khozhijon">Khozhijon</a> · checks whether a deck agrees with itself, not whether its market data is true · pipeline {PIPELINE_VERSION} · <a href={PRIVACY}>Privacy</a> · <a href={LICENCES}>Third-party licences</a>
       </footer>
     </main>
   );

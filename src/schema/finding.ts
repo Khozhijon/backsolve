@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Implied, ToolName, Verdict } from '../tools/calculators';
+import type { Implied, Needed, ToolName, Verdict } from '../tools/calculators';
 
 /** Data contract for a finding (architecture §3, amended by the four-lens review). */
 
@@ -30,12 +30,16 @@ export interface Finding {
   origin: FindingOrigin;
   verdict: Verdict | 'flag';
   title: string;
+  /** What the problem is about (a metric, the words of a sum), so two of one kind are not taken for one. */
+  subject?: string;
   explanation: string;
   claimIds: string[];
   pages: number[];
   tool?: ToolName;
   working: string[];
   implied: Implied[];
+  /** What one input would have to be for the stated figure to hold. Only on serious, grounded findings. */
+  needed?: Needed[];
   /** True when every tool input was taken from a verified claim with the same value. */
   grounded: boolean;
 }

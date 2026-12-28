@@ -28,13 +28,18 @@ export interface TypedValue {
   /** "10K+": the value is a lower bound. */
   atLeast: boolean;
   range?: { low: number; high: number };
+  /** The starting figure of an undated change ("grew from $1M …"): not today's figure. */
+  historic?: boolean;
   cadence: Cadence | null;
   period: Period | null;
   /** "run-rate" or "annualised": an extrapolation, not booked revenue. */
   runRate: boolean;
 }
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** Whole words only: "margin", "market", "decision" and "separate" are not months. */
+const MONTHS = ['jan(?:uary)?', 'feb(?:ruary)?', 'mar(?:ch)?', 'apr(?:il)?', 'may', 'june?', 'july?', 'aug(?:ust)?', 'sep(?:t(?:ember)?)?', 'oct(?:ober)?', 'nov(?:ember)?', 'dec(?:ember)?'].map((m) => new RegExp(`\\b${m}\\b`));
+/** "may" is also a verb: it is the month only beside a day or year, after "in", "as of" and the like, or alone. */
+const MAY_AS_MONTH = /^may$|\b(?:in|of|by|since|until|through|from)\s+may\b|\bmay\s*'?\d|\d(?:st|nd|rd|th)?\s+may\b/;
 
 export function parsePeriod(input: string | null | undefined): Period | null {
   if (!input) return null;
@@ -54,7 +59,7 @@ export function parsePeriod(input: string | null | undefined): Period | null {
   else if (yearM) p.year = Number(yearM[0]);
   if (q) p.quarter = Number(q[1]) as Period['quarter'];
   if (h) p.half = Number(h[1]) as Period['half'];
-  const mi = MONTHS.findIndex((m) => new RegExp(`\\b${m}[a-z]*\\b`).test(lower));
+  const mi = MONTHS.findIndex((m, i) => m.test(lower) && (i !== 4 || MAY_AS_MONTH.test(lower)));
   if (mi >= 0 && !q && !h) p.month = mi + 1;
   if (p.year === undefined && p.quarter === undefined && p.half === undefined && p.month === undefined && !p.fiscal) return null;
   return p;
@@ -108,6 +113,7 @@ export function normaliseClaim(claim: Claim): TypedValue | null {
     period: parsePeriod(claim.period) ?? parsePeriod(claim.quote),
     runRate: /\brun[\s-]?rate\b|\bannuali[sz]ed\b/i.test(`${claim.quote} ${claim.statement}`),
   };
+  if (span?.before && !typed.period) typed.historic = true;
   if (span?.rangeWith !== undefined) {
     const other = spans[span.rangeWith]!;
     const a = unit === 'ratio' ? pct(span.value) : span.value;

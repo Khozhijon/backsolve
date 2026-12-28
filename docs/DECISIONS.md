@@ -28,7 +28,7 @@ Short records of the choices that shape Backsolve. Each says what was decided, w
 
 ## 4. Firebase AI Logic instead of a shipped API key
 
-**Decision.** The page calls Gemini through Firebase AI Logic. The Gemini key stays on Google's side, which is the place for App Check to limit calls to the real site. Today App Check is only monitoring: it is **not** enforced, so it does not yet stop other callers. Enforcing it needs a reCAPTCHA Enterprise key and is the first step before real use. A localhost debug token is never committed.
+**Decision.** The page calls Gemini through Firebase AI Logic. The Gemini key stays on Google's side, which is the place for App Check to limit calls to the real site. Today App Check is **not** set up in the app (no site key, so no attestation is sent) and Firebase only monitors the API, so it does not stop other callers. Enforcing it needs a reCAPTCHA Enterprise key and is the first step before real use. A localhost debug token is never committed.
 
 **Why.** A static site cannot hide a key. A proxy server would bring back everything decision 2 removes.
 
@@ -78,6 +78,10 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 **Why.** `eval/PREREGISTRATION.md` names the metrics but not the matching details. They are fixed here, and tested on the dev decks only (`tests/score.test.ts`), before the held-out decks are ever opened. Families exist because a cross-slide ARR/MRR conflict may come out of the consistency check (`cross_slide_conflict`) or out of a calculator (`arithmetic`). Both are the same catch.
 
 **Cost.** Page plus family is a lenient match: a finding on the right slide about the wrong number in the same family would count. Any such case found when reading the results is listed in the results file as a manual call, as the pre-registration requires.
+
+**Two behaviours of the scorer, noted on 27 Dec after a review; the script was not changed and nothing was re-scored.**
+- A finding that matches a planted item is never also counted against a clean item, even if one of the quotes it cites belongs to that clean item. So a finding that pairs a planted figure with a correct one adds no false flag.
+- Low-severity findings are left out of the false-flag counts; the script lists unmatched ones separately.
 
 ## 7. Rate limit: 5 calls a minute
 
@@ -190,3 +194,18 @@ when its kind and title match, which is plain and predictable but would call a p
 check changed its title. No model call is needed, so the comparison costs no quota. The sample's second draft is a
 separate deck in `fixtures/versions/`, outside the dev and held-out sets, so no evaluation figure depends on it.
 
+## 18. What a review changed: fewer confident wrong claims (27 Dec, pipeline 0.4.1)
+
+A second review built ordinary, correct slides that the code called "serious", and ways to get a wrong claim past it. Where code cannot tell, it now says less.
+
+**What changed.**
+- A quote must stand on the slide as written: not cut out of a longer number, its figures in the quoted order, no "not" left out. Month names are whole words.
+- Not compared, or not called serious: use-of-funds lines repeated on a second slide or broken down with "of which"; thirds rounded to 99%; ARR and MRR of different dates, or contracted ARR; a capped LTV; paying customers against all customers; a quarter against a year; a runway that counts a new raise (at most "to check").
+- Newly said, at most "to check": a growth rate that compounds well past the series, and a CAC larger than the LTV.
+- An Auditor result is HIGH only when each figure is in the place its own claim names, with the right period. Two problems with one title keep separate notes.
+- Code writes the advice for anything it proved: recorded model advice had suggested changing measured figures. A rehearsal "holds" needs a real quote, and a number only a calculator was fed backs nothing.
+- Hidden text is not read by the checks, the Skeptic or the Investor. Visible sentences about AI are flagged only when they give it an order, and are no longer called hidden.
+
+**Recordings.** No prompt, schema or tool declaration changed, so the recorded model answers for the sample decks still match their requests; only their version stamp moved. The sample reports have the same findings and severities as before; the advice lines changed.
+
+**Cost.** Each guard is also a way to miss a real error: an ARR stated for the wrong month, a "capped" LTV that is wrong, a runway that leans on a raise that will not come. None of this is measured: the held-out set was not opened or run.

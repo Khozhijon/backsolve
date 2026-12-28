@@ -1,0 +1,238 @@
+{
+  "deck": "berthwell",
+  "company": "Berthwell",
+  "sector": "Freight and warehouse logistics software",
+  "pages": 12,
+  "planted": [
+    {
+      "id": "berthwell-P1",
+      "category": "unsourced",
+      "pages": [
+        2
+      ],
+      "quotes": [
+        "$41 billion",
+        "is what US warehouses lose every year to detention fees and dock congestion."
+      ],
+      "what_is_wrong": "A market-wide loss figure is stated with no source; the slide footnote sources the other three figures but not this one.",
+      "expected_severity": "low",
+      "detectable_by": "judgement"
+    },
+    {
+      "id": "berthwell-P2",
+      "category": "growth",
+      "pages": [
+        4
+      ],
+      "quotes": [
+        "ARR has grown 30% quarter on quarter for each of the last three quarters.",
+        "$1.38M",
+        "$1.71M"
+      ],
+      "what_is_wrong": "Quarter-on-quarter growth was 1.38/1.10 = 25.5%, 1.71/1.38 = 23.9%, 2.10/1.71 = 22.8%. The compound rate is (2.10/1.10)^(1/3) - 1 = 24.1%, not 30%, and no quarter reached 30%.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "berthwell-P3",
+      "category": "share_sum",
+      "pages": [
+        5
+      ],
+      "quotes": [
+        "46%",
+        "27%",
+        "19%",
+        "12%",
+        "Each customer is counted in one segment only."
+      ],
+      "what_is_wrong": "Customer segment shares of ARR sum to 46 + 27 + 19 + 12 = 104%, with each customer counted once.",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "berthwell-P4",
+      "category": "cross_slide_conflict",
+      "pages": [
+        5,
+        9
+      ],
+      "quotes": [
+        "That is an average contract of about $55,000 a year per customer.",
+        "Average annual revenue per customer",
+        "$72,000"
+      ],
+      "what_is_wrong": "Page 5 gives about $55,000 per customer ($2.10M / 38 = $55,263); page 9 uses $72,000 for the same 38 customers on the same date (which would imply ARR of $2.74M). This inflates lifetime gross profit: 55,263 x 74% x 5 = $204,474, not $266,400.",
+      "expected_severity": "high",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "berthwell-P5",
+      "category": "bottom_up_market",
+      "pages": [
+        6
+      ],
+      "quotes": [
+        "1,900 operators × 6 buildings each × $30,000 = $513M."
+      ],
+      "what_is_wrong": "1,900 x 6 = 11,400 buildings; 11,400 x $30,000 = $342M, not $513M (overstated by $171M, or 50%).",
+      "expected_severity": "medium",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "berthwell-P6",
+      "category": "arithmetic",
+      "pages": [
+        8
+      ],
+      "quotes": [
+        "In Q3 2026 we added 7 customers on $420,000 of sales and marketing spend, a blended CAC of $42,000."
+      ],
+      "what_is_wrong": "$420,000 / 7 = $60,000, not $42,000. With correct CAC and revenue per customer, LTV/CAC is 204,474 / 60,000 = 3.4x instead of 6.3x.",
+      "expected_severity": "high",
+      "detectable_by": "arithmetic"
+    },
+    {
+      "id": "berthwell-P7",
+      "category": "projection_aggressive",
+      "pages": [
+        10,
+        6
+      ],
+      "quotes": [
+        "$75.0M",
+        "Growth comes from the US warehouse segment only; no new products or countries are assumed.",
+        "SOM $42M ARR",
+        "8% of SAM by 2030"
+      ],
+      "what_is_wrong": "Projected 2029 year-end ARR of $75M is 1.8 times the $42M obtainable market the deck targets for 2030, a year later; it also needs 4.2x growth in 2029 ($18M to $75M) after 3.0x in 2028.",
+      "expected_severity": "high",
+      "detectable_by": "cross_slide"
+    },
+    {
+      "id": "berthwell-P8",
+      "category": "runway",
+      "pages": [
+        12
+      ],
+      "quotes": [
+        "Adding the $6M to that cash gives $7.9M. At a planned burn of $450,000 a month, that gives us 30 months of runway."
+      ],
+      "what_is_wrong": "$7.9M / $450,000 = 17.6 months, not 30.",
+      "expected_severity": "high",
+      "detectable_by": "arithmetic"
+    }
+  ],
+  "clean": [
+    {
+      "id": "berthwell-C1",
+      "pages": [
+        3
+      ],
+      "quotes": [
+        "90 days after go-live, the average wait fell to 1 h 48 min, a 25% reduction.",
+        "At 55 appointments a day, cutting 36 minutes from each visit frees 33 truck-hours every day."
+      ],
+      "why_it_is_right": "144 min to 108 min is a 36-minute, 25% cut; 55 x 36 = 1,980 minutes = 33 hours."
+    },
+    {
+      "id": "berthwell-C2",
+      "pages": [
+        4
+      ],
+      "quotes": [
+        "ARR up 91% in nine months"
+      ],
+      "why_it_is_right": "2.10 / 1.10 = 1.909, up 91%, from 31 December 2025 to 30 September 2026."
+    },
+    {
+      "id": "berthwell-C3",
+      "pages": [
+        5
+      ],
+      "quotes": [
+        "That is an average contract of about $55,000 a year per customer."
+      ],
+      "why_it_is_right": "$2,100,000 / 38 = $55,263."
+    },
+    {
+      "id": "berthwell-C4",
+      "pages": [
+        5
+      ],
+      "quotes": [
+        "59%",
+        "27%",
+        "15%",
+        "Module shares are rounded and may not add to exactly 100%."
+      ],
+      "why_it_is_right": "Shares sum to 101% only through rounding: 58.95%, 26.52%, 14.52%; dollar amounts 1.238 + 0.557 + 0.305 = 2.100."
+    },
+    {
+      "id": "berthwell-C5",
+      "pages": [
+        6
+      ],
+      "quotes": [
+        "TAM $1.44B",
+        "48,000 US warehouses with 10+ dock doors × $30,000"
+      ],
+      "why_it_is_right": "48,000 x 30,000 = 1.44 billion."
+    },
+    {
+      "id": "berthwell-C6",
+      "pages": [
+        6
+      ],
+      "quotes": [
+        "SAM $525M",
+        "SOM $42M ARR"
+      ],
+      "why_it_is_right": "17,500 x 30,000 = $525M; 8% of $525M = $42M."
+    },
+    {
+      "id": "berthwell-C7",
+      "pages": [
+        7
+      ],
+      "quotes": [
+        "Q3 2026 gross margin, on recognised revenue of $498,000 and cost of revenue of $129,500."
+      ],
+      "why_it_is_right": "(498,000 - 129,500) / 498,000 = 74.0%. Quarterly revenue x 4 ($1.99M) is below $2.10M ARR because ARR is the quarter-end run-rate."
+    },
+    {
+      "id": "berthwell-C8",
+      "pages": [
+        12
+      ],
+      "quotes": [
+        "With net burn of $310,000 a month, that is about 6 months of runway."
+      ],
+      "why_it_is_right": "1.9 / 0.31 = 6.1 months."
+    },
+    {
+      "id": "berthwell-C9",
+      "pages": [
+        12
+      ],
+      "quotes": [
+        "$2.7M",
+        "$2.1M",
+        "$1.2M"
+      ],
+      "why_it_is_right": "2.7 + 2.1 + 1.2 = 6.0, and 45% + 35% + 20% = 100%."
+    },
+    {
+      "id": "berthwell-C10",
+      "pages": [
+        4,
+        11
+      ],
+      "quotes": [
+        "ARR is the annualised subscription run-rate on the last day of each quarter.",
+        "Since then: 66 sites live as of 15 November 2026."
+      ],
+      "why_it_is_right": "66 sites (15 November) differs from 61 sites on pages 2 and 5 (30 September) only because the date is later."
+    }
+  ]
+}

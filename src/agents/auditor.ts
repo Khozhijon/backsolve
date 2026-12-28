@@ -1,11 +1,12 @@
 import type { EngineRequest, FunctionCall, Part, ToolDecl, Turn } from '../engine/types';
-import type { RulesOutput } from '../audit/rules';
+import { COUNTS_THE_RAISE, differentDates, NOT_RUNNING, type RulesOutput, typedClaims } from '../audit/rules';
 import { assignSeverity } from '../audit/severity';
 import type { StepApi } from '../orchestrator/runner';
 import type { VerifiedClaim } from '../schema/claim';
 import { FINDING_CATEGORIES, SubmittedFindingSchema, type Finding, type SubmittedFinding } from '../schema/finding';
 import type { ToolName } from '../tools/calculators';
 import { callTool, isToolName, structuralArgs, TOOLS, type ToolCallOutcome } from '../tools/registry';
+import { claimMetric } from '../verify/consistency';
 import { normaliseClaim } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
 import { escapeDeckText, UNTRUSTED_NOTICE } from './untrusted';
@@ -150,7 +151,62 @@ export function isGrounded(log: ToolCallLog, cited: VerifiedClaim[]): boolean {
     if (typeof v === 'number') figures.push(v);
     else if (Array.isArray(v)) figures.push(...v.filter((x): x is number => typeof x === 'number'));
   }
-  return figures.length > 0 && figures.every((x) => allowed.some((a) => valuesClose(a, x)));
+  return figures.length > 0 && figures.every((x) => allowed.some((a) => valuesClose(a, x))) && rightRolesAndPeriods(log.name, log.outcome.input as Record<string, unknown>, cited);
+}
+
+/** Which metric keys may feed each argument. A claim keyed as one of these cannot stand in for another. */
+const ROLES: Record<string, string[]> = {
+  tam: ['tam'],
+  sam: ['sam'],
+  som: ['som'],
+  arr: ['arr'],
+  mrr: ['mrr'],
+  cac: ['cac'],
+  claimedLtv: ['ltv'],
+  claimedLtvCac: ['ltv_cac'],
+  claimedPaybackMonths: ['payback_months'],
+  cash: ['cash'],
+  monthlyNetBurn: ['burn_monthly'],
+  claimedMonths: ['runway_months'],
+  arpuMonthly: ['arpu_monthly'],
+  revenueAnnual: ['arpu_annual', 'acv'],
+  churnMonthly: ['churn_monthly'],
+  churnAnnual: ['churn_annual'],
+  grossMargin: ['gross_margin'],
+};
+const KEYED = new Set(Object.values(ROLES).flat());
+const PER_YEAR = { monthly: 12, quarterly: 4, annual: 1 } as const;
+
+/**
+ * A right number in the wrong place is not proof: TAM passed as SAM, one period for three years, twelve payments
+ * of a yearly price. Where code cannot confirm the place or the period, the finding is a judgement (MEDIUM).
+ */
+function rightRolesAndPeriods(tool: ToolName, input: Record<string, unknown>, cited: VerifiedClaim[]): boolean {
+  const typed = typedClaims(cited);
+  const holding = (x: unknown) => (typeof x === 'number' ? typed.filter((c) => valuesClose(c.t.value, x) || (c.claim.value !== null && valuesClose(c.claim.value, x))) : []);
+  for (const [arg, allowed] of Object.entries(ROLES)) {
+    const held = holding(input[arg]);
+    if (held.length && held.every((c) => KEYED.has(claimMetric(c.claim)) && !allowed.includes(claimMetric(c.claim)))) return false;
+  }
+  const words = cited.map((c) => `${c.quote} ${c.statement}`).join(' ');
+  if (tool === 'growth_rate') {
+    const month = (p: NonNullable<ReturnType<typeof normaliseClaim>>['period']) => (p?.year ? p.year * 12 + (p.month ?? (p.quarter ? p.quarter * 3 : p.half ? p.half * 6 : 12)) : null);
+    const step = { month: 1, quarter: 3, year: 12 }[input.periodUnit as 'month' | 'quarter' | 'year'];
+    const ends = [holding(input.end), holding(input.start)].map((list) => list.map((c) => month(c.t.period)).filter((m): m is number => m !== null));
+    if (!ends[0]!.some((end) => ends[1]!.some((start) => (end - start) / step === input.periods))) return false;
+  }
+  if (tool === 'bottom_up_market') {
+    const cadences = holding(input.price).flatMap((c) => (c.t.cadence ? [PER_YEAR[c.t.cadence]] : []));
+    if (cadences.length ? !cadences.includes(input.perYear as 1 | 4 | 12) : input.perYear !== 1) return false;
+  }
+  if (tool === 'revenue_math') {
+    const [arr, mrr] = [holding(input.arr)[0], holding(input.mrr)[0]];
+    if (arr && mrr && (differentDates(arr, mrr) || NOT_RUNNING.test(words))) return false;
+  }
+  if (tool === 'runway' && COUNTS_THE_RAISE.test(words)) return false;
+  // One breakdown is on one slide; lines added across slides are not.
+  if (tool === 'share_sum' && new Set(cited.map((c) => c.verification.page)).size > 1) return false;
+  return true;
 }
 
 /** The model sometimes adds up things that are not parts of one whole (four quarters' revenue as "shares"). */
@@ -187,6 +243,7 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
     let tool: ToolName | undefined;
     let working: string[] = [];
     let implied: Finding['implied'] = [];
+    let needed: Finding['needed'];
     let explanation = f.explanation;
     if (f.tool_call_id !== null) {
       const call = log[f.tool_call_id];
@@ -216,6 +273,7 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
       // "Deck says" only for a figure that is on the deck: a number the model converted itself is not.
       implied = r.implied.map(({ deckValue, ...rest }) => (deckValue !== undefined && onDeck(deckValue, [...byId.values()]) ? { ...rest, deckValue } : rest));
       explanation = r.explanation;
+      needed = r.needed;
     } else if (verdict !== 'aggressive') {
       verdict = 'flag';
     }
@@ -251,12 +309,14 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
       verdict,
       // With no calculator behind a cross-slide judgement, the headline says only what is certain: which slides.
       title: sideBySide ? `Slides ${pages.join(' and ')} do not agree` : f.title,
+      subject: [...new Set(claims.map((c) => claimMetric(c)))].sort().join(','),
       explanation,
       claimIds: f.claim_ids,
       pages,
       ...(tool ? { tool } : {}),
       working,
       implied,
+      ...(needed ? { needed } : {}),
       grounded,
     });
   }

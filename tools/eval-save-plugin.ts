@@ -7,6 +7,7 @@ import type { Plugin } from 'vite';
 export const EVAL_SETS: Record<string, string> = {
   dev: 'fixtures/decks',
   heldout: 'eval/heldout',
+  fresh: 'eval/fresh',
 };
 
 /** One exported audit is a few hundred KB; anything far bigger is a mistake. */
@@ -39,6 +40,7 @@ export function deckSlugs(root: string, set: string): string[] {
  * - GET  /__eval/saved?set=&run=        → { files } already saved for that run (resume across days)
  * - POST /__eval/record?set=&run=&slug= → appends one {key, response} line to <slug>.recording.jsonl
  * - GET  /__eval/recording?set=&run=&slug= → { entries } of that file (every live answer, kept so a quota stop loses nothing)
+ *   With `&config=one_prompt`, record and recording use <slug>.one_prompt.recording.jsonl, the baseline's own file.
  * Saving never overwrites: a second run gets a new run label and both are
  * published (eval/PREREGISTRATION.md, rule 3).
  */
@@ -72,7 +74,9 @@ export function evalSavePlugin(root: string): Plugin {
             return send(res, 200, { files: existsSync(dir) ? readdirSync(dir).filter((f) => SAFE_FILE.test(f)) : [] });
           }
           if (!SAFE_ID.test(slug)) return send(res, 400, { error: 'bad deck id' });
-          const path = resolve(dir, `${slug}.recording.jsonl`);
+          const config = q('config');
+          if (config && config !== 'one_prompt') return send(res, 400, { error: 'unknown config' });
+          const path = resolve(dir, `${slug}${config ? `.${config}` : ''}.recording.jsonl`);
           if (req.method === 'GET' && url.pathname === '/recording') {
             const entries = existsSync(path)
               ? readFileSync(path, 'utf8')

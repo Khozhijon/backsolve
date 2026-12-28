@@ -5,9 +5,10 @@ import type { TokenBucket } from '../orchestrator/rate-limit';
 import { runGraph, type RunEvent, type RunResult, type StepApi } from '../orchestrator/runner';
 import type { VerifiedClaim } from '../schema/claim';
 import type { Finding } from '../schema/finding';
-import { callTool, isToolName, TOOLS } from '../tools/registry';
-import { locateQuote } from '../verify/quote';
-import { checkAnswerFigures, deckFigures, impliedFigures, inventedFigures, textFigures, type AnswerFigure, type Known } from './figures';
+import { callTool, isToolName, structuralArgs, TOOLS } from '../tools/registry';
+import { visibleView } from '../verify/hidden-text';
+import { locateQuote, valuesClose } from '../verify/quote';
+import { checkAnswerFigures, deckFigures, impliedFigures, inventedFigures, SPOKEN_TOLERANCE, textFigures, type AnswerFigure, type Known } from './figures';
 import { isChallengeable } from './skeptic';
 import { deckPageBlock, escapeDeckText, UNTRUSTED_NOTICE } from './untrusted';
 
@@ -46,6 +47,8 @@ export interface RehearsalTurn {
   steps: { tool: string; detail: string; verdict?: string }[];
   /** What code overruled, in words. */
   overruled: string[];
+  /** Set when code lowered "holds": shown in place of the reply, which was written for the higher verdict. */
+  lowered?: string;
   /** True when the agent never produced a usable reply and code wrote it. */
   byCode: boolean;
 }
@@ -185,7 +188,26 @@ function codeReply(input: RehearsalInput, figures: AnswerFigure[]): { outcome: R
   };
 }
 
-export async function runInvestor(input: RehearsalInput, api: StepApi): Promise<RehearsalTurn> {
+/** A quote of a word or two letters shows nothing. */
+const EVIDENCE_MIN_CHARS = 8;
+const isQuote = (q: string) => q.trim().length >= EVIDENCE_MIN_CHARS && /\S\s+\S/.test(q.trim());
+
+/** True when every figure the model handed a calculator is on a slide or was said by the founder. */
+function fromKnownFigures(name: string, args: Record<string, unknown>, known: Known[]): boolean {
+  const skip = new Set(isToolName(name) ? structuralArgs(name) : []);
+  const numbers = Object.entries(args)
+    .filter(([k]) => !skip.has(k))
+    .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
+    .filter((v): v is number => typeof v === 'number');
+  // Small whole numbers are months and periods; a share may be given as a fraction of what the slide prints.
+  return numbers.every(
+    (x) => (Number.isInteger(x) && Math.abs(x) <= 24) || known.some((k) => valuesClose(k.value, x, SPOKEN_TOLERANCE) || (k.kind === 'percent' && valuesClose(k.value / 100, x, SPOKEN_TOLERANCE))),
+  );
+}
+
+export async function runInvestor(given: RehearsalInput, api: StepApi): Promise<RehearsalTurn> {
+  // Read as a person sees the deck: hidden text is no evidence.
+  const input = { ...given, pages: given.pages.map(visibleView) };
   const answer = input.answer.trim().slice(0, ANSWER_MAX_CHARS);
   const deck = deckFigures(input.pages, input.claims);
   const computed: Known[] = [...impliedFigures(input.finding.implied), ...textFigures(...input.finding.working, input.finding.explanation)];
@@ -236,7 +258,8 @@ export async function runInvestor(input: RehearsalInput, api: StepApi): Promise<
       const outcome = callTool(fc.name, fc.name === 'bottom_up_market' ? { ...fc.args, explicitProduct: true } : fc.args);
       if (outcome.ok) {
         const r = outcome.result;
-        known.push(...impliedFigures(r.implied), ...textFigures(r.explanation, ...r.working));
+        // A sum done on a number the model made up backs nothing.
+        if (fromKnownFigures(fc.name, outcome.input as Record<string, unknown>, known)) known.push(...impliedFigures(r.implied), ...textFigures(r.explanation, ...r.working));
         steps.push({ tool: fc.name, detail: r.explanation, verdict: r.verdict });
         responses.push({ kind: 'functionResponse', name: fc.name, response: { verdict: r.verdict, explanation: r.explanation, working: r.working } });
       } else {
@@ -252,11 +275,12 @@ export async function runInvestor(input: RehearsalInput, api: StepApi): Promise<
       const noQuestion = parsed.success && parsed.data.verdict !== 'holds' && (!parsed.data.follow_up.trim().endsWith('?') || EDIT_REQUEST.test(parsed.data.follow_up));
       if (parsed.success && invented.length === 0 && !(noQuestion && !last)) {
         const r = parsed.data;
-        const evidence = r.evidence.filter((e) => input.pages[e.page - 1] && locateQuote(input.pages[e.page - 1]!, e.quote));
+        const evidence = r.evidence.filter((e) => input.pages[e.page - 1] && isQuote(e.quote) && locateQuote(input.pages[e.page - 1]!, e.quote));
         if (evidence.length < r.evidence.length) overruled.push(`Dropped ${r.evidence.length - evidence.length} quote${r.evidence.length - evidence.length > 1 ? 's' : ''} that the slide does not contain.`);
         const gate = gateOutcome(r.verdict, input.finding, figures, evidence.length);
         if (gate.why) overruled.push(gate.why);
-        return { answer, outcome: gate.outcome, reply: r.reply.trim(), followUp: noQuestion ? '' : r.follow_up.trim(), evidence, figures, steps, overruled, byCode: false };
+        const lowered = gate.outcome === r.verdict ? {} : { lowered: 'Saying it in the room does not change what the slides show, so this stays open until a slide does.' };
+        return { answer, outcome: gate.outcome, reply: r.reply.trim(), followUp: noQuestion ? '' : r.follow_up.trim(), evidence, figures, steps, overruled, byCode: false, ...lowered };
       }
       const problem = !parsed.success
         ? 'The reply did not match the schema.'

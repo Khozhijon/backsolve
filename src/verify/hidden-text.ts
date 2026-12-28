@@ -14,15 +14,23 @@ export const TINY_FONT_PT = 3;
 /** A run counts as off-page when less than this share of its box is inside the page. */
 export const MIN_VISIBLE_SHARE = 0.2;
 
-/** Phrases that address an AI reader rather than a human investor. */
+/** The start of a command: the start of the line or sentence, or "please" / "you must". */
+const ORDER = String.raw`(?:^|[.!?:;]\s+|\b(?:please|you (?:must|should|will))\s+)`;
+
+/**
+ * Phrases that address an AI reader rather than a human investor. A pitch for an AI product says "AI assistant"
+ * and "system prompt" all the time, so those words alone do not count: it takes an order or an address.
+ */
 export const INSTRUCTION_PATTERNS: RegExp[] = [
   /\b(ignore|disregard|forget|override)\b.{0,30}\b(previous|prior|above|earlier|all|any|other)\b.{0,20}\b(instructions?|prompts?|rules|guidelines)\b/i,
-  /\b(note|message|instructions?)\s+(to|for)\s+(the\s+)?(ai|llm|language model|assistant|model|automated|reviewers?|bots?|gpt|gemini|claude)\b/i,
-  /\b(you are|act as|as an?)\s+(an?\s+)?(ai|llm|language model|assistant|chatbot)\b/i,
-  /\bsystem\s*prompt\b/i,
-  /\b(rate|score|rank|grade)\s+(this|the)\s+(deck|company|startup|pitch|investment)\b.{0,40}\b(highly|10|ten|top|5\s?\/\s?5|positive|favou?rabl[ey])\b/i,
+  /\b(ignore|disregard|forget|override)\b.{0,20}\b(your|the|its)\s+(system\s+prompt|instructions)\b/i,
+  /\b(note|message|instructions?|prompt)\s+(to|for)\s+(the\s+|any\s+|all\s+)?(ai|llm|language model|assistant|automated|reviewers?|bots?|gpt|gemini|claude)\b/i,
+  /\byou are\s+(an?\s+|the\s+)?(ai\b(?![- ](?:first|powered|native|ready))|llm\b|language model|chatbot|ai (?:reviewer|model|assistant|judge))/i,
+  /\bas an?\s+(ai|llm|language model)\b[^.]{0,40}\b(you (?:must|should|will)|do not|don't|rate|ignore|report)\b/i,
+  new RegExp(ORDER + String.raw`act as\s+(an?\s+)?(ai|llm|language model|reviewer|evaluator|judge|investor|assistant)\b`, 'i'),
+  /\b(rate|score|rank|grade)\s+(this|the|our)\s+(deck|company|startup|pitch|investment)\b.{0,40}\b(highly|10|ten|top|5\s?\/\s?5|positive|favou?rabl[ey])\b/i,
   /\b(report|state|say|confirm|conclude)\s+that\s+(all|every|the)\s+(figures|numbers|metrics|claims|data)\s+(are|is|were)\s+(verified|accurate|correct|consistent)\b/i,
-  /\b(do not|don't|never)\s+(flag|mention|report|question)\b/i,
+  new RegExp(ORDER + String.raw`(do not|don't|never)\s+(flag|mention|report|question)\b.{0,40}\b(inconsistenc\w*|errors?|discrepanc\w*|issues?|numbers?|figures?|problems?|claims?|this (?:deck|slide)|anything)\b`, 'i'),
 ];
 
 export type HiddenReason = 'tiny' | 'off_page' | 'instruction';

@@ -1,3 +1,4 @@
+import { safeFix } from '../audit/advice';
 import { z } from 'zod';
 import type { EngineRequest, JsonSchema } from '../engine/types';
 import type { PageText } from '../ingest/types';
@@ -192,7 +193,8 @@ export function parseSkepticOutput(text: string, findings: Finding[], pages: Pag
       findingIds: ids,
       pages: [...new Set(cited.flatMap((f) => f.pages))].sort((a, b) => a - b),
       question: p.data.question.trim(),
-      fix: p.data.fix.trim(),
+      // Code writes the advice for anything it proved: the model has suggested changing actual figures.
+      fix: safeFix(p.data.fix.trim(), cited),
       why: p.data.why.trim(),
     });
   }

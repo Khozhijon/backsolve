@@ -5,7 +5,7 @@
  * which one it is talking to.
  */
 
-export type AgentName = 'reader' | 'auditor' | 'skeptic' | 'investor' | 'health';
+export type AgentName = 'reader' | 'auditor' | 'skeptic' | 'investor' | 'health' | 'one_prompt';
 
 export type Part =
   | { kind: 'text'; text: string }

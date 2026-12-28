@@ -1,7 +1,7 @@
 import { OUTCOME_WORDS } from '../agents/investor';
 import type { Report } from '../pipeline/pipeline';
 import type { Finding, Severity } from '../schema/finding';
-import { fmtPages, plural } from './format';
+import { fmtPages, neededText, plural } from './format';
 
 /** Plain words for the severity levels, shown to people instead of high/medium/low. */
 export const SEVERITY_WORD: Record<Severity, string> = { high: 'Serious', medium: 'Check', low: 'Minor' };
@@ -59,6 +59,7 @@ export function reportMarkdown(
   const out = [`# Backsolve report: ${report.deck.name}`, '', `**${v.title}.** ${v.detail}`, ''];
   for (const f of report.findings) {
     out.push(`## ${f.id}. ${f.title}`, '', `${SEVERITY_WORD[f.severity]} · ${fmtPages(f.pages)} · ${originText(f)}`, '', f.explanation, '');
+    if (f.needed?.length) out.push(`**What would have to be true:** ${f.needed.map(neededText).join(' ')}`, '');
     for (const q of report.questions.filter((x) => x.findingIds.includes(f.id))) {
       out.push(audience === 'investor' ? `**Investor will ask:** ${q.question}` : `**How to fix it:** ${q.fix}`, '');
     }

@@ -24,7 +24,9 @@ export function verdictWords(turn: Pick<RehearsalTurn, 'outcome' | 'figures'>, f
 const ASKS_TOO = /,\s*(?:but|and|so)\s+(?:what|how|why|where|which|who|when|can|could|do|does|did|is|are|will|would)\b[^?]*\?\s*$/i;
 
 /** The reply without a question of its own, when the follow-up is about to ask it. */
-export function replyText(turn: Pick<RehearsalTurn, 'reply' | 'followUp'>): string {
+export function replyText(turn: Pick<RehearsalTurn, 'reply' | 'followUp' | 'lowered'>): string {
+  // Praise for an answer that code did not accept would contradict the verdict above it.
+  if (turn.lowered) return turn.lowered;
   if (!turn.followUp) return turn.reply;
   const sentences = turn.reply.trim().split(/(?<=[.!?])\s+/);
   while (sentences.length > 1 && sentences.at(-1)!.endsWith('?')) sentences.pop();

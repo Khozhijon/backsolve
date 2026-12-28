@@ -25,6 +25,8 @@ export interface NumberSpan {
   approx: boolean;
   /** "+" after the number ("10K+ users"). */
   plus: boolean;
+  /** The starting figure of a change ("grew from $1M …"): history, not the current figure. */
+  before?: boolean;
   /** Set on both ends of a range "$10–20M": the other end's index in the page's span list. */
   rangeWith?: number;
 }
@@ -97,7 +99,8 @@ export function spotNumbers(page: number, text: string): NumberSpan[] {
 
     const base = Number(numStr.replace(/,/g, ''));
     const scaleKey = (g.scale ?? '').trim().toLowerCase();
-    const scale = scaleKey ? (SCALE[scaleKey] ?? 1) : 1;
+    const otherUnit = !g.cur && isOtherUnit((g.scale ?? '').trim(), text.slice(0, start), text.slice(end));
+    const scale = scaleKey && !otherUnit ? (SCALE[scaleKey] ?? 1) : 1;
 
     const suffix = (g.suffix ?? '').trim();
 
@@ -128,6 +131,25 @@ export function spotNumbers(page: number, text: string): NumberSpan[] {
   return spans;
 }
 
+/** Without a currency sign, "18m runway" counts months and "500t" counts tonnes, not millions or trillions. */
+function isOtherUnit(letter: string, before: string, after: string): boolean {
+  if (/[$€£]\s?[\d.,]+\s?(?:[–—-]|to)\s?$/.test(before)) return false; // second end of "$1-2m"
+  if (letter === 'm') return /^\s*(?:of\s+)?(?:cash\s+)?runway\b/i.test(after) || /\brunway\b\s*(?:of|is|:|=)?\s*(?:~\s?|about\s+)?(?:[\d.]+\s?(?:[–—-]|to)\s?)?$/i.test(before);
+  if (letter === 't') return !/^\s*(?:market|opportunity|tam)\b/i.test(after);
+  return letter === 'T' && /^\s*(?:of\s+)?CO(?:2|₂)/i.test(after);
+}
+
+/**
+ * "grew from $1M to $3M" is a before and an after; "priced from $10 to $20" is a range.
+ * `lead` is the text in front of the first figure.
+ */
+function isChange(lead: string, between: string): boolean {
+  if (between.trim() !== 'to' || !/\bfrom\s+$/i.test(lead)) return false;
+  const near = lead.slice(-48);
+  if (/\b(?:gr[eo]w\w*|rose|ris(?:e|es|en|ing)|increas\w*|jump\w*|climb\w*|scal\w*|went|go(?:es|ing)?|up|down|f[ae]ll\w*|drop\w*|decreas\w*|declin\w*|improv\w*|expand\w*|doubl\w*|tripl\w*|cut|reduc\w*|shr[au]nk\w*|mov\w*)\b/i.test(near)) return true;
+  return !/\b(?:pric\w*|costs?|rang\w*|tiers?|plans?|fees?|charg\w*|anywhere|sizes?|contracts?|tickets?)\b/i.test(near);
+}
+
 /** "$10–20M", "10-20%", "5 to 8x": link the two ends and share scale, currency and unit. */
 function linkRanges(text: string, spans: NumberSpan[]): void {
   for (let i = 0; i + 1 < spans.length; i++) {
@@ -138,13 +160,18 @@ function linkRanges(text: string, spans: NumberSpan[]): void {
     if (!/^\s?(?:[–—-]|to)\s?$/.test(between)) continue;
     // A dash between two plain years is a date range, not a value range.
     if (a.kind === 'count' && b.kind === 'year') continue;
-    a.rangeWith = i + 1;
-    b.rangeWith = i;
+    // A change is two separate figures, but "from $1 to $3M" still shares what is written once.
+    if (isChange(text.slice(0, a.start), between)) a.before = true;
+    else {
+      a.rangeWith = i + 1;
+      b.rangeWith = i;
+    }
     // The first end inherits what is written only once, after the second end.
     const aRaw = a.raw.replace(/[^\d.,]+$/, '');
     if (a.raw === aRaw || /\d$/.test(a.raw)) {
       const aBase = Number(aRaw.replace(/^[^\d]+/, '').replace(/,/g, ''));
-      const bScale = scaleOf(b.raw);
+      // "12-18m runway": an "m" that was read as months scales nothing.
+      const bScale = Math.abs(b.value) === Number(b.raw.replace(/[^\d.]/g, '')) ? 1 : scaleOf(b.raw);
       if (bScale !== 1 && scaleOf(a.raw) === 1) a.value = aBase * bScale * Math.sign(a.value || 1);
       if (a.kind === 'count' && b.kind !== 'count' && b.kind !== 'year') a.kind = b.kind;
       if (!a.currency && b.currency) a.currency = b.currency;

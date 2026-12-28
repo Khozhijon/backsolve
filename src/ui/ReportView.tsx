@@ -1,12 +1,12 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RehearsalTurn } from '../agents/investor';
 import type { PageText } from '../ingest/types';
 import { browserNotebook, type Note } from '../memory/notebook';
-import { compareVersions, fingerprint, type Earlier } from '../memory/versions';
+import { compareVersions, fingerprint, problemKeys, type Earlier } from '../memory/versions';
 import type { RunResult } from '../orchestrator/runner';
 import type { Report } from '../pipeline/pipeline';
 import type { Finding } from '../schema/finding';
-import { fmtImplied, fmtMs, fmtPages, plural } from './format';
+import { fmtImplied, fmtMs, fmtNeeded, fmtPages, plural } from './format';
 import { Rehearsal, type RehearsalSetup } from './Rehearsal';
 import { FindingSlides, type Slides } from './SlideThumbs';
 import { verdictWords } from '../agents/display';
@@ -23,6 +23,34 @@ function download(name: string, text: string, type: string) {
 
 /** Cards where the second figure is what the claim would require, not what the deck's numbers produce. */
 const NEEDED = /^implied_(?:rate|annual_spend|churn_monthly|churn_annual|monthly_burn|conversion|cagr)$/;
+
+/** Tiles that the "what would have to be true" block says in full. */
+const SOLVED = /^implied_(?:annual_spend|churn_monthly|churn_annual|monthly_burn|conversion)$/;
+
+/** For each stated figure the slides' own numbers do not support: what one input would have to be. */
+function WouldNeed({ needed }: { needed: NonNullable<Finding['needed']> }) {
+  return (
+    <div class="needed">
+      <h4>What would have to be true</h4>
+      {needed.map((n) => (
+        <div key={n.claim}>
+          <p>
+            For <strong>{n.claim}</strong> to hold{n.options.length > 1 ? ', any one of these, with the other figures as stated' : ''}:
+          </p>
+          <ul>
+            {n.options.map((o, i) => (
+              <li key={i}>
+                {o.lead}
+                <strong class="need-figure">{fmtNeeded(o, o.value)}</strong>
+                {o.tail} <span class="muted small">deck says {fmtNeeded(o, o.stated)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** What the deck states next to what its own numbers give, or what its claim would need. */
 function Compare({ implied }: { implied: Finding['implied'] }) {
@@ -73,7 +101,6 @@ export function ReportView({
   pages,
   rehearsal,
   previous,
-  focus,
   onBack,
   onNextDraft,
 }: {
@@ -89,26 +116,26 @@ export function ReportView({
   rehearsal?: RehearsalSetup;
   /** The last audit of an earlier version of this deck. */
   previous?: Earlier;
-  /** Category of the finding to open first. */
-  focus?: string;
   onBack: () => void;
   /** Present on a sample that has a later draft bundled with it. */
   onNextDraft?: () => void;
 }) {
   const scope = `${full.deck.sha256}${sample ? ':sample' : ''}`;
   const [version, setVersion] = useState(0);
+  const keys = useMemo(() => problemKeys(full.findings), [full]);
+  const keyOf = (f: Finding) => keys.get(f.id) ?? fingerprint(f);
   /** What the founder said about each problem: on this file, and on the version before it. */
   const notes = useMemo(() => {
     const out = new Map<string, { now: Note; before: Note }>();
     for (const f of full.findings) {
-      const key = fingerprint(f);
+      const key = keyOf(f);
       out.set(key, { now: notebook.read(scope, key), before: previous ? notebook.read(`${previous.report.deck.sha256}${previous.sample ? ':sample' : ''}`, key) : {} });
     }
     return out;
   }, [full, previous, version]);
-  const noteOf = (f: Finding) => notes.get(fingerprint(f)) ?? { now: {}, before: {} };
+  const noteOf = (f: Finding) => notes.get(keyOf(f)) ?? { now: {}, before: {} };
   const save = (f: Finding, note: Note) => {
-    notebook.write(scope, fingerprint(f), note);
+    notebook.write(scope, keyOf(f), note);
     setVersion((v) => v + 1);
   };
   // An empty string on this version means "put back", and it outranks what was said on the last one.
@@ -125,7 +152,9 @@ export function ReportView({
   const diff = previous ? compareVersions(previous.report, full) : undefined;
 
   const [audience, setAudience] = useState<Audience>('investor');
-  const [selected, setSelected] = useState<string | undefined>(() => full.findings.find((f) => f.category === focus)?.id);
+  const [selected, setSelected] = useState<string | undefined>(undefined);
+  /** Counts card switches, so that each one can bring its heading into view once it is drawn. */
+  const [switched, setSwitched] = useState({ count: 0, focus: false });
   const [copied, setCopied] = useState<string | undefined>(undefined);
   const detail = useRef<HTMLElement>(null);
 
@@ -138,21 +167,32 @@ export function ReportView({
   const found = report.findings.findIndex((f) => f.id === selected);
   const index = found < 0 ? 0 : found;
   const current = report.findings[index];
+  const tiles = current?.implied.filter((i) => !(current.needed && SOLVED.test(i.key))) ?? [];
   const base = report.deck.name.replace(/\.pdf$/i, '');
 
-  const pick = (id: string) => {
+  const show = (id: string, focus: boolean) => {
     setSelected(id);
     setReason(undefined);
-    // On a narrow screen the detail sits under the list, so bring it into view.
-    if (window.matchMedia('(max-width: 820px)').matches) detail.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setSwitched((s) => ({ count: s.count + 1, focus }));
   };
+  const pick = (id: string) => show(id, false);
+  // Previous and Next sit inside the card they replace, so the focus has to be put somewhere: on the new heading.
   const move = (by: number) => {
     const next = report.findings[index + by];
-    if (next) {
-      setSelected(next.id);
-      setReason(undefined);
-    }
+    if (next) show(next.id, true);
   };
+  useEffect(() => {
+    const card = detail.current;
+    if (!switched.count || !card) return;
+    const heading = card.querySelector('h3');
+    if (switched.focus && heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    const { top } = card.getBoundingClientRect();
+    // Under the list on a narrow screen, or scrolled past on a wide one: bring the heading to the top.
+    if (top < 0 || top > window.innerHeight * 0.4) card.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }, [switched]);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(questionList(report, audience));
@@ -196,7 +236,7 @@ export function ReportView({
           </p>
           <h1 class="verdict-title">{verdict.title}</h1>
           <p class="verdict-detail">{verdict.detail}</p>
-          <p class="muted small">An automated check that can miss errors (on our held-out test it found 12 of 19 planted ones). It is not financial or investment advice.</p>
+          <p class="muted small">An automated check that can miss errors (on our held-out test, version 0.2.5 found 12 of 19 planted ones). It is not financial or investment advice.</p>
         </div>
         <ul class="stats">
           <li class="s-high">
@@ -290,6 +330,7 @@ export function ReportView({
             </p>
             <h3>{current.title}</h3>
             <p class="explain">{current.explanation}</p>
+            {current.needed && <WouldNeed needed={current.needed} />}
             {rehearsal && pages && (
               <p class="jump">
                 <button type="button" class="link small" onClick={() => detail.current?.querySelector<HTMLTextAreaElement>('.rehearsal textarea')?.focus()}>
@@ -309,20 +350,20 @@ export function ReportView({
 
             {slides ? (
               <FindingSlides finding={current} claims={report.claims} slides={slides}>
-                {current.implied.length > 0 && <Compare implied={current.implied} />}
+                {tiles.length > 0 && <Compare implied={tiles} />}
               </FindingSlides>
             ) : (
               <>
                 {pages && <div class="slide-wait">Drawing the slide…</div>}
-                {current.implied.length > 0 && <Compare implied={current.implied} />}
+                {tiles.length > 0 && <Compare implied={tiles} />}
               </>
             )}
 
             {rehearsal && pages && (
               <Rehearsal
-                key={fingerprint(current)}
+                key={keyOf(current)}
                 finding={current}
-                problem={fingerprint(current)}
+                problem={keyOf(current)}
                 question={report.questions.find((q) => q.findingIds.includes(current.id))?.question ?? `How do you explain this: ${current.explanation}`}
                 claims={report.claims}
                 pages={pages}
