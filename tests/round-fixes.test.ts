@@ -3,6 +3,7 @@ import { buildPageText, type RawTextItem } from '../src/ingest/layout';
 import { escapeDeckText } from '../src/agents/untrusted';
 import { callTool, isToolName } from '../src/tools/registry';
 import { compareVersions, runIncomplete } from '../src/memory/versions';
+import type { PageText } from '../src/ingest/types';
 import { visibleView } from '../src/verify/hidden-text';
 import { verifyClaim } from '../src/verify/quote';
 import type { Report } from '../src/pipeline/pipeline';
@@ -39,9 +40,10 @@ describe('judge round 1 fixes', () => {
   it('a run that did not finish never calls missing problems fixed', () => {
     const f = (title: string): Finding => ({ id: title, category: 'runway', severity: 'high', origin: 'rules', verdict: 'inconsistent', title, explanation: '', claimIds: [], pages: [1], working: [], implied: [], grounded: true });
     const mk = (sha: string, findings: Finding[], notChecked: string[]): Report => ({ deck: { name: sha, pages: 1, sha256: sha }, claims: [], findings, notChecked }) as unknown as Report;
-    const before = mk('a', [f('Runway does not match')], []);
-    expect(compareVersions(before, mk('b', [], [])).fixed).toHaveLength(1);
-    const partial = compareVersions(before, mk('b', [], ['The Auditor did not finish; only code checks ran.']));
+    const before = mk('a', [{ ...f('Runway does not match'), implied: [{ key: 'k', label: 'l', unit: 'months', value: 9, deckValue: 14 }] }], []);
+    const pages = [{ page: 1, text: 'Runway: 9 months' }] as PageText[];
+    expect(compareVersions(before, mk('b', [], []), pages).fixed).toHaveLength(1);
+    const partial = compareVersions(before, mk('b', [], ['The Auditor did not finish; only code checks ran.']), pages);
     expect(partial.fixed).toHaveLength(0);
     expect(partial.unchecked).toHaveLength(1);
     expect(runIncomplete({ notChecked: ['Stated more than once with different values: ARR.'] })).toBe(false);

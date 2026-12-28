@@ -45,7 +45,7 @@ describe('two problems of the same kind keep their own memory', () => {
     }
   });
   it('counts a fixed sum and a different new one as 1 fixed, 1 new', () => {
-    const diff = compareVersions(report(sums(A)), report(sums(B)));
+    const diff = compareVersions(report(sums(A)), report(sums(B)), [page(2, [B])]);
     expect([diff.fixed.length, diff.still.length, diff.added.length]).toEqual([1, 0, 1]);
   });
   it('keeps the same sum "still there" when its figures change', () => {

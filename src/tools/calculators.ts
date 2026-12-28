@@ -5,7 +5,12 @@
  * would have to believe for the deck's claim to hold (the "backsolve").
  *
  * All rates are fractions (4% = 0.04). Money is in one currency per call.
+ *
+ * Every input may carry `bounds` ("18+", "under $125K", "~7×"): a check speaks only when nothing inside them
+ * makes the claim true. The model never sets them; code reads them from the slide's words.
  */
+
+import { at, closest, quantifier, type Bounds, type Interval } from '../verify/bounds';
 
 // ---- Named thresholds (judges: every flag comes from one of these) ----
 
@@ -40,6 +45,8 @@ export interface Implied {
   unit: 'ratio' | 'money' | 'months' | 'multiple' | 'count';
   /** What the deck itself says for the same quantity, when it says it. */
   deckValue?: number;
+  /** The deck's money sign, when it is not the dollar. */
+  currency?: string;
 }
 
 /**
@@ -64,6 +71,8 @@ export interface NeededOption {
   tail?: string;
   /** The stated count that "{noun}" names. */
   countOf?: number;
+  /** The deck's money sign, when it is not the dollar. */
+  currency?: string;
 }
 
 export interface ToolResult {
@@ -77,6 +86,8 @@ export interface ToolResult {
   /** Relative gap between claimed and recomputed, when there is one. */
   gap?: number;
   needed?: Needed[];
+  /** An input the deck never stated was assumed: such a result is never serious. */
+  assumed?: boolean;
 }
 
 export type ToolName =
@@ -106,6 +117,20 @@ const whole = (x: number) => x.toLocaleString('en-US', { maximumFractionDigits: 
 /** Money in explanations: $2.1M, −$150K. Counts keep fmtNum. */
 export const fmtUsd = (x: number) => `${x < 0 ? '−' : ''}$${fmtNum(Math.abs(x))}`;
 
+/** Calculators write money in dollars; a deck in euros or pounds reads it in its own sign. */
+export function inCurrency(r: ToolResult, sign: string): ToolResult {
+  if (sign === '$') return r;
+  const swap = (s: string) => s.replace(/\$(?=\d)/g, sign);
+  const option = (o: NeededOption): NeededOption => ({ ...o, currency: sign, ...(o.lead ? { lead: swap(o.lead) } : {}), ...(o.tail ? { tail: swap(o.tail) } : {}) });
+  return {
+    ...r,
+    working: r.working.map(swap),
+    explanation: swap(r.explanation),
+    implied: r.implied.map((i) => ({ ...i, label: swap(i.label), currency: sign })),
+    ...(r.needed ? { needed: r.needed.map((n) => ({ claim: swap(n.claim), options: n.options.map(option) })) } : {}),
+  };
+}
+
 // ---- growth_rate ----
 
 export interface GrowthInput {
@@ -118,6 +143,7 @@ export interface GrowthInput {
   claimedRate?: number | null;
   /** Claimed overall multiple ("3x in two years"). */
   claimedMultiple?: number | null;
+  bounds?: Bounds;
 }
 
 export function growthRate(i: GrowthInput): ToolResult {
@@ -126,6 +152,9 @@ export function growthRate(i: GrowthInput): ToolResult {
   }
   const multiple = i.end / i.start;
   const rate = multiple ** (1 / i.periods) - 1;
+  const [start, end] = [at(i.bounds, 'start', i.start), at(i.bounds, 'end', i.end)];
+  const multiples: Interval = [end[0] / start[1], end[1] / start[0]];
+  const rates: Interval = [multiples[0] ** (1 / i.periods) - 1, multiples[1] ** (1 / i.periods) - 1];
   const per = i.periodUnit === 'year' ? 'year' : 'month';
   const working = [
     `multiple = ${fmtNum(i.end)} ÷ ${fmtNum(i.start)} = ${multiple.toFixed(2)}×`,
@@ -133,17 +162,19 @@ export function growthRate(i: GrowthInput): ToolResult {
   ];
   const implied: Implied[] = [{ key: 'implied_rate', label: `Growth per ${per} needed`, value: rate, unit: 'ratio' }];
   let verdict: Verdict = 'consistent';
-  let explanation = `Going from ${fmtNum(i.start)} to ${fmtNum(i.end)} in ${i.periods} ${per}s needs ${fmtPct(rate)} per ${per}.`;
+  let explanation = `Going from ${fmtNum(i.start)} to ${fmtNum(i.end)} in ${i.periods} ${per}${i.periods === 1 ? '' : 's'} needs ${fmtPct(rate)} per ${per}.`;
   let gap: number | undefined;
   if (i.claimedRate != null) {
     implied[0]!.deckValue = i.claimedRate;
-    gap = Math.abs(i.claimedRate - rate);
-    if (gap > GROWTH_TOLERANCE_PP && relGap(i.claimedRate, rate) > REL_TOLERANCE) {
+    const claim = at(i.bounds, 'claimedRate', i.claimedRate);
+    const [c, k] = closest(claim, rates);
+    gap = Math.abs(c - k);
+    if (gap > GROWTH_TOLERANCE_PP && relGap(c, k) > REL_TOLERANCE) {
       verdict = 'inconsistent';
-      explanation += ` The deck says ${fmtPct(i.claimedRate)}.`;
-    } else if (i.claimedRate > rate && relGap(i.claimedRate, rate) > REL_TOLERANCE) {
+      explanation += ` The deck says ${quantifier(claim)}${fmtPct(i.claimedRate)}.`;
+    } else if (c > k && relGap(c, k) > REL_TOLERANCE) {
       // Under two points a period, but it adds up: 10% against 8.1% is a quarter higher after a year.
-      const overshoot = ((1 + i.claimedRate) / (1 + rate)) ** i.periods;
+      const overshoot = ((1 + c) / (1 + k)) ** i.periods;
       if (overshoot > GROWTH_COMPOUND_MAX) {
         verdict = 'aggressive';
         explanation += ` The deck says ${fmtPct(i.claimedRate)}: over ${i.periods} ${per}s that would end ${fmtPct(overshoot - 1, 0)} higher than the series does.`;
@@ -156,11 +187,12 @@ export function growthRate(i: GrowthInput): ToolResult {
     needed.push({ claim: `${fmtPct(i.claimedRate)} growth a ${per} over ${i.periods} ${per}s`, options: [endOption(i.start * (1 + i.claimedRate) ** i.periods)] });
   }
   if (i.claimedMultiple != null) {
-    const g = relGap(i.claimedMultiple, multiple);
+    const claim = at(i.bounds, 'claimedMultiple', i.claimedMultiple);
+    const g = relGap(...closest(claim, multiples));
     if (g > REL_TOLERANCE) {
       needed.push({ claim: `${i.claimedMultiple}× growth`, options: [endOption(i.start * i.claimedMultiple)] });
       verdict = 'inconsistent';
-      explanation += ` The deck says ${i.claimedMultiple}×, the numbers give ${multiple.toFixed(2)}×.`;
+      explanation += ` The deck says ${quantifier(claim)}${i.claimedMultiple}×, the numbers give ${multiple.toFixed(2)}×.`;
       gap = Math.max(gap ?? 0, g);
     }
   }
@@ -175,6 +207,7 @@ export interface FunnelInput {
   som?: number | null;
   /** Years to reach the SOM, if stated. */
   years?: number | null;
+  bounds?: Bounds;
 }
 
 export function marketFunnel(i: FunnelInput): ToolResult {
@@ -188,15 +221,15 @@ export function marketFunnel(i: FunnelInput): ToolResult {
   if (tam != null && sam != null) {
     working.push(`SAM ÷ TAM = ${fmtUsd(sam)} ÷ ${fmtUsd(tam)} = ${fmtPct(sam / tam)}`);
     result.samShareOfTam = sam / tam;
-    if (sam > tam) problems.push(`SAM (${fmtUsd(sam)}) is larger than TAM (${fmtUsd(tam)}).`);
+    if (at(i.bounds, 'sam', sam)[0] > at(i.bounds, 'tam', tam)[1]) problems.push(`SAM (${fmtUsd(sam)}) is larger than TAM (${fmtUsd(tam)}).`);
   }
   if (sam != null && som != null) {
     const share = som / sam;
     working.push(`SOM ÷ SAM = ${fmtUsd(som)} ÷ ${fmtUsd(sam)} = ${fmtPct(share)}`);
     result.somShareOfSam = share;
     if (som <= sam && (tam == null || sam <= tam)) implied.push({ key: 'som_share_of_sam', label: 'Share of SAM the SOM implies', value: share, unit: 'ratio' });
-    if (som > sam) problems.push(`SOM (${fmtUsd(som)}) is larger than SAM (${fmtUsd(sam)}).`);
-  } else if (tam != null && som != null && som > tam) {
+    if (at(i.bounds, 'som', som)[0] > at(i.bounds, 'sam', sam)[1]) problems.push(`SOM (${fmtUsd(som)}) is larger than SAM (${fmtUsd(sam)}).`);
+  } else if (tam != null && som != null && at(i.bounds, 'som', som)[0] > at(i.bounds, 'tam', tam)[1]) {
     problems.push(`SOM (${fmtUsd(som)}) is larger than TAM (${fmtUsd(tam)}).`);
   }
   if (problems.length) {
@@ -204,7 +237,9 @@ export function marketFunnel(i: FunnelInput): ToolResult {
   }
   const share = result.somShareOfSam;
   const withinHorizon = i.years == null || i.years <= SOM_HORIZON_YEARS;
-  if (share !== undefined && share > SOM_SHARE_MAX && withinHorizon) {
+  // The smallest share the two figures' words allow.
+  const least = sam != null && som != null ? at(i.bounds, 'som', som)[0] / at(i.bounds, 'sam', sam)[1] : 0;
+  if (share !== undefined && least > SOM_SHARE_MAX && withinHorizon) {
     const when = i.years != null ? ` within ${i.years} years` : '';
     return {
       tool: 'market_funnel',
@@ -232,6 +267,7 @@ export interface BottomUpInput {
    * Then it is arithmetic and REL_TOLERANCE applies, not the 3× estimate band.
    */
   explicitProduct?: boolean | null;
+  bounds?: Bounds;
 }
 
 export function bottomUpMarket(i: BottomUpInput): ToolResult {
@@ -239,6 +275,8 @@ export function bottomUpMarket(i: BottomUpInput): ToolResult {
     return unverifiable('bottom_up_market', 'Needs positive customers, price, frequency and claimed market size.');
   }
   const computed = i.customers * i.price * i.perYear;
+  const [customers, price] = [at(i.bounds, 'customers', i.customers), at(i.bounds, 'price', i.price)];
+  const [claimed, possible] = closest(at(i.bounds, 'claimedMarket', i.claimedMarket), [customers[0] * price[0] * i.perYear, customers[1] * price[1] * i.perYear]);
   const factor = Math.max(computed / i.claimedMarket, i.claimedMarket / computed);
   const working = [`${fmtNum(i.customers)} customers × ${fmtUsd(i.price)} × ${i.perYear}/yr = ${fmtUsd(computed)}`, `claimed: ${fmtUsd(i.claimedMarket)} (${factor.toFixed(1)}× apart)`];
   const impliedPrice = i.claimedMarket / (i.customers * i.perYear);
@@ -247,7 +285,7 @@ export function bottomUpMarket(i: BottomUpInput): ToolResult {
       [{ key: 'implied_market', label: 'Market size the slide’s own numbers give', value: computed, unit: 'money', deckValue: i.claimedMarket }]
     : [{ key: 'implied_annual_spend', label: 'Annual spend per customer the claimed market needs', value: impliedPrice * i.perYear, unit: 'money', deckValue: i.price * i.perYear }];
   const gap = relGap(i.claimedMarket, computed);
-  const off = i.explicitProduct ? gap > REL_TOLERANCE : factor > BOTTOM_UP_MAX_GAP;
+  const off = i.explicitProduct ? relGap(claimed, possible) > REL_TOLERANCE : Math.max(possible / claimed, claimed / possible) > BOTTOM_UP_MAX_GAP;
   const verdict: Verdict = off ? 'inconsistent' : 'consistent';
   const explanation = !off
     ? i.explicitProduct
@@ -286,6 +324,8 @@ export interface UnitEconomicsInput {
   claimedLtv?: number | null;
   claimedLtvCac?: number | null;
   claimedPaybackMonths?: number | null;
+  /** Keys: revenue, grossMargin, churn, cac, claimedLtv, claimedLtvCac, claimedPaybackMonths. */
+  bounds?: Bounds;
 }
 
 export function unitEconomics(i: UnitEconomicsInput): ToolResult {
@@ -304,6 +344,11 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
   const margin = gm ?? 1;
   const ltv = (revenue * margin) / churn;
   const ltvNoMargin = revenue / churn;
+  // A margin the deck does not state can be anything up to 100%.
+  const [R, C] = [at(i.bounds, 'revenue', revenue), at(i.bounds, 'churn', churn)];
+  const M: Interval = gm != null ? at(i.bounds, 'grossMargin', gm) : [0, 1];
+  const A: Interval = yearly ? [R[0] / 12, R[1] / 12] : R;
+  const ltvRange: Interval = [(R[0] * M[0]) / C[1], (R[1] * M[1]) / C[0]];
   const working = [
     gm != null
       ? `LTV = ${revenueName} × gross margin ÷ ${per} churn = ${fmtUsd(revenue)} × ${fmtPct(gm, 0)} ÷ ${fmtPct(churn)} = ${fmtUsd(ltv)}`
@@ -320,7 +365,8 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
   const statedRevenue = yearly ? i.revenueAnnual : i.arpuMonthly;
 
   if (i.claimedLtv != null) {
-    const g = relGap(i.claimedLtv, ltv);
+    const claim = at(i.bounds, 'claimedLtv', i.claimedLtv);
+    const g = relGap(...closest(claim, ltvRange));
     gap = g;
     if (g > REL_TOLERANCE) {
       if (gm != null && i.claimedLtv > 0) {
@@ -336,7 +382,7 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
       problems.push(
         noMargin
           ? `The deck's LTV (${fmtUsd(i.claimedLtv)}) matches ${revenueName} ÷ churn without gross margin; with ${fmtPct(gm!, 0)} margin it is ${fmtUsd(ltv)}.`
-          : `The deck's LTV is ${fmtUsd(i.claimedLtv)}; its own inputs give ${fmtUsd(ltv)}.`,
+          : `The deck's LTV is ${quantifier(claim)}${fmtUsd(i.claimedLtv)}; its own inputs give ${fmtUsd(ltv)}${gm == null ? ' even at 100% gross margin, and no margin is stated' : ''}.`,
       );
     }
   }
@@ -348,8 +394,10 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
     result.paybackMonths = payback;
     working.push(`LTV:CAC = ${fmtUsd(ltv)} ÷ ${fmtUsd(i.cac)} = ${ratio.toFixed(1)}×`);
     working.push(`CAC payback = ${fmtUsd(i.cac)} ÷ (${fmtUsd(arpuMonthly)} a month × ${fmtPct(margin, 0)}) = ${payback.toFixed(1)} months`);
+    const cacRange = at(i.bounds, 'cac', i.cac);
     if (i.claimedLtvCac != null) {
-      const g = relGap(i.claimedLtvCac, ratio);
+      const claim = at(i.bounds, 'claimedLtvCac', i.claimedLtvCac);
+      const g = relGap(...closest(claim, [ltvRange[0] / cacRange[1], ltvRange[1] / cacRange[0]]));
       gap = Math.max(gap ?? 0, g);
       if (g > REL_TOLERANCE) {
         // Backsolve: the churn the claimed ratio needs.
@@ -359,17 +407,20 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
         if (gm != null && i.claimedLtvCac > 0) {
           needed.push({ claim: `${i.claimedLtvCac}× LTV:CAC`, options: [{ value: ltv / i.claimedLtvCac, unit: 'money', stated: i.cac, tail: ' of CAC' }, ...churnOption(neededChurn)] });
         }
-        problems.push(`The deck says LTV:CAC ${i.claimedLtvCac}×; at the stated ${fmtPct(churn)} ${per} churn it is ${ratio.toFixed(1)}×. The claim needs ${fmtPct(neededChurn, 2)} ${per} churn.`);
+        problems.push(`The deck says LTV:CAC ${quantifier(claim)}${i.claimedLtvCac}×; at the stated ${fmtPct(churn)} ${per} churn it is ${ratio.toFixed(1)}×${gm == null ? ' even at 100% gross margin' : ''}. The claim needs ${fmtPct(neededChurn, 2)} ${per} churn.`);
       }
     }
     if (i.claimedPaybackMonths != null) {
-      const g = relGap(i.claimedPaybackMonths, payback);
-      if (g > REL_TOLERANCE && Math.abs(i.claimedPaybackMonths - payback) > 1) {
+      const claim = at(i.bounds, 'claimedPaybackMonths', i.claimedPaybackMonths);
+      const [c, k] = closest(claim, [cacRange[0] / (A[1] * M[1]), cacRange[1] / (A[0] * M[0])]);
+      const g = relGap(c, k);
+      // A payback slower than stated only when the claim is the faster one: a cautious claim is not a finding.
+      if (c < k && g > REL_TOLERANCE && k - c > 1) {
         implied.push({ key: 'payback_months', label: 'CAC payback from the deck’s own inputs', value: payback, unit: 'months', deckValue: i.claimedPaybackMonths });
         if (gm != null && i.claimedPaybackMonths > 0) {
           needed.push({ claim: `a ${i.claimedPaybackMonths}-month CAC payback`, options: [{ value: i.claimedPaybackMonths * arpuMonthly * margin, unit: 'money', stated: i.cac, tail: ' of CAC' }] });
         }
-        problems.push(`The deck says ${i.claimedPaybackMonths}-month payback; its inputs give ${payback.toFixed(1)} months.`);
+        problems.push(`The deck says ${quantifier(claim)}${i.claimedPaybackMonths}-month payback; its inputs give ${payback.toFixed(1)} months${gm == null ? ' even at 100% gross margin' : ''}.`);
         gap = Math.max(gap ?? 0, g);
       }
     }
@@ -379,7 +430,7 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
     implied.push({ key: 'ltv', label: 'LTV from the deck’s own inputs', value: ltv, unit: 'money', deckValue: i.claimedLtv });
   }
   // Figures that agree with each other can still lose money on every customer.
-  const losing = problems.length === 0 && i.cac != null && i.cac > ltv;
+  const losing = problems.length === 0 && i.cac != null && at(i.bounds, 'cac', i.cac)[0] > ltvRange[1];
   return {
     tool: 'unit_economics',
     verdict: problems.length ? 'inconsistent' : losing ? 'aggressive' : 'consistent',
@@ -393,15 +444,46 @@ export function unitEconomics(i: UnitEconomicsInput): ToolResult {
         : 'The unit economics agree with their own inputs.',
     ...(gap !== undefined ? { gap } : {}),
     ...withNeeded(needed),
+    ...(gm == null && problems.length ? { assumed: true } : {}),
+  };
+}
+
+// ---- CAC payback (code only: it needs no churn) ----
+
+export function cacPayback(i: { arpuMonthly: number; grossMargin?: number | null; cac: number; claimedMonths: number; bounds?: Bounds }): ToolResult {
+  if (!(i.arpuMonthly > 0) || !(i.cac > 0) || !(i.claimedMonths > 0)) return unverifiable('unit_economics', 'Needs positive revenue per customer, CAC and claimed payback.');
+  const gm = i.grossMargin ?? null;
+  const margin = gm ?? 1;
+  const payback = i.cac / (i.arpuMonthly * margin);
+  const A = at(i.bounds, 'revenue', i.arpuMonthly);
+  const M: Interval = gm != null ? at(i.bounds, 'grossMargin', gm) : [0, 1];
+  const cac = at(i.bounds, 'cac', i.cac);
+  const claim = at(i.bounds, 'claimedPaybackMonths', i.claimedMonths);
+  const [c, k] = closest(claim, [cac[0] / (A[1] * M[1]), cac[1] / (A[0] * M[0])]);
+  const gap = relGap(c, k);
+  const off = c < k && gap > REL_TOLERANCE && k - c > 1;
+  const at100 = gm == null ? ' even at 100% gross margin' : '';
+  return {
+    tool: 'unit_economics',
+    verdict: off ? 'inconsistent' : 'consistent',
+    working: [`CAC payback = ${fmtUsd(i.cac)} ÷ (${fmtUsd(i.arpuMonthly)} a month × ${fmtPct(margin, 0)}) = ${payback.toFixed(1)} months`],
+    result: { paybackMonths: payback },
+    implied: off ? [{ key: 'payback_months', label: 'CAC payback from the deck’s own inputs', value: payback, unit: 'months', deckValue: i.claimedMonths }] : [],
+    explanation: off ? `The deck says ${quantifier(claim)}${i.claimedMonths}-month payback; its inputs give ${payback.toFixed(1)} months${at100}.` : 'CAC payback agrees with its own inputs.',
+    gap,
+    ...(off && gm != null ? withNeeded([{ claim: `a ${i.claimedMonths}-month CAC payback`, options: [{ value: i.claimedMonths * i.arpuMonthly * margin, unit: 'money' as const, stated: i.cac, tail: ' of CAC' }] }]) : {}),
+    ...(off && gm == null ? { assumed: true } : {}),
   };
 }
 
 // ---- ltv_cac_ratio (code only: the deck gives LTV, CAC and their ratio, but not what LTV is built from) ----
 
-export function ltvCacRatio(i: { ltv: number; cac: number; claimed: number }): ToolResult {
+export function ltvCacRatio(i: { ltv: number; cac: number; claimed: number; bounds?: Bounds }): ToolResult {
   if (!(i.ltv > 0) || !(i.cac > 0) || !(i.claimed > 0)) return unverifiable('unit_economics', 'Needs positive LTV, CAC and claimed ratio.');
   const ratio = i.ltv / i.cac;
-  const gap = relGap(i.claimed, ratio);
+  const [ltv, cac] = [at(i.bounds, 'ltv', i.ltv), at(i.bounds, 'cac', i.cac)];
+  const claim = at(i.bounds, 'claimed', i.claimed);
+  const gap = relGap(...closest(claim, [ltv[0] / cac[1], ltv[1] / cac[0]]));
   const off = gap > REL_TOLERANCE;
   return {
     tool: 'unit_economics',
@@ -420,14 +502,14 @@ export function ltvCacRatio(i: { ltv: number; cac: number; claimed: number }): T
           },
         ])
       : {}),
-    explanation: off ? `The deck says LTV:CAC ${i.claimed}×; its own ${fmtUsd(i.ltv)} LTV and ${fmtUsd(i.cac)} CAC give ${ratio.toFixed(1)}×.` : 'LTV:CAC agrees with the deck’s own LTV and CAC.',
+    explanation: off ? `The deck says LTV:CAC ${quantifier(claim)}${i.claimed}×; its own ${fmtUsd(i.ltv)} LTV and ${fmtUsd(i.cac)} CAC give ${ratio.toFixed(1)}×.` : 'LTV:CAC agrees with the deck’s own LTV and CAC.',
     gap,
   };
 }
 
 // ---- written_product (code only: reads a multiplication straight from the slide) ----
 
-export function writtenProduct(i: { factors: Array<{ value: number; kind: 'currency' | 'percent' | 'count'; noun?: boolean }>; claimed: number; monthly: boolean }): ToolResult {
+export function writtenProduct(i: { factors: Array<{ value: number; kind: 'currency' | 'percent' | 'count'; noun?: boolean; bound?: Interval }>; claimed: number; claimedBound?: Interval; monthly: boolean }): ToolResult {
   const money = i.factors.some((f) => f.kind === 'currency');
   const show = (f: { value: number; kind: string }) => (f.kind === 'percent' ? fmtPct(f.value / 100, 0) : f.kind === 'currency' ? fmtUsd(f.value) : fmtNum(f.value));
   const product = i.factors.reduce((a, f) => a * (f.kind === 'percent' ? f.value / 100 : f.value), 1);
@@ -436,7 +518,11 @@ export function writtenProduct(i: { factors: Array<{ value: number; kind: 'curre
   // already multiplies by 12 months: applying it twice would pass a total twelve times too big.
   const already = i.factors.some((f) => f.kind === 'count' && f.value === 12 && !f.noun);
   const readings = i.monthly && !already ? [product, product * 12] : [product];
-  const off = readings.every((r) => relGap(i.claimed, r) > REL_TOLERANCE);
+  const scaled = (f: (typeof i.factors)[number], end: 0 | 1) => (f.bound ? f.bound[end] : f.value) / (f.kind === 'percent' ? 100 : 1);
+  const low = i.factors.reduce((a, f) => a * scaled(f, 0), 1);
+  const high = i.factors.reduce((a, f) => a * scaled(f, 1), 1);
+  const claim = i.claimedBound ?? [i.claimed, i.claimed];
+  const off = readings.every((r) => relGap(...closest(claim, [(low * r) / product, (high * r) / product])) > REL_TOLERANCE);
   const gap = relGap(i.claimed, product);
   // One factor solved for by dividing the total by the rest. A monthly price with an undated total has two
   // readings, so nothing is solved; a bare 12 is the months in a year, not an input.
@@ -468,6 +554,8 @@ export interface RunwayInput {
   cash: number;
   monthlyNetBurn: number;
   claimedMonths: number;
+  /** Keys: cash, monthlyNetBurn (as a positive burn), claimedMonths. */
+  bounds?: Bounds;
 }
 
 export function runway(i: RunwayInput): ToolResult {
@@ -479,7 +567,13 @@ export function runway(i: RunwayInput): ToolResult {
   const neededBurn = i.cash / i.claimedMonths;
   const working = [`runway = ${fmtUsd(i.cash)} ÷ ${fmtUsd(burn)}/month = ${months.toFixed(1)} months`];
   const implied: Implied[] = [{ key: 'implied_monthly_burn', label: `Monthly burn that ${i.claimedMonths} months of runway needs`, value: neededBurn, unit: 'money', deckValue: burn }];
-  const off = Math.abs(i.claimedMonths - months) > RUNWAY_TOLERANCE_MONTHS && relGap(i.claimedMonths, months) > REL_TOLERANCE;
+  const cash = at(i.bounds, 'cash', i.cash);
+  const burnRange = at(i.bounds, 'monthlyNetBurn', burn);
+  const claim = at(i.bounds, 'claimedMonths', i.claimedMonths);
+  const [c, k] = closest(claim, [cash[0] / burnRange[1], cash[1] / burnRange[0]]);
+  const apart = Math.abs(c - k) > RUNWAY_TOLERANCE_MONTHS && relGap(c, k) > REL_TOLERANCE;
+  // Only a runway claimed longer than the money lasts is wrong: a shorter one is the founder being careful.
+  const off = apart && c > k;
   return {
     tool: 'runway',
     verdict: off ? 'inconsistent' : 'consistent',
@@ -487,8 +581,10 @@ export function runway(i: RunwayInput): ToolResult {
     result: { months },
     implied,
     explanation: off
-      ? `The deck claims ${i.claimedMonths} months; ${fmtUsd(i.cash)} at ${fmtUsd(burn)}/month lasts ${months.toFixed(1)}. The claim needs burn of ${fmtUsd(neededBurn)}/month.`
-      : `Runway of ${months.toFixed(1)} months agrees with the claim.`,
+      ? `The deck claims ${quantifier(claim)}${i.claimedMonths} months; ${fmtUsd(i.cash)} at ${fmtUsd(burn)}/month lasts ${months.toFixed(1)}. The claim needs burn of ${fmtUsd(neededBurn)}/month.`
+      : apart
+        ? `Runway is ${months.toFixed(1)} months, longer than the ${i.claimedMonths} claimed: a cautious figure.`
+        : `Runway of ${months.toFixed(1)} months agrees with the claim.`,
     gap: relGap(i.claimedMonths, months),
     ...(off
       ? withNeeded([
@@ -516,6 +612,8 @@ export interface RevenueInput {
   priceMonthly?: number | null;
   /** Claimed monthly revenue for the users × conversion × price check. */
   claimedMonthlyRevenue?: number | null;
+  /** Keys: mrr, arr, users, conversion, priceMonthly, claimedMonthlyRevenue. */
+  bounds?: Bounds;
 }
 
 export function revenueMath(i: RevenueInput): ToolResult {
@@ -530,18 +628,21 @@ export function revenueMath(i: RevenueInput): ToolResult {
   if (i.mrr != null && i.arr != null && i.mrr > 0 && i.arr > 0) {
     checked = true;
     const annual = i.mrr * 12;
-    const g = relGap(i.arr, annual);
+    const mrr = at(i.bounds, 'mrr', i.mrr);
+    const arr = at(i.bounds, 'arr', i.arr);
+    const g = relGap(...closest(arr, [mrr[0] * 12, mrr[1] * 12]));
     gap = g;
     working.push(`MRR × 12 = ${fmtUsd(i.mrr)} × 12 = ${fmtUsd(annual)}; ARR stated ${fmtUsd(i.arr)} (${fmtPct(g)} apart)`);
     result.mrrTimes12 = annual;
     if (g > CONSISTENCY_BAND) implied.push({ key: 'arr_from_mrr', label: 'ARR that MRR × 12 gives', value: annual, unit: 'money', deckValue: i.arr });
     if (g > CONSISTENCY_BAND) needed.push({ claim: `the ${fmtUsd(i.arr)} ARR`, options: [{ value: i.arr / 12, unit: 'money', stated: i.mrr, tail: ' of MRR' }] });
-    if (g > CONSISTENCY_BAND) problems.push(`ARR ${fmtUsd(i.arr)} and MRR ${fmtUsd(i.mrr)} (× 12 = ${fmtUsd(annual)}) disagree by ${fmtPct(g)}.`);
+    if (g > CONSISTENCY_BAND) problems.push(`ARR ${quantifier(arr)}${fmtUsd(i.arr)} and MRR ${fmtUsd(i.mrr)} (× 12 = ${fmtUsd(annual)}) disagree by ${fmtPct(g)}.`);
   }
   if (i.users != null && i.conversion != null && i.priceMonthly != null && i.claimedMonthlyRevenue != null) {
     checked = true;
     const computed = i.users * i.conversion * i.priceMonthly;
-    const g = relGap(i.claimedMonthlyRevenue, computed);
+    const [u, v, p] = [at(i.bounds, 'users', i.users), at(i.bounds, 'conversion', i.conversion), at(i.bounds, 'priceMonthly', i.priceMonthly)];
+    const g = relGap(...closest(at(i.bounds, 'claimedMonthlyRevenue', i.claimedMonthlyRevenue), [u[0] * v[0] * p[0], u[1] * v[1] * p[1]]));
     gap = Math.max(gap ?? 0, g);
     working.push(`users × conversion × price = ${fmtNum(i.users)} × ${fmtPct(i.conversion)} × ${fmtUsd(i.priceMonthly)} = ${fmtUsd(computed)}/month`);
     result.computedMonthlyRevenue = computed;
@@ -585,6 +686,8 @@ export interface ShareSumInput {
   label: string;
   /** Shares as fractions (0.4 for 40%). */
   parts: number[];
+  /** "under 5%": one interval per part, in order. */
+  partBounds?: Interval[];
 }
 
 export function shareSum(i: ShareSumInput): ToolResult {
@@ -593,7 +696,8 @@ export function shareSum(i: ShareSumInput): ToolResult {
   const working = [`${i.parts.map((p) => fmtPct(p, 1)).join(' + ')} = ${fmtPct(sum, 1)}`];
   const whole = i.parts.every((p) => Math.abs(p * 100 - Math.round(p * 100)) < 1e-6);
   const slack = whole ? Math.min(i.parts.length * SHARE_SUM_TOLERANCE_PP, SHARE_ROUNDING_MAX_PP) : SHARE_SUM_TOLERANCE_PP;
-  const off = Math.abs(sum - 1) > slack + 1e-9;
+  const range = i.parts.reduce<[number, number]>((a, p, k) => [a[0] + (i.partBounds?.[k]?.[0] ?? p), a[1] + (i.partBounds?.[k]?.[1] ?? p)], [0, 0]);
+  const off = Math.abs(sum - 1) > slack + 1e-9 && !(range[0] <= 1 + slack && range[1] >= 1 - slack);
   return {
     tool: 'share_sum',
     verdict: off ? 'inconsistent' : 'consistent',

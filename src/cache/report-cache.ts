@@ -42,6 +42,11 @@ export function cacheKey(p: CacheKeyParts): string {
   return `${p.sha256}|${p.engine}|${p.model}|${p.pipelineVersion}|${canonicalJson(opts)}`;
 }
 
+/** True when part of the deck was never looked at: such a report is shown, but not served again from the cache. */
+export function partlyRead(r: Pick<Report, 'unreadPages' | 'notChecked'>): boolean {
+  return (r.unreadPages?.length ?? 0) > 0 || (r.notChecked ?? []).some((n) => /could not be read|did not finish|cannot vouch/i.test(n));
+}
+
 export class ReportCache {
   constructor(
     private readonly store: KvStore<CachedAudit>,
@@ -51,15 +56,17 @@ export class ReportCache {
 
   async get(parts: CacheKeyParts): Promise<CachedAudit | undefined> {
     try {
-      return await this.store.get(cacheKey(parts));
+      const hit = await this.store.get(cacheKey(parts));
+      // Entries stored before partial reads were kept out are skipped too.
+      return hit && !partlyRead(hit.report) ? hit : undefined;
     } catch {
       return undefined; // A broken cache must never block an audit.
     }
   }
 
-  /** Stores only finished runs: a partial or cancelled report is not reused. */
+  /** Stores only finished runs that read the whole deck: a partial or cancelled report is not reused. */
   async put(parts: CacheKeyParts, report: Report, run: RunResult): Promise<boolean> {
-    if (run.status !== 'done') return false;
+    if (run.status !== 'done' || partlyRead(report)) return false;
     const key = cacheKey(parts);
     try {
       await this.store.put(key, { key, savedAt: this.now(), deckName: report.deck.name, report, run });

@@ -1,14 +1,14 @@
 import type { Implied, Needed, NeededOption } from '../tools/calculators';
 
-/** $1.2M, $142K, $1,150 (two significant decimals at most). */
-export function fmtMoney(v: number): string {
-  const sign = v < 0 ? '−' : '';
+/** $1.2M, $142K, $1,150 (two significant decimals at most), in the deck's own money sign. */
+export function fmtMoney(v: number, money = '$'): string {
+  const sign = `${v < 0 ? '−' : ''}${money}`;
   const a = Math.abs(v);
   const trim = (n: number) => String(Number(n.toFixed(n < 10 ? 2 : 1)));
-  if (a >= 1e9) return `${sign}$${trim(a / 1e9)}B`;
-  if (a >= 1e6) return `${sign}$${trim(a / 1e6)}M`;
-  if (a >= 1e4) return `${sign}$${trim(a / 1e3)}K`;
-  return `${sign}$${Math.round(a).toLocaleString('en-US')}`;
+  if (a >= 1e9) return `${sign}${trim(a / 1e9)}B`;
+  if (a >= 1e6) return `${sign}${trim(a / 1e6)}M`;
+  if (a >= 1e4) return `${sign}${trim(a / 1e3)}K`;
+  return `${sign}${Math.round(a).toLocaleString('en-US')}`;
 }
 
 /** 0.257 → "25.7%". */
@@ -16,10 +16,10 @@ export function fmtRatio(v: number): string {
   return `${String(Number((v * 100).toFixed(1)))}%`;
 }
 
-export function fmtImplied(i: Pick<Implied, 'unit'>, v: number): string {
+export function fmtImplied(i: Pick<Implied, 'unit' | 'currency'>, v: number): string {
   switch (i.unit) {
     case 'money':
-      return fmtMoney(v);
+      return fmtMoney(v, i.currency);
     case 'ratio':
       return fmtRatio(v);
     case 'months':
@@ -32,10 +32,10 @@ export function fmtImplied(i: Pick<Implied, 'unit'>, v: number): string {
 }
 
 /** A figure in a "what would have to be true" line: prices under $100 keep their cents, small rates two decimals. */
-export function fmtNeeded(o: Pick<NeededOption, 'unit'>, v: number): string {
-  if (o.unit === 'money' && Math.abs(v) < 100 && !Number.isInteger(v)) return `$${v.toFixed(2)}`;
+export function fmtNeeded(o: Pick<NeededOption, 'unit' | 'currency'>, v: number): string {
+  if (o.unit === 'money' && Math.abs(v) < 100 && !Number.isInteger(v)) return `${o.currency ?? '$'}${v.toFixed(2)}`;
   if (o.unit === 'ratio' && v < 0.1) return `${String(Number((v * 100).toFixed(2)))}%`;
-  return fmtImplied({ unit: o.unit === 'amount' ? 'count' : o.unit }, v);
+  return fmtImplied({ unit: o.unit === 'amount' ? 'count' : o.unit, ...(o.currency ? { currency: o.currency } : {}) }, v);
 }
 
 /** One whole sentence, for the Markdown report. It says what would be needed, never what to change. */

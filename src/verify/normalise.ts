@@ -1,4 +1,5 @@
 import type { Claim, Verification } from '../schema/claim';
+import { qualifier } from './bounds';
 import { valuesClose } from './quote';
 import { spotNumbers } from './spotter';
 
@@ -25,8 +26,10 @@ export interface TypedValue {
   value: number;
   unit: TypedUnit;
   approx: boolean;
-  /** "10K+": the value is a lower bound. */
+  /** "10K+", "at least", "over": the value is a lower bound. */
   atLeast: boolean;
+  /** "under", "<", "up to": the value is an upper bound. */
+  atMost: boolean;
   range?: { low: number; high: number };
   /** The starting figure of an undated change ("grew from $1M …"): not today's figure. */
   historic?: boolean;
@@ -134,11 +137,13 @@ export function normaliseClaim(claim: Claim & { verification?: Verification }): 
   if (unit === 'count' || unit === 'months' || unit === 'years' || unit === 'none') value = wholeDuration(claim, value);
   value *= scale ?? 1;
 
+  const words = span ? qualifier(claim.quote.slice(0, span.start), claim.quote.slice(span.end)) : {};
   const typed: TypedValue = {
     value,
     unit,
-    approx: span?.approx ?? false,
-    atLeast: span?.plus ?? false,
+    approx: Boolean(span?.approx || words.approx),
+    atLeast: !words.atMost && Boolean(span?.plus || words.atLeast),
+    atMost: Boolean(words.atMost),
     cadence: detectCadence(claim.quote, claim.period, claim.metric, claim.statement),
     period: parsePeriod(claim.period) ?? parsePeriod(claim.quote),
     runRate: /\brun[\s-]?rate\b|\bannuali[sz]ed\b/i.test(`${claim.quote} ${claim.statement}`),

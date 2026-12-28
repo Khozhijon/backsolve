@@ -72,6 +72,10 @@ export function App() {
   const [text, setText] = useState<{ sha256: string; pages: PageText[] } | undefined>();
   /** Slug of the sample on screen, and what its rehearsal has recorded. */
   const sampleSlug = useRef<string | undefined>(undefined);
+  /** Loads the deck on screen once more, past the cache. */
+  const reload = useRef<(() => void) | undefined>(undefined);
+  /** A report reopened without its PDF that is to be audited afresh when the file is chosen again. */
+  const [again, setAgain] = useState<{ sha256: string; name: string } | undefined>();
 
   useEffect(() => {
     void cache.recent().then(setRecent);
@@ -101,12 +105,16 @@ export function App() {
 
   /** Ticked by the visitor before a deck of their own may be sent to the model. The samples need none of it. */
   const [agreed, setAgreed] = useState(false);
+  /** The same tick, read at the moment a rehearsal answer would be sent. */
+  const agreedRef = useRef(agreed);
+  agreedRef.current = agreed;
 
   /**
    * `sample`: the id of a bundled sample deck; when a recording of real answers exists for it, it is replayed instead of calling the model.
    * `before`: the audit this deck is the next draft of, when the app knows it.
+   * `fresh`: ask the model again even if this browser has a report for the file.
    */
-  async function start(load: (onSlide: (deck: Deck, thumbs: Thumbs) => void) => Promise<LoadedDeck>, name: string, sample?: string, before?: Earlier) {
+  async function start(load: (onSlide: (deck: Deck, thumbs: Thumbs) => void) => Promise<LoadedDeck>, name: string, sample?: string, before?: Earlier, fresh = false) {
     if (!engine) return;
     setPhase({ kind: 'loading', name });
     try {
@@ -118,17 +126,20 @@ export function App() {
       });
       setText({ sha256: deck.sha256, pages: deck.pages });
       sampleSlug.current = sample;
+      reload.current = () => void start(load, name, sample, before, true);
+      const skipCache = fresh || again?.sha256 === deck.sha256;
+      if (again?.sha256 === deck.sha256) setAgain(undefined);
       const golden = sample ? await loadGolden(sample) : undefined;
       let eng: Engine = golden ? new RecordingEngine(noLiveEngine('firebase', golden.model), golden.recording) : await engine.create();
       // On the dev server, a sample with no recording yet is audited live and its answers are kept for one.
       if (sample && !golden && import.meta.env.DEV && engine.id.startsWith('firebase')) eng = new RecordingEngine(eng, {}, recordSample(`sample-${PIPELINE_VERSION.replaceAll('.', '')}`, sample));
-      const note = golden ? `Sample report: real ${golden.model} answers recorded on ${golden.recordedAt.slice(0, 10)}, replayed without a live call. Upload your own deck for a live audit.` : engine.note;
+      const note = golden ? `The recording: real ${golden.model} answers from ${golden.recordedAt.slice(0, 10)}. Upload your own deck for a live audit.` : engine.note;
       const isSample = golden !== undefined;
       // A replay uses the year it was recorded in: the year is part of the requests, and judging runs into 2027.
       const opts = { asOfYear: golden ? new Date(golden.recordedAt).getFullYear() : new Date().getFullYear(), ...(images.size ? { images } : {}) };
       const parts: CacheKeyParts = { sha256: deck.sha256, engine: golden ? `replay:${eng.id}` : eng.id, model: eng.model, pipelineVersion: PIPELINE_VERSION, opts };
       // A sample replays in a moment, and always with the code that is deployed now.
-      const hit = isSample ? undefined : await cache.get(parts);
+      const hit = isSample || skipCache ? undefined : await cache.get(parts);
       if (hit) {
         setPhase({ kind: 'report', report: hit.report, run: hit.run, fromCache: true, sample: isSample, engineNote: note, ...(before ? { previous: before } : {}) });
         return;
@@ -170,7 +181,15 @@ export function App() {
     return {
       engine: async () => {
         let live: Promise<Engine> | undefined;
-        const lazy: Engine = { id: 'firebase', model: chosen.id, generate: async (req, signal) => (await (live ??= chosen.create())).generate(req, signal) };
+        // Only what has no recording reaches this: nothing leaves the browser for the model without the tick.
+        const lazy: Engine = {
+          id: 'firebase',
+          model: chosen.id,
+          generate: async (req, signal) => {
+            if (chosen.id !== 'scripted' && !agreedRef.current) throw new Error('tick the box first: this answer would go to the live model');
+            return (await (live ??= chosen.create())).generate(req, signal);
+          },
+        };
         const recorded = slug ? await loadRehearsal(slug) : undefined;
         if (!slug) return chosen.create();
         const keep = import.meta.env.DEV ? recordSample(`rehearsal-${PIPELINE_VERSION.replaceAll('.', '')}`, slug) : undefined;
@@ -183,8 +202,9 @@ export function App() {
         if (said.length > 0 && said[0] !== forProblem.find((a) => a.turn === 0)?.answer) return [];
         return forProblem.filter((a) => a.turn === said.length).map((a) => a.answer);
       },
-      note: 'Your answer and these slides go to Google’s Gemini, which may keep and read them. Answer live only if you are 18 or over, outside the EEA, Switzerland and the UK, with nothing confidential or personal.',
-      ...(slug ? { chipsNote: 'The suggested answers replay real model replies. Your own words go to Gemini, live, which may keep and read them: 18 or over only, not from the EEA, Switzerland or the UK, nothing confidential or personal.' } : {}),
+      note: 'Your answer and these slides go to Google’s Gemini, which may keep and read them.',
+      ...(slug ? { chipsNote: 'The suggested answers replay real model replies. Your own words go to Gemini, live.' } : {}),
+      ...(chosen.id === 'scripted' ? {} : { consent: { agreed, set: setAgreed, privacy: PRIVACY } }),
     };
   };
 
@@ -234,7 +254,7 @@ export function App() {
                   <label class="consent small">
                     <input type="checkbox" checked={agreed} onChange={(e) => setAgreed((e.target as HTMLInputElement).checked)} />
                     <span>
-                      To check my own deck: I am 18 or over and not in the EEA, Switzerland or the UK; I may share this deck and it holds no confidential or personal information; and I know its text goes to Google’s Gemini, where human reviewers may read it. <a href={PRIVACY}>Privacy</a>
+                      To check my own deck or type my own rehearsal answers: I am 18 or over and not in the EEA, Switzerland or the UK; I may share what I send and it holds no confidential or personal information; and I know it goes to Google’s Gemini, where human reviewers may read it. <a href={PRIVACY}>Privacy</a>
                     </span>
                   </label>
                   <label
@@ -250,6 +270,11 @@ export function App() {
                     <span class="muted small">{agreed ? 'or drop a PDF here · up to 30 slides' : 'tick the box above first · the samples below need no tick'}</span>
                   </label>
                 </>
+              )}
+              {again && (
+                <p class="note" role="status">
+                  Choose {again.name} again: it will be audited afresh, not taken from this browser’s cache.
+                </p>
               )}
               <p class="muted small">The three sample decks below always work, with recorded model answers. A live audit of your own deck uses a shared free quota and may be refused when it runs out.</p>
               {phase.kind === 'error' && (
@@ -272,9 +297,8 @@ export function App() {
                 <strong class="is">$475M</strong>
               </div>
               <p class="example-work">214,000 restaurants × $2,220 a year = $475M</p>
-              {/* The question exactly as the model wrote it in the Platewren sample's recording. */}
               <p class="example-q">
-                <strong>An investor will ask:</strong> On slide 4, your SAM calculation multiplies 214K customers by a $2,220 ARPU to get $575M, but the math equals $475.08M; can you explain the discrepancy?
+                The slide counts 214,000 independent restaurants: a market, not customers. <strong>Then you rehearse</strong> the investor’s question about it.
               </p>
               <p class="muted small">From the Platewren sample below (a fictional company).</p>
             </figure>
@@ -318,7 +342,10 @@ export function App() {
 
           <section class="proof">
             <p>
-              <strong>Tested on decks it had never seen:</strong> found 12 of 19 planted problems with 1 false alarm, on a lite model (version 0.2.5; later fixes are not measured). <a href={`${REPO}#evaluation`}>How we measured it</a>
+              <strong>Tested on decks it had never seen:</strong> found 12 of 19 planted problems with 1 false alarm, on a lite model (version 0.2.5). <a href={`${REPO}#evaluation`}>How we measured it</a>
+            </p>
+            <p class="small">
+              <strong>Two later runs went worse.</strong> On three new fictional decks one plain prompt found 9 of 19 by a reading of each finding, against 6 for us. On three real public decks we found no real error and raised 11 false alarms (fixed since, not re-measured).
             </p>
             {engine && <p class="muted small">{engine.note}</p>}
           </section>
@@ -358,6 +385,11 @@ export function App() {
           {...(rehearsal ? { rehearsal } : {})}
           {...(previous ? { previous } : {})}
           {...(nextDraft ? { onNextDraft: nextDraft } : {})}
+          onAgain={() => {
+            if (!phase.reopened) return reload.current?.();
+            setAgain({ sha256: phase.report.deck.sha256, name: phase.report.deck.name });
+            setPhase({ kind: 'idle' });
+          }}
           onBack={() => setPhase({ kind: 'idle' })} />
       )}
 

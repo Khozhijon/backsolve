@@ -1,15 +1,17 @@
 import type { EngineRequest, FunctionCall, Part, ToolDecl, Turn } from '../engine/types';
-import { COUNTS_THE_RAISE, differentDates, NOT_RUNNING, type RulesOutput, typedClaims } from '../audit/rules';
+import { countsTheRaise, differentDates, GROSS_BURN, MAKES_MONEY, NET_OF_REVENUE, NOT_RUNNING, REVENUE_METRIC, type RulesOutput, type TypedClaim, typedClaims } from '../audit/rules';
 import { assignSeverity } from '../audit/severity';
 import type { StepApi } from '../orchestrator/runner';
 import type { VerifiedClaim } from '../schema/claim';
 import { FINDING_CATEGORIES, SubmittedFindingSchema, type Finding, type SubmittedFinding } from '../schema/finding';
-import { CONSISTENCY_BAND, type ToolName } from '../tools/calculators';
+import { CONSISTENCY_BAND, inCurrency, type ToolName, type ToolResult } from '../tools/calculators';
 import { callTool, isToolName, structuralArgs, TOOLS, type ToolCallOutcome } from '../tools/registry';
+import { intervalOf, isBounded, type Interval } from '../verify/bounds';
 import { claimMetric, mayConflict } from '../verify/consistency';
 import { normaliseClaim } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
-import { NOT_A_POINT, rateSubject, seriesKey, yearSpan } from '../verify/same-thing';
+import { NOT_A_POINT, placesOf, rateSubject, sameScope, seriesKey, yearSpan } from '../verify/same-thing';
+import { burnMonths, moneySign, monthsPerUnit, saysYearlyOnly } from '../verify/units';
 import { escapeDeckText, UNTRUSTED_NOTICE } from './untrusted';
 
 /**
@@ -113,7 +115,7 @@ export function auditorDataBlock(input: AuditorInput): string {
   }));
   const already = {
     findings: input.rules.findings.map((f) => ({ category: f.category, title: f.title, claim_ids: f.claimIds })),
-    passed: input.rules.passed.map((r) => ({ tool: r.result.tool, claim_ids: r.claimIds })),
+    passed: input.rules.passed.filter((r) => !r.quiet).map((r) => ({ tool: r.result.tool, claim_ids: r.claimIds })),
     ambiguous_metrics: input.rules.ambiguous,
   };
   return [
@@ -204,10 +206,75 @@ function rightRolesAndPeriods(tool: ToolName, input: Record<string, unknown>, ci
     const [arr, mrr] = [holding(input.arr)[0], holding(input.mrr)[0]];
     if (arr && mrr && (differentDates(arr, mrr) || NOT_RUNNING.test(words))) return false;
   }
-  if (tool === 'runway' && COUNTS_THE_RAISE.test(words)) return false;
+  if (tool === 'runway' && countsTheRaise(words)) return false;
   // One breakdown is on one slide; lines added across slides are not.
   if (tool === 'share_sum' && new Set(cited.map((c) => c.verification.page)).size > 1) return false;
   return true;
+}
+
+/** Calculator arguments whose bounds go by another name. */
+const BOUND_KEY: Record<string, string> = { arpuMonthly: 'revenue', revenueAnnual: 'revenue', churnMonthly: 'churn', churnAnnual: 'churn' };
+
+/**
+ * The same call as the slides word it: "18+" and "under $125K" are bounds, a quarterly burn is a third a month,
+ * and some pairs are not comparable at all (null). `capped`: an input is not certain enough for a serious finding.
+ */
+function asWorded(call: ToolCallLog, cited: VerifiedClaim[], deck: VerifiedClaim[]): { result: ToolResult; capped: boolean } | null {
+  if (!call.outcome.ok || !isToolName(call.name)) return null;
+  const typed = typedClaims(cited);
+  const input: Record<string, unknown> = { ...call.outcome.input };
+  const bounds: Record<string, Interval> = {};
+  const holder: Record<string, TypedClaim> = {};
+  let restated = false;
+  for (const [arg, value] of Object.entries(call.outcome.input)) {
+    if (typeof value !== 'number' || structuralArgs(call.name).includes(arg)) continue;
+    const held = typed.find((c) => (!ROLES[arg] || ROLES[arg].includes(c.metric)) && (valuesClose(c.t.value, value) || (c.claim.value !== null && valuesClose(c.claim.value, value))));
+    if (!held) continue;
+    holder[arg] = held;
+    let factor = 1;
+    if (arg === 'monthlyNetBurn') {
+      const months = burnMonths(held.claim, held.t);
+      if (months === null) return null;
+      factor = 1 / months;
+    } else if (arg === 'claimedMonths' || arg === 'claimedPaybackMonths') {
+      const months = monthsPerUnit(held.claim, held.t.unit);
+      if (months === null) return null;
+      factor = months;
+    } else if ((arg === 'arpuMonthly' || arg === 'churnMonthly') && saysYearlyOnly(held.claim)) return null;
+    if (factor !== 1) {
+      input[arg] = value * factor;
+      restated = true;
+    }
+    if (isBounded(held.t)) {
+      const [low, high] = intervalOf(held.t);
+      bounds[BOUND_KEY[arg] ?? arg] = [low * factor, high * factor];
+    }
+  }
+
+  let capped = false;
+  const words = (c?: TypedClaim) => (c ? `${c.claim.quote} ${c.claim.statement}` : '');
+  if (call.name === 'revenue_math' && holder.arr && holder.mrr && !sameScope(holder.arr.claim, holder.mrr.claim)) return null;
+  if (call.name === 'market_funnel') {
+    const narrower = (outer?: TypedClaim, inner?: TypedClaim) => outer && inner && inner.t.value > outer.t.value && placesOf(outer.claim).some((p) => !placesOf(inner.claim).includes(p));
+    if (narrower(holder.tam, holder.sam) || narrower(holder.sam, holder.som) || narrower(holder.tam, holder.som)) return null;
+  }
+  if (call.name === 'runway') {
+    const burnWords = words(holder.monthlyNetBurn) || typed.filter((c) => c.metric === 'burn_monthly').map(words).join(' ');
+    const all = `${burnWords} ${words(holder.claimedMonths)}`;
+    if (MAKES_MONEY.test(all) || (NET_OF_REVENUE.test(words(holder.claimedMonths)) && !/\bnet\b/i.test(burnWords))) return null;
+    if (GROSS_BURN.test(burnWords)) {
+      if (typedClaims(deck).some((c) => REVENUE_METRIC.test(c.metric) && c.t.value > 0)) return null;
+      capped = true;
+    }
+  }
+
+  let result = call.outcome.result;
+  if (restated || Object.keys(bounds).length) {
+    const calculator = TOOLS[call.name] as unknown as { run: (i: Record<string, unknown>) => ToolResult };
+    result = calculator.run({ ...input, bounds });
+    if (restated) delete result.needed;
+  }
+  return { result: inCurrency(result, moneySign(cited.map((c) => c.quote).join(' '), cited.map((c) => c.unit))), capped: capped || Boolean(result.assumed) };
 }
 
 /** The model sometimes adds up things that are not parts of one whole (four quarters' revenue as "shares"). */
@@ -311,6 +378,7 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
     let implied: Finding['implied'] = [];
     let needed: Finding['needed'];
     let explanation = f.explanation;
+    let capped = false;
     if (f.tool_call_id !== null) {
       const made = log[f.tool_call_id];
       if (!made || !made.outcome.ok) {
@@ -322,7 +390,13 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
         dropped.push({ submitted: raw, reason: 'tool_unverifiable' });
         continue;
       }
-      const r = call.outcome.result;
+      const worded = asWorded(call, claims, [...byId.values()]);
+      if (!worded) {
+        dropped.push({ submitted: raw, reason: 'not_comparable' });
+        continue;
+      }
+      const r = worded.result;
+      capped = worded.capped;
       // The tool, not the model, decides whether the math holds.
       if (r.verdict === 'consistent') {
         dropped.push({ submitted: raw, reason: 'tool_says_consistent' });
@@ -384,7 +458,7 @@ export function finaliseFindings(submitted: unknown[], input: AuditorInput, log:
     findings.push({
       id: '',
       category: f.category,
-      severity: assignSeverity({ origin: 'auditor', category: f.category, verdict, grounded }),
+      severity: capped && verdict === 'inconsistent' ? 'medium' : assignSeverity({ origin: 'auditor', category: f.category, verdict, grounded }),
       origin: 'auditor',
       verdict,
       // With no calculator behind a cross-slide judgement, the headline says only what is certain: which slides.

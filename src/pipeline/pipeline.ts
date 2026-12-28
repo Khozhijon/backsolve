@@ -218,6 +218,7 @@ function buildReport(ctx: PipelineContext): Report {
   if (ctx.reader && !ctx.auditor && ctx.opts.auditor !== false) notChecked.push('The Auditor did not finish; only code checks ran.');
   if (ctx.opts.skeptic !== false && ctx.reader && ctx.findings.length > 0 && !ctx.skeptic) notChecked.push('The Skeptic step failed: no finding was challenged and no investor questions were written.');
   if (ctx.rules?.ambiguous.length) notChecked.push(`Stated more than once with different values: ${ctx.rules.ambiguous.join(', ')}.`);
+  if (ctx.rules?.notCompared?.length) notChecked.push(`Not compared, as the figures may not be of one thing: ${ctx.rules.notCompared.join('; ')}.`);
   const kept = ctx.claims.filter((c) => c.verification.status !== 'rejected').length;
   const rejectedCount = ctx.claims.length - kept;
   // The Reader "worked" only if most of what it quoted is really on the slides.

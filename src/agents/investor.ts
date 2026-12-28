@@ -171,7 +171,7 @@ export function gateOutcome(outcome: RehearsalOutcome, finding: Finding, figures
   const fresh = figures.filter((f) => f.status === 'new' && f.material);
   if (fresh.length > 0) return { outcome: 'fix_slide', why: `Your answer rests on ${fresh.map((f) => f.raw).join(', ')}, which no slide shows.` };
   if (!isChallengeable(finding)) return { outcome: 'fix_slide', why: 'Code redid this sum from the slide’s own figures. An explanation cannot change what the slide says.' };
-  if (evidence === 0) return { outcome: 'fix_slide', why: 'No words on a slide were found that show it.' };
+  if (evidence === 0) return { outcome: 'fix_slide', why: 'No words on the slides this problem is about were found that show it.' };
   return { outcome };
 }
 
@@ -277,7 +277,8 @@ export async function runInvestor(given: RehearsalInput, api: StepApi): Promise<
         const r = parsed.data;
         const evidence = r.evidence.filter((e) => input.pages[e.page - 1] && isQuote(e.quote) && locateQuote(input.pages[e.page - 1]!, e.quote));
         if (evidence.length < r.evidence.length) overruled.push(`Dropped ${r.evidence.length - evidence.length} quote${r.evidence.length - evidence.length > 1 ? 's' : ''} that the slide does not contain.`);
-        const gate = gateOutcome(r.verdict, input.finding, figures, evidence.length);
+        // Only words on the slides the problem is about can show that it holds.
+        const gate = gateOutcome(r.verdict, input.finding, figures, evidence.filter((e) => input.finding.pages.includes(e.page)).length);
         if (gate.why) overruled.push(gate.why);
         const lowered = gate.outcome === r.verdict ? {} : { lowered: 'Saying it in the room does not change what the slides show, so this stays open until a slide does.' };
         return { answer, outcome: gate.outcome, reply: r.reply.trim(), followUp: noQuestion ? '' : r.follow_up.trim(), evidence, figures, steps, overruled, byCode: false, ...lowered };

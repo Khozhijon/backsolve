@@ -26,10 +26,47 @@ const REVENUE_FIX = 'Confirm which of ARR and monthly revenue is measured, and f
 
 const proven = (f: Finding) => f.origin === 'rules' || f.origin === 'consistency' || f.origin === 'hidden_text' || f.grounded;
 
+/** A note on sums that are right and a business that is thin: nothing to recalculate. */
+const WEAK_FIX = 'The sums hold: say why these economics are enough, or show what takes them to 3× LTV:CAC and a payback within 24 months.';
+
+/** The figure a line of working ends in. */
+const answer = (line: string) => line.slice(line.lastIndexOf('= ') + 2).split(/;| \(/)[0]!.trim();
+
+/** What code computed, in one sentence, from the working of its own check. */
+function computed(f: Finding): string {
+  const first = f.working[0];
+  if (!first?.includes('= ')) return '';
+  switch (f.tool) {
+    case 'runway':
+      return `Cash ÷ burn gives ${answer(first)}.`;
+    case 'revenue_math':
+      return `${first.startsWith('MRR') ? 'MRR × 12' : 'Users × conversion × price'} gives ${answer(first)}.`;
+    case 'share_sum':
+      return `The lines add to ${answer(first)}.`;
+    case 'growth_rate': {
+      const rate = f.working.find((l) => l.startsWith('rate per '));
+      return rate ? `The series gives ${answer(rate)} per ${rate.split(' ')[2]}.` : '';
+    }
+    case 'bottom_up_market':
+    case 'written_product':
+      return `The slide’s own figures multiply to ${answer(first)}.`;
+    case 'unit_economics': {
+      const given = f.working.flatMap((l) => {
+        const label = /^(LTV:CAC|LTV|CAC payback) = /.exec(l)?.[1];
+        return label ? [`${label} ${answer(l)}`] : [];
+      });
+      return given.length ? `The slide’s inputs give ${given.join(', ')}.` : '';
+    }
+    default:
+      return '';
+  }
+}
+
 /** The advice code writes for a proven finding, or null for a judgement call. */
 export function codeFix(f: Finding): string | null {
   if (!proven(f)) return null;
-  return f.tool === 'revenue_math' ? REVENUE_FIX : FIX[f.category];
+  const advice = f.verdict === 'flag' && f.tool === 'unit_economics' ? WEAK_FIX : f.tool === 'revenue_math' ? REVENUE_FIX : FIX[f.category];
+  return [computed(f), advice].filter(Boolean).join(' ');
 }
 
 /** A figure other than a slide number or "100%". */

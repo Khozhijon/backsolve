@@ -138,6 +138,7 @@ export function FindingSlides({ finding, claims, slides, children }: { finding: 
             <blockquote>{h.text}</blockquote>
           </figure>
         ))}
+        {children}
         {zoom && (
           <figure class="loupe-fig">
             <div class="loupe" style={{ aspectRatio: `${zoom.w} / ${zoom.h}` }}>
@@ -151,7 +152,6 @@ export function FindingSlides({ finding, claims, slides, children }: { finding: 
             <figcaption class="muted small">Close-up of slide {current}</figcaption>
           </figure>
         )}
-        {children}
       </div>
     )}
     </div>

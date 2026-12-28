@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { PageText } from '../src/ingest/types';
 import { Notebook } from '../src/memory/notebook';
 import { compareVersions, deckOverlap, fingerprint, previousVersion } from '../src/memory/versions';
 import type { Report } from '../src/pipeline/pipeline';
@@ -20,8 +21,10 @@ describe('versions of one deck', () => {
   });
 
   it('says what was fixed, what is still there and what is new', () => {
-    const d = compareVersions(v1, v2);
-    expect(d.fixed.map((x) => x.category)).toEqual(['runway']);
+    // Neither finding cites a claim or a stated figure here, so nothing shows the runway one was mended.
+    const d = compareVersions(v1, v2, [{ page: 1, text: 'new slide text' }] as PageText[]);
+    expect(d.fixed).toEqual([]);
+    expect(d.notFound.map((x) => x.category)).toEqual(['runway']);
     expect(d.still.map((x) => x.category)).toEqual(['bottom_up_market']);
     expect(d.added.map((x) => x.category)).toEqual(['share_sum']);
   });

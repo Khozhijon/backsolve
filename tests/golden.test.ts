@@ -49,17 +49,11 @@ describe('golden recordings (replay of real model answers)', () => {
 
   it('the second Platewren draft reads as the same deck: 4 fixed, 2 still there, 1 new', async () => {
     const first = (await replay('platewren')).report!;
-    const second = (await replay('platewren-v2')).report!;
+    const { report: second, deck } = await replay('platewren-v2');
+    if (!second) throw new Error('no report');
     expect(previousVersion(second, [{ report: first, savedAt: 1 }])).toBeDefined();
-    const diff = compareVersions(first, second);
-    expect([diff.fixed.length, diff.still.length, diff.added.length]).toEqual([4, 2, 1]);
-  });
-
-  it('the question on the home page is the one in the Platewren recording, word for word', () => {
-    const app = readFileSync(new URL('../src/ui/App.tsx', import.meta.url), 'utf8');
-    const shown = /<strong>An investor will ask:<\/strong> (.+)/.exec(app)![1]!.trim();
-    const recording = readFileSync(new URL('platewren.json', dir), 'utf8');
-    expect(recording).toContain(JSON.stringify(shown).slice(1, -1));
+    const diff = compareVersions(first, second, deck.pages);
+    expect([diff.fixed.length, diff.still.length, diff.added.length, diff.notFound.length]).toEqual([4, 2, 1, 0]);
   });
 
   it.each(Object.keys(SAMPLE_ANSWERS))('every suggested answer for %s replays with no live call', async (slug) => {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { RehearsalTurn } from '../agents/investor';
+import { partlyRead } from '../cache/report-cache';
 import type { PageText } from '../ingest/types';
 import { browserNotebook, type Note } from '../memory/notebook';
 import { compareVersions, fingerprint, problemKeys, type Earlier } from '../memory/versions';
@@ -27,26 +28,23 @@ const NEEDED = /^implied_(?:rate|annual_spend|churn_monthly|churn_annual|monthly
 /** Tiles that the "what would have to be true" block says in full. */
 const SOLVED = /^implied_(?:annual_spend|churn_monthly|churn_annual|monthly_burn|conversion)$/;
 
-/** For each stated figure the slides' own numbers do not support: what one input would have to be. */
+/** For each stated figure the slides' own numbers do not support: what one input would have to be. One line each. */
 function WouldNeed({ needed }: { needed: NonNullable<Finding['needed']> }) {
   return (
     <div class="needed">
-      <h4>What would have to be true</h4>
+      <h4>What would have to be true, with the other figures as stated</h4>
       {needed.map((n) => (
-        <div key={n.claim}>
-          <p>
-            For <strong>{n.claim}</strong> to hold{n.options.length > 1 ? ', any one of these, with the other figures as stated' : ''}:
-          </p>
-          <ul>
-            {n.options.map((o, i) => (
-              <li key={i}>
-                {o.lead}
-                <strong class="need-figure">{fmtNeeded(o, o.value)}</strong>
-                {o.tail} <span class="muted small">deck says {fmtNeeded(o, o.stated)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <p key={n.claim}>
+          For <strong>{n.claim}</strong>:{' '}
+          {n.options.map((o, i) => (
+            <span key={i}>
+              {i > 0 && ' or '}
+              {o.lead}
+              <strong class="need-figure">{fmtNeeded(o, o.value)}</strong>
+              {o.tail} <span class="muted small">(deck says {fmtNeeded(o, o.stated)})</span>
+            </span>
+          ))}
+        </p>
       ))}
     </div>
   );
@@ -105,6 +103,7 @@ export function ReportView({
   previous,
   onBack,
   onNextDraft,
+  onAgain,
 }: {
   report: Report;
   run: RunResult;
@@ -121,6 +120,8 @@ export function ReportView({
   onBack: () => void;
   /** Present on a sample that has a later draft bundled with it. */
   onNextDraft?: () => void;
+  /** Audit the same deck again, without the stored report. */
+  onAgain?: () => void;
 }) {
   const scope = `${full.deck.sha256}${sample ? ':sample' : ''}`;
   const [version, setVersion] = useState(0);
@@ -151,7 +152,7 @@ export function ReportView({
     for (const f of findings) counts[f.severity]++;
     return { ...full, findings, counts, questions: full.questions.filter((q) => q.findingIds.some((id) => findings.some((f) => f.id === id))), clean: false };
   }, [full, notes]);
-  const diff = previous ? compareVersions(previous.report, full) : undefined;
+  const diff = previous ? compareVersions(previous.report, full, pages) : undefined;
 
   const [audience, setAudience] = useState<Audience>('investor');
   const [selected, setSelected] = useState<string | undefined>(undefined);
@@ -159,6 +160,7 @@ export function ReportView({
   const [switched, setSwitched] = useState({ count: 0, focus: false });
   const [copied, setCopied] = useState<string | undefined>(undefined);
   const detail = useRef<HTMLElement>(null);
+  const list = useRef<HTMLOListElement>(null);
 
   const verdict =
     aside.length > 0 && report.findings.length === 0
@@ -167,9 +169,18 @@ export function ReportView({
   const answered = report.findings.filter((f) => noteOf(f).now.turns?.length).length;
   const [reason, setReason] = useState<string | undefined>(undefined);
   const found = report.findings.findIndex((f) => f.id === selected);
-  const index = found < 0 ? 0 : found;
+  // With nothing picked yet, a sample opens on the first problem that has an answer ready to click.
+  const ready = sample && rehearsal ? report.findings.findIndex((f) => rehearsal.suggestions(keyOf(f), []).length > 0) : -1;
+  const index = found >= 0 ? found : Math.max(ready, 0);
   const current = report.findings[index];
   const tiles = current?.implied.filter((i) => !(current.needed && SOLVED.test(i.key))) ?? [];
+  // What the box below says in full is not said twice.
+  // Hidden words are printed large beside the slide, so the sentence does not quote them again.
+  const explanation = current?.needed
+    ? current.explanation.replace(/\s+The claim needs .*$/, '')
+    : current?.category === 'hidden_text' && slides
+      ? current.explanation.replace(/: "[\s\S]+"$/, '.')
+      : current?.explanation;
   const base = report.deck.name.replace(/\.pdf$/i, '');
 
   const show = (id: string, focus: boolean) => {
@@ -183,6 +194,12 @@ export function ReportView({
     const next = report.findings[index + by];
     if (next) show(next.id, true);
   };
+  // On a narrow screen the list is one row: keep the open problem in sight in it.
+  useEffect(() => {
+    const row = list.current;
+    const item = row?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (row && item) row.scrollLeft += item.getBoundingClientRect().left - row.getBoundingClientRect().left - 4;
+  }, [current?.id]);
   useEffect(() => {
     const card = detail.current;
     if (!switched.count || !card) return;
@@ -238,7 +255,7 @@ export function ReportView({
           </p>
           <h1 class="verdict-title">{verdict.title}</h1>
           <p class="verdict-detail">{verdict.detail}</p>
-          <p class="muted small">An automated check that can miss errors (on our held-out test, version 0.2.5 found 12 of 19 planted ones). It is not financial or investment advice.</p>
+          <p class="muted small">An automated check: it can miss errors and raise false ones. Not financial or investment advice.</p>
         </div>
         <ul class="stats">
           <li class="s-high">
@@ -256,29 +273,47 @@ export function ReportView({
         </ul>
       </div>
 
-      {sample && engineNote && <p class="pill">{engineNote}</p>}
-
-      {onNextDraft && (
-        <p class="next-draft">
-          The founder fixed some of this and sent a second draft.{' '}
-          <button type="button" class="link" onClick={onNextDraft}>
-            Open draft 2 and see what changed →
-          </button>
-        </p>
+      {(sample || fromCache || onNextDraft || partlyRead(full)) && (
+        <div class="report-meta">
+          {sample ? (
+            <span class="pill">Sample: recorded model answers, replayed with no live call.</span>
+          ) : (
+            <>
+              {fromCache && <span class="pill">Saved report from this browser: no new model calls.</span>}
+              {onAgain && (fromCache || partlyRead(full)) && (
+                <button type="button" class="btn ghost" onClick={onAgain}>
+                  Audit again
+                </button>
+              )}
+            </>
+          )}
+          {onNextDraft && (
+            <span class="next-draft">
+              The founder sent a second draft.{' '}
+              <button type="button" class="link" onClick={onNextDraft}>
+                Open draft 2 and see what changed →
+              </button>
+            </span>
+          )}
+        </div>
       )}
 
       {previous && diff && (
         <details class="versions" open>
           <summary>
             Since your last version ({previous.sample ? 'draft 1' : new Date(previous.savedAt).toLocaleDateString()}): <strong class="ok">{diff.fixed.length} fixed</strong> · <strong>{diff.still.length} still there</strong> · <strong class={diff.added.length ? 'bad' : ''}>{diff.added.length} new</strong>
-            {diff.unchecked.length > 0 && <> · <strong>{diff.unchecked.length} not rechecked (this run did not finish)</strong></>}
+            {diff.notFound.length > 0 && <> · <strong>{diff.notFound.length} not found again</strong></>}
+            {diff.unchecked.length > 0 && <> · <strong>{diff.unchecked.length} not re-checked</strong></>}
           </summary>
           <ul>
             {diff.fixed.map((f) => (
               <li key={`x${f.id}`}>Fixed: {f.title}</li>
             ))}
+            {diff.notFound.map((f) => (
+              <li key={`m${f.id}`}>Not found again: {f.title} (its words or figures are still on the slides, so it is not counted as fixed)</li>
+            ))}
             {diff.unchecked.map((f) => (
-              <li key={`u${f.id}`}>Not rechecked: {f.title}</li>
+              <li key={`u${f.id}`}>Not re-checked: {f.title} ({pages ? 'this run did not finish' : 'the slides are not loaded'})</li>
             ))}
             {diff.still.map((f) => (
               <li key={`s${f.id}`}>Still there: {f.title}</li>
@@ -305,7 +340,7 @@ export function ReportView({
       {current && (
         <div class="split">
           <nav class="flist" aria-label="Problems found">
-            <ol>
+            <ol ref={list}>
               {report.findings.map((f) => (
                 <li key={f.id}>
                   <button type="button" class={`fitem ${f.severity}`} aria-current={f.id === current.id} onClick={() => pick(f.id)}>
@@ -331,24 +366,8 @@ export function ReportView({
               Problem {index + 1} of {report.findings.length} · {fmtPages(current.pages)}
             </p>
             <h3>{current.title}</h3>
-            <p class="explain">{current.explanation}</p>
-            {current.needed && <WouldNeed needed={current.needed} />}
-            {rehearsal && pages && (
-              <p class="jump">
-                <button type="button" class="link small" onClick={() => detail.current?.querySelector<HTMLTextAreaElement>('.rehearsal textarea')?.focus()}>
-                  Practise your answer to the investor ↓
-                </button>
-              </p>
-            )}
-
-            {report.questions
-              .filter((q) => q.findingIds.includes(current.id))
-              .map((q) => (
-                <div key={q.id} class="q">
-                  <span class="q-label">{audience === 'investor' ? 'An investor will ask' : 'How to fix it'}</span>
-                  <p>{audience === 'investor' ? q.question : q.fix}</p>
-                </div>
-              ))}
+            {/* With "deck says / own math" tiles the slide speaks for itself, and the sentence moves under "Show the working". */}
+            {tiles.length === 0 && <p class="explain">{explanation}</p>}
 
             {slides ? (
               <FindingSlides finding={current} claims={report.claims} slides={slides}>
@@ -360,6 +379,17 @@ export function ReportView({
                 {tiles.length > 0 && <Compare implied={tiles} />}
               </>
             )}
+
+            {current.needed && <WouldNeed needed={current.needed} />}
+
+            {report.questions
+              .filter((q) => q.findingIds.includes(current.id))
+              .map((q) => (
+                <div key={q.id} class="q">
+                  <span class="q-label">{audience === 'investor' ? 'An investor will ask' : 'How to fix it'}</span>
+                  <p>{audience === 'investor' ? q.question : q.fix}</p>
+                </div>
+              ))}
 
             {rehearsal && pages && (
               <Rehearsal
@@ -376,10 +406,11 @@ export function ReportView({
               />
             )}
 
-            {current.working.length > 0 && (
+            {(current.working.length > 0 || tiles.length > 0) && (
               <details class="working">
                 <summary>Show the working</summary>
-                <pre>{current.working.join('\n')}</pre>
+                {tiles.length > 0 && <p>{current.explanation}</p>}
+                {current.working.length > 0 && <pre>{current.working.join('\n')}</pre>}
               </details>
             )}
             <p class="muted small origin">{originText(current)}</p>
@@ -443,7 +474,7 @@ export function ReportView({
           {sample ? `${plural(run.totals.calls, 'recorded model call')}, replayed with no new calls` : `${plural(run.totals.calls, 'model call')} · ${fmtMs(run.totals.ms)}`}
           {fromCache && !sample ? ' · from this browser’s cache (no new calls)' : ''}
         </p>
-        {!sample && engineNote && <p class="muted small">{engineNote}</p>}
+        {engineNote && <p class="muted small">{engineNote}</p>}
 
         {report.passed.length > 0 && (
           <details class="passed">

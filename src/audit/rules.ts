@@ -2,8 +2,10 @@ import type { VerifiedClaim } from '../schema/claim';
 import type { Finding, FindingCategory } from '../schema/finding';
 import {
   bottomUpMarket,
+  cacPayback,
   CONSISTENCY_BAND,
   fmtUsd,
+  inCurrency,
   marketFunnel,
   projectionShape,
   revenueMath,
@@ -16,12 +18,14 @@ import {
   writtenProduct,
   type ToolResult,
 } from '../tools/calculators';
+import { intervalOf, isBounded, qualifier, type Bounds, type Interval } from '../verify/bounds';
 import { claimMetric, findConflicts, metricName } from '../verify/consistency';
 import { parseWrittenProduct, writtenChainsOnPage, writtenEquationsOnPage } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
-import { DIFFERENT_THINGS, isPastRaise, NOT_A_POINT, rateSubject, seriesKey, yearSpan } from '../verify/same-thing';
-import { spotNumbers } from '../verify/spotter';
+import { DIFFERENT_THINGS, isGrowthRate, isPastRaise, NOT_A_POINT, placesOf, rateSubject, sameScope, seriesKey, yearSpan } from '../verify/same-thing';
+import { spotNumbers, type NumberSpan } from '../verify/spotter';
+import { burnMonths, moneySign, monthsPerUnit, saysYearlyOnly } from '../verify/units';
 import { assignSeverity } from './severity';
 
 /**
@@ -35,6 +39,8 @@ export interface TypedClaim {
   claim: VerifiedClaim;
   t: TypedValue;
   metric: string;
+  /** Code restated the value per month; the figure as written is not this one. */
+  converted?: boolean;
 }
 
 export interface ToolRun {
@@ -46,6 +52,8 @@ export interface ToolRun {
   subject?: string;
   /** Overrides the standard title. */
   title?: string;
+  /** A check the Auditor is not told about: it is not one the Auditor could repeat. */
+  quiet?: boolean;
 }
 
 export interface RulesOutput {
@@ -55,6 +63,8 @@ export interface RulesOutput {
   /** Metrics skipped because the deck gives more than one value. */
   ambiguous: string[];
   runs: ToolRun[];
+  /** Comparisons left out because the two figures may not be of one thing. */
+  notCompared?: string[];
 }
 
 const STATUS_RANK = { exact: 0, fuzzy: 1, visual: 2, rejected: 3 } as const;
@@ -147,9 +157,35 @@ function multipliedOutWithALife(ltv: number, quote: string, slide: string, words
 
 /** Runway words that count money still to be raised. */
 export const COUNTS_THE_RAISE = /\b(?:raise|raises|raised|raising|(?:this|the) (?:\S+ )?(?:seed )?round|seed round|pre-seed|series [a-d]|post[\s-](?:raise|round|money|funding)|after (?:the |this )?funding|with (?:this|the) (?:funding|investment))\b/i;
-/** A line that breaks down part of another one. */
-const SUB_LINE = /\bof which\b|\bincl(?:uding\b|\.)/i;
-const SUB_LINE_BEFORE = /(?:of which|including|incl\.)[^0-9)]{0,25}$/i;
+/** Words that say the months are what the money in the bank gives, before any new round. */
+const WITHOUT_RAISE = /\b(?:without|before|excluding|excl\.|prior to|not (?:counting|including))\s+(?:(?:the|this|that|any|a|an|our|new)\s+){0,2}(?:[\w$€£.,-]+\s+){0,2}?(?:raise|raising|round|funding|investment|financing)\b|\bpre-(?:raise|money|round|funding)\b|\bcurrent runway\b|\brunway (?:today|now|currently)\b/i;
+/** A line above the runway counts for it only when it says the round buys the months. */
+const RAISE_ABOVE = /\b(?:with (?:this|the|our) (?:\S+ )?(?:raise|round|funding|investment)|after (?:the |this )?(?:raise|round|funding)|post[\s-](?:raise|round|money|funding))\b|\b(?:raise|round|funding|investment)\b.{0,40}\b(?:gives?|extends?|funds?|buys?|provides?|delivers?)\b/i;
+/** Whether a runway's own words (and the line over it) count money still to be raised. */
+export const countsTheRaise = (own: string, above = ''): boolean => !WITHOUT_RAISE.test(own) && (COUNTS_THE_RAISE.test(own) || RAISE_ABOVE.test(above));
+
+/** A line that breaks down part of another one: "of which", or "including" that leads its line or aside. */
+const SUB_LINE = /\bof which\b|^\W*incl(?:uding\b|\.)|(?:[([,;:—–%]|\d\s?[KkMmBb]n?)[ \t]*incl(?:uding\b|\.)/i;
+const SUB_LINE_BEFORE = /(?:\bof which\b|(?:^|[\n([,;:—–%])[ \t]*incl(?:uding\b|\.))[^0-9)]{0,25}$/i;
+
+/** Burn stated against revenue, and a company that makes money, are not "cash ÷ net burn". */
+export const GROSS_BURN = /\bgross\s+(?:monthly\s+|cash\s+)?burn\b|\bburn\b\s*\(gross\)|\bgross\s+monthly\s+(?:spend|expenses)\b/i;
+export const NET_OF_REVENUE = /\bnet of (?:revenue|sales|income|collections)\b|\b(?:with|including|after) (?:projected |expected |current )?revenue\b/i;
+export const MAKES_MONEY = /(?<!\b(?:to|until|till|by|before|toward|towards|reach|reaching|reaches|be|become|becoming|yet|not)\s+(?:being\s+|a\s+)?)\b(?:(?:cash[\s-]?flow|ebitda)[\s-]+(?:positive|profitable)|positive\s+(?:operating\s+)?cash[\s-]?flow|(?:we are|we're|already|currently) profitable)\b/i;
+export const REVENUE_METRIC = /^(?:arr|mrr|revenue(?:_monthly|_quarterly|_annual)?)$/;
+
+/** A yearly growth claim about the company's own figures, not about its market or its plans. */
+const YEARLY_GROWTH = /\byoy\b|\by\/y\b|year[\s-](?:over|on)[\s-]year|\bannual(?:ly)?\b|\byearly\b|(?:^|_)yoy(?:_|$)/i;
+const NOT_OWN = /\b(?:market|industry|sector|category|tam|sam|som|competitors?|peers?)\b/i;
+const AHEAD = /\b(?:target(?:s|ed|ing)?|goals?|forecast(?:s|ed)?|projected|projections?|expect(?:s|ed)?|plan(?:s|ned)?|will|aim(?:s|ing)?)\b/i;
+const YEARLY_SERIES = /^(?:arr|mrr|revenue|revenue_annual|gmv|customer_count|paying_customers|users|active_users|paying_users)$/;
+/** The words a rate may use and still name nothing else: "Engagement up 200% YoY" is not the revenue's rate. */
+const RATE_WORDS = new Set('growth grow grows grew growing yoy y year years over on annual annually yearly up by of we our the a is are was x times increase increased rate and in to from'.split(' '));
+const namesNothing = (quote: string) => (quote.toLowerCase().replace(/\d[\d.,]*\s?(?:[kmb]\b|[%×x])?/g, ' ').match(/[a-z]+/g) ?? []).every((w) => RATE_WORDS.has(w));
+
+/** The usual floor and ceiling; under them the deck gets a note, not a finding against its arithmetic. */
+const LTV_CAC_FLOOR = 3;
+const PAYBACK_CEILING = 24;
 
 /** True when both figures are dated and the dates differ. A year alone matches any month of that year. */
 export function differentDates(a: TypedClaim, b: TypedClaim): boolean {
@@ -194,15 +230,32 @@ export interface RulesOptions {
   /** Year the deck speaks from (for "SOM by 2030" horizons). Defaults to the current year. */
   asOfYear?: number;
   /** Slide texts, for equations a slide writes out that no single quote carries whole. */
-  pages?: ReadonlyArray<{ page: number; text: string }>;
+  pages?: ReadonlyArray<{ page: number; text: string; runs?: ReadonlyArray<{ x: number; fontSize: number }>; runStarts?: readonly number[] }>;
+}
+
+/** Intervals for the calculator inputs whose words bound them; `divide` restates yearly figures per month. */
+function boundsOf(inputs: Record<string, TypedClaim | undefined>, divide: Record<string, number> = {}): { bounds?: Bounds } {
+  const entries = Object.entries(inputs).flatMap(([key, tc]): Array<[string, Interval]> => {
+    if (!tc || !isBounded(tc.t)) return [];
+    const [low, high] = intervalOf(tc.t);
+    return [[key, [low / (divide[key] ?? 1), high / (divide[key] ?? 1)]]];
+  });
+  return entries.length ? { bounds: Object.fromEntries(entries) } : {};
+}
+
+/** The bound a span's own words put on a number written in a sum. */
+function spanBound(text: string, value: number): Interval | undefined {
+  const span: NumberSpan | undefined = spotNumbers(0, text).find((s) => valuesClose(s.value, value));
+  if (!span) return undefined;
+  const words = qualifier(text.slice(0, span.start), text.slice(span.end));
+  const t = { value, approx: span.approx || words.approx, atLeast: !words.atMost && (span.plus || words.atLeast), atMost: words.atMost };
+  return isBounded(t) ? intervalOf(t) : undefined;
 }
 
 export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): RulesOutput {
   const asOfYear = opts.asOfYear ?? new Date().getFullYear();
-  const tcs = typedClaims(claims);
-  // Money raised before is not the raise a use of funds or a runway speaks of.
-  const pick = new Picker(tcs.filter((tc) => tc.metric !== 'raise_amount' || !isPastRaise(tc.claim)));
   const runs: ToolRun[] = [];
+  const notCompared: string[] = [];
   const slideText = (page: number) => opts.pages?.find((p) => p.page === page)?.text ?? '';
   /** The one slide line a claim was found on: its row label. */
   const ownLine = (tc: TypedClaim) => {
@@ -210,22 +263,67 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     const text = slideText(page);
     return start === undefined ? '' : text.slice(text.lastIndexOf('\n', start) + 1).split('\n')[0]!;
   };
-  /** The claim's own words and the slide line that holds them with the line above (its label, often). */
-  const around = (tc: TypedClaim) => {
+  /** The slide line that holds the whole quote, and the line over it. */
+  const linesAt = (tc: TypedClaim): [line: string, above: string] => {
     const lines = slideText(tc.claim.verification.page).split('\n');
     const quote = tc.claim.quote.toLowerCase().trim();
     const at = lines.findIndex((l) => l.toLowerCase().includes(quote));
-    return [tc.claim.quote, tc.claim.statement, ...(at >= 0 ? lines.slice(Math.max(0, at - 1), at + 1) : [])].join(' \n ');
+    return at < 0 ? [ownLine(tc), ''] : [lines[at]!, lines[at - 1] ?? ''];
   };
+  /** The claim's own words and the slide line that holds them with the line above (its label, often). */
+  const around = (tc: TypedClaim) => [tc.claim.quote, tc.claim.statement, ...linesAt(tc).reverse()].join(' \n ');
+  /** A quote cut short of "at least", "under" or "+": the slide line still says it. */
+  const withSlideWords = (tc: TypedClaim): TypedClaim => {
+    if (isBounded(tc.t) || tc.claim.value === null) return tc;
+    const [line] = linesAt(tc);
+    const from = line.toLowerCase().indexOf(tc.claim.quote.toLowerCase().trim());
+    if (from < 0) return tc;
+    const raw = tc.claim.value;
+    const span = spotNumbers(0, line).find((s) => s.start >= from && s.end <= from + tc.claim.quote.length && (valuesClose(s.value, raw) || valuesClose(s.value, raw * 100)));
+    if (!span) return tc;
+    const words = qualifier(line.slice(0, span.start), line.slice(span.end));
+    const atLeast = !words.atMost && Boolean(span.plus || words.atLeast);
+    if (!atLeast && !words.atMost && !words.approx) return tc;
+    return { ...tc, t: { ...tc.t, atLeast, atMost: Boolean(words.atMost), approx: Boolean(words.approx) } };
+  };
+  /** Restates a figure in months (or per month); null when its period cannot be told. */
+  const perMonth = (tc: TypedClaim): TypedClaim | null => {
+    let factor = 1;
+    if (tc.metric === 'runway_months' || tc.metric === 'payback_months') {
+      const months = monthsPerUnit(tc.claim, tc.t.unit);
+      if (months === null) return null;
+      factor = months;
+    } else if (tc.metric === 'burn_monthly') {
+      const months = burnMonths(tc.claim, tc.t, linesAt(tc)[0]);
+      if (months === null) return null;
+      factor = 1 / months;
+    } else if ((tc.metric === 'arpu_monthly' || tc.metric === 'churn_monthly') && saysYearlyOnly(tc.claim)) return null;
+    if (factor === 1) return tc;
+    const range = tc.t.range ? { low: tc.t.range.low * factor, high: tc.t.range.high * factor } : undefined;
+    return { ...tc, converted: true, t: { ...tc.t, value: tc.t.value * factor, ...(range ? { range } : {}) } };
+  };
+
+  const tcs = typedClaims(claims).map(withSlideWords);
+  const usable = tcs.flatMap((tc): TypedClaim[] => {
+    const restated = perMonth(tc);
+    if (restated) return [restated];
+    notCompared.push(`${metricName(tc.metric)} (slide ${tc.claim.verification.page}: its period is not clear)`);
+    return [];
+  });
+  // Money raised before is not the raise a use of funds or a runway speaks of.
+  const pick = new Picker(usable.filter((tc) => tc.metric !== 'raise_amount' || !isPastRaise(tc.claim)));
+  /** Ratios from the slide's own figures that are sound arithmetic and weak business. */
+  const weak: ToolRun[] = [];
 
   // ARR vs MRR × 12. Only for the same date, and not for revenue that is signed but not yet running.
   const arr = pick.one('arr');
   const mrr = pick.one('mrr');
   const sameSize = isMoney(arr) && isMoney(mrr) && Math.max(arr!.t.value, mrr!.t.value * 12) <= DIFFERENT_THINGS * Math.min(arr!.t.value, mrr!.t.value * 12);
   if (sameSize && sameCurrency(arr, mrr) && !differentDates(arr!, mrr!) && !NOT_RUNNING.test(around(arr!))) {
-    const r = revenueMath({ mrr: mrr!.t.value, arr: arr!.t.value });
+    const r = revenueMath({ mrr: mrr!.t.value, arr: arr!.t.value, ...boundsOf({ mrr, arr }) });
     const pages = new Set([arr!.claim.verification.page, mrr!.claim.verification.page]);
-    runs.push(run(r, [arr, mrr], pages.size > 1 ? 'cross_slide_conflict' : 'arithmetic'));
+    if (r.verdict === 'consistent' || sameScope(arr!.claim, mrr!.claim)) runs.push(run(r, [arr, mrr], pages.size > 1 ? 'cross_slide_conflict' : 'arithmetic'));
+    else notCompared.push(`ARR and MRR (slides ${[...pages].join(' and ')}: their words may mean different things)`);
   }
 
   // "N% month-over-month" against a dated monthly series on the deck (a quarterly chart is the usual trap).
@@ -249,9 +347,68 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
       const span = yearSpan(mom.claim);
       if (subject === null || (subject && subject !== seriesKey(metric))) continue;
       if (span && (first.t.period!.year! > span[0] || last.t.period!.year! < span[1])) continue;
-      runs.push(run(growthRate({ start: first.t.value, end: last.t.value, periods: months, periodUnit: 'month', claimedRate: mom.t.value }), [first, last, mom], 'growth'));
+      const rate = growthRate({ start: first.t.value, end: last.t.value, periods: months, periodUnit: 'month', claimedRate: mom.t.value, ...boundsOf({ start: first, end: last, claimedRate: mom }) });
+      runs.push(run(rate, [first, last, mom], 'growth'));
       break;
     }
+  }
+
+  // "3x year over year" against the same measure a year apart. Only an overstated rate is a finding.
+  const stated = new Set<string>();
+  for (const claim of tcs) {
+    const words = `${claim.claim.quote} ${claim.claim.statement} ${linesAt(claim)[0]}`;
+    if ((claim.t.unit !== 'ratio' && claim.t.unit !== 'multiple') || !isGrowthRate(claim.claim)) continue;
+    if (!YEARLY_GROWTH.test(`${claim.metric} ${claim.claim.quote} ${claim.claim.period ?? ''}`) || /(?:^|_)(?:mom|qoq)(?:_|$)/.test(claim.metric) || NOT_OWN.test(claim.claim.quote) || AHEAD.test(words)) continue;
+    const subject = rateSubject(claim.claim);
+    if (subject === null || (!subject && !namesNothing(claim.claim.quote)) || stated.has(`${subject}|${claim.t.value}`)) continue;
+    // One series per measure and time of year; a year with two different values is no series.
+    const groups = new Map<string, Map<number, TypedClaim | null>>();
+    for (const tc of tcs) {
+      const p = tc.t.period;
+      if (!YEARLY_SERIES.test(tc.metric) || !p?.year || p.year > asOfYear || !(tc.t.value > 0) || !(isMoney(tc) || tc.t.unit === 'count')) continue;
+      // The running year with no month is a forecast or a part of a year.
+      if (p.year === asOfYear && !p.month && !p.quarter) continue;
+      const about = `${tc.claim.quote} ${tc.claim.statement} ${linesAt(tc)[0]}`;
+      if (NOT_A_POINT.test(about) || AHEAD.test(about)) continue;
+      const key = `${tc.metric}|${p.month ?? ''}|${p.quarter ?? ''}|${p.half ?? ''}|${tc.t.unit}`;
+      const years = groups.get(key) ?? new Map<number, TypedClaim | null>();
+      const seen = years.get(p.year);
+      if (seen === undefined) years.set(p.year, tc);
+      else if (seen && !valuesClose(seen.t.value, tc.t.value, CONSISTENCY_BAND)) years.set(p.year, null);
+      groups.set(key, years);
+    }
+    const page = claim.claim.verification.page;
+    let matching = [...groups].filter(([key, years]) =>
+      subject ? seriesKey(key.split('|')[0]!) === subject : [...years.values()].some((tc) => tc?.claim.verification.page === page),
+    );
+    if (!subject && new Set(matching.map(([key]) => seriesKey(key.split('|')[0]!))).size > 1) matching = [];
+    const span = yearSpan(claim.claim);
+    const pairs = matching.flatMap(([, years]) =>
+      [...years].flatMap(([year, from]) => {
+        const next = span ? span[1] : year + 1;
+        const to = years.get(next);
+        // A segment's rate is not the whole company's.
+        return from && to && (!span || year === span[0]) && sameScope(from.claim, claim.claim) && sameScope(to.claim, claim.claim) ? [{ from, to, periods: next - year }] : [];
+      }),
+    );
+    // The fairest pair to the claim is the fastest one.
+    const best = pairs.sort((a, b) => (b.to.t.value / b.from.t.value) ** (1 / b.periods) - (a.to.t.value / a.from.t.value) ** (1 / a.periods))[0];
+    if (!best) continue;
+    stated.add(`${subject}|${claim.t.value}`);
+    const asRate = claim.t.unit === 'ratio';
+    const rate = growthRate({
+      start: best.from.t.value,
+      end: best.to.t.value,
+      periods: best.periods,
+      periodUnit: 'year',
+      ...(asRate ? { claimedRate: claim.t.value } : { claimedMultiple: claim.t.value }),
+      ...boundsOf({ start: best.from, end: best.to, [asRate ? 'claimedRate' : 'claimedMultiple']: claim }),
+    });
+    const actual = best.to.t.value / best.from.t.value;
+    const least = intervalOf(claim.t)[0];
+    const overstated = asRate ? least > actual ** (1 / best.periods) - 1 : least > actual;
+    const result: ToolResult = overstated ? rate : { ...rate, verdict: 'consistent', explanation: `${rate.explanation.split(' The deck says')[0]!} The claim does not overstate it.` };
+    runs.push({ ...run(result, [best.from, best.to, claim], 'growth'), quiet: true });
   }
 
   // LTV, LTV:CAC, payback. In the deck's own period: monthly ARPU and churn, or yearly contract value and churn.
@@ -287,9 +444,12 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
         claimedLtv: isMoney(ltv) && !capped ? ltv!.t.value : null,
         claimedLtvCac: capped ? null : (ltvCac?.t.value ?? null),
         claimedPaybackMonths: payback?.t.value ?? null,
+        ...boundsOf({ revenue, grossMargin: gm, churn: lost, cac, claimedLtv: ltv, claimedLtvCac: ltvCac, claimedPaybackMonths: payback }),
       });
-      runs.push(run(r, [revenue, gm, lost, cac, ...(capped ? [] : [ltv, ltvCac]), payback], 'unit_economics'));
-      if (capped && isMoney(cac) && ltvCac) runs.push(run(ltvCacRatio({ ltv: ltv!.t.value, cac: cac!.t.value, claimed: ltvCac.t.value }), [ltv, cac, ltvCac], 'unit_economics'));
+      const sums = run(r, [revenue, gm, lost, cac, ...(capped ? [] : [ltv, ltvCac]), payback], 'unit_economics');
+      runs.push(sums);
+      if (!capped) weak.push(sums);
+      if (capped && isMoney(cac) && ltvCac) runs.push(run(ltvCacRatio({ ltv: ltv!.t.value, cac: cac!.t.value, claimed: ltvCac.t.value, ...boundsOf({ ltv, cac, claimed: ltvCac }) }), [ltv, cac, ltvCac], 'unit_economics'));
     }
   }
   // With no churn to rebuild LTV from, the ratio still has to be LTV ÷ CAC.
@@ -297,7 +457,31 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     const cac = pick.one('cac', undefined, ltvPage);
     const ltvCac = pick.one('ltv_cac', 'multiple', ltvPage);
     if (isMoney(cac) && ltvCac && sameCurrency(claimedLtvAt, cac)) {
-      runs.push(run(ltvCacRatio({ ltv: claimedLtvAt!.t.value, cac: cac!.t.value, claimed: ltvCac.t.value }), [claimedLtvAt, cac, ltvCac], 'unit_economics'));
+      const sums = run(ltvCacRatio({ ltv: claimedLtvAt!.t.value, cac: cac!.t.value, claimed: ltvCac.t.value, ...boundsOf({ ltv: claimedLtvAt, cac, claimed: ltvCac }) }), [claimedLtvAt, cac, ltvCac], 'unit_economics');
+      runs.push(sums);
+      weak.push(sums);
+    }
+  }
+  // Payback needs no churn: CAC ÷ what a customer brings in a month.
+  const statedPayback = pick.one('payback_months');
+  if (statedPayback && !runs.some((r) => r.claimIds.includes(statedPayback.claim.id))) {
+    const near = [statedPayback.claim.verification.page];
+    const monthlyRevenue = pick.one('arpu_monthly', undefined, near);
+    const revenue = monthlyRevenue ?? pick.one('acv', undefined, near) ?? pick.one('arpu_annual', undefined, near);
+    const cac = pick.one('cac', undefined, near);
+    if (isMoney(revenue) && isMoney(cac) && sameCurrency(revenue, cac)) {
+      const gm = pick.one('gross_margin', 'ratio', near);
+      const months = monthlyRevenue ? 1 : 12;
+      const r = cacPayback({
+        arpuMonthly: revenue!.t.value / months,
+        grossMargin: gm?.t.value ?? null,
+        cac: cac!.t.value,
+        claimedMonths: statedPayback.t.value,
+        ...boundsOf({ revenue, grossMargin: gm, cac, claimedPaybackMonths: statedPayback }, { revenue: months }),
+      });
+      const sums = run(r, [revenue, gm, cac, statedPayback], 'unit_economics');
+      runs.push({ ...sums, quiet: true });
+      weak.push(sums);
     }
   }
 
@@ -306,10 +490,17 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   const burn = pick.one('burn_monthly');
   const runwayMonths = pick.one('runway_months');
   if (isMoney(cash) && isMoney(burn) && runwayMonths && sameCurrency(cash, burn)) {
-    const r = runway({ cash: cash!.t.value, monthlyNetBurn: burn!.t.value, claimedMonths: runwayMonths.t.value });
-    const withRaise = r.verdict === 'inconsistent' && runwayMonths.t.value > cash!.t.value / Math.abs(burn!.t.value) && COUNTS_THE_RAISE.test(around(runwayMonths));
-    if (!withRaise) runs.push(run(r, [cash, burn, runwayMonths], 'runway'));
-    else {
+    const burnWords = `${burn!.claim.quote} ${burn!.claim.statement} ${linesAt(burn!)[0]}`;
+    const [line, above] = linesAt(runwayMonths);
+    const runwayWords = `${runwayMonths.claim.quote} ${runwayMonths.claim.statement} ${line}`;
+    const r = runway({ cash: cash!.t.value, monthlyNetBurn: burn!.t.value, claimedMonths: runwayMonths.t.value, ...boundsOf({ cash, monthlyNetBurn: burn, claimedMonths: runwayMonths }) });
+    const gross = GROSS_BURN.test(burnWords);
+    const hasRevenue = usable.some((tc) => REVENUE_METRIC.test(tc.metric) && isMoney(tc) && tc.t.value > 0);
+    if (MAKES_MONEY.test(`${burnWords} ${runwayWords}`)) notCompared.push('Runway (the slides say the company is cash-flow positive, so cash ÷ burn does not apply)');
+    else if (NET_OF_REVENUE.test(runwayWords) && !/\bnet\b/i.test(burnWords)) notCompared.push('Runway (it is stated net of revenue, and the burn is not said to be net)');
+    else if (r.verdict !== 'inconsistent') runs.push(run(r, [cash, burn, runwayMonths], 'runway'));
+    else if (gross && hasRevenue) notCompared.push('Runway against gross burn (the deck also has revenue, so net burn is lower)');
+    else if (countsTheRaise(runwayWords, above)) {
       // "This round gives us 18 months" counts money that is not in the bank yet. Never serious.
       const raised = pick.one('raise_amount');
       const total = isMoney(raised) && sameCurrency(cash, raised) ? (cash!.t.value + raised!.t.value) / Math.abs(burn!.t.value) : null;
@@ -319,8 +510,15 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
             ? `${r.explanation} The slide ties these months to a raise whose amount code could not read: check that the raise covers the difference.`
             : `${r.explanation} With the ${fmtUsd(raised!.t.value)} raise added it is ${total.toFixed(1)} months, still short of ${runwayMonths.t.value}.`;
         runs.push({ ...run({ ...r, verdict: 'aggressive', explanation }, [cash, burn, raised, runwayMonths], 'runway'), title: 'Check the runway that counts the raise' });
+      } else {
+        const covered: ToolResult = { ...r, verdict: 'consistent', explanation: `With the ${fmtUsd(raised!.t.value)} raise added the runway is ${total.toFixed(1)} months, which covers the claim.` };
+        delete covered.needed;
+        runs.push({ ...run(covered, [cash, burn, raised, runwayMonths], 'runway'), quiet: true });
       }
-    }
+    } else if (gross) {
+      const explanation = `${r.explanation} The slide calls this gross burn: any revenue would stretch the runway.`;
+      runs.push({ ...run({ ...r, verdict: 'aggressive', explanation }, [cash, burn, runwayMonths], 'runway'), title: 'Check the runway against gross burn' });
+    } else runs.push(run(r, [cash, burn, runwayMonths], 'runway'));
   }
 
   // TAM ≥ SAM ≥ SOM.
@@ -334,8 +532,12 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
       sam: isMoney(sam) ? sam!.t.value : null,
       som: isMoney(som) ? som!.t.value : null,
       years: years !== null && years > 0 ? years : null,
+      ...boundsOf({ tam, sam, som }),
     });
-    runs.push(run(r, [tam, sam, som], 'market_funnel'));
+    // A market that should be the larger one but is narrowed to a place the smaller is not: no order to check.
+    const narrower = (outer?: TypedClaim, inner?: TypedClaim) => isMoney(outer) && isMoney(inner) && inner!.t.value > outer!.t.value && placesOf(outer!.claim).some((p) => !placesOf(inner!.claim).includes(p));
+    if (r.verdict === 'inconsistent' && (narrower(tam, sam) || narrower(sam, som) || narrower(tam, som))) notCompared.push('TAM, SAM and SOM (they are stated for different places)');
+    else runs.push(run(r, [tam, sam, som], 'market_funnel'));
   }
 
   // A market size the slide multiplies out itself ("214,000 × $2,220 = $575M").
@@ -350,9 +552,11 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
       const key = `${tc.claim.verification.page}|${eq.price}|${eq.claimed}`;
       if (written.has(key)) continue;
       written.add(key);
-      const tries = eq.counts.flatMap((customers) =>
-        (eq.monthly ? [1, 12] : [1]).map((perYear) => bottomUpMarket({ customers, price: eq.price, perYear, claimedMarket: eq.claimed, explicitProduct: true })),
-      );
+      const tries = eq.counts.flatMap((customers) => {
+        const words = { customers: spanBound(text, customers), price: spanBound(text, eq.price), claimedMarket: isBounded(tc.t) ? intervalOf(tc.t) : spanBound(text.slice(text.lastIndexOf('=')), eq.claimed) };
+        const bounds = Object.fromEntries(Object.entries(words).filter((w): w is [string, Interval] => w[1] !== undefined));
+        return (eq.monthly ? [1, 12] : [1]).map((perYear) => bottomUpMarket({ customers, price: eq.price, perYear, claimedMarket: eq.claimed, explicitProduct: true, bounds }));
+      });
       // Any reading of the sentence that multiplies out clears it; otherwise report the largest count, once.
       // The count and price in the sum are marked on the slide too, when the Reader listed them.
       const factors = tcs.filter((o) => o !== tc && o.claim.verification.page === tc.claim.verification.page && [eq.price, ...eq.counts].some((x) => valuesClose(o.t.value, x)));
@@ -373,7 +577,14 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     for (const chain of writtenChainsOnPage(slide.text)) {
       const figures = [chain.claimed, ...chain.factors.map((f) => (f.kind === 'percent' ? f.value / 100 : f.value))];
       const used = tcs.filter((tc) => tc.claim.verification.page === slide.page && figures.some((x) => valuesClose(tc.t.value, x)));
-      const r = run(writtenProduct(chain), used, 'arithmetic');
+      const equation = writtenEquationsOnPage(slide.text).find((e) => spotNumbers(0, e.slice(e.lastIndexOf('='))).some((x) => valuesClose(x.value, chain.claimed))) ?? '';
+      const [left, right] = [equation.slice(0, equation.lastIndexOf('=')), equation.slice(equation.lastIndexOf('='))];
+      const claimedBound = spanBound(right, chain.claimed);
+      const factors = chain.factors.map((f) => {
+        const bound = spanBound(left, f.value);
+        return bound ? { ...f, bound } : f;
+      });
+      const r = run(writtenProduct({ ...chain, factors, ...(claimedBound ? { claimedBound } : {}) }), used, 'arithmetic');
       runs.push({ ...r, pages: [slide.page], ...(chain.words ? { subject: chain.words } : {}) });
     }
   }
@@ -382,16 +593,39 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   // A "Total" row is the sum of the others, not one more use of the money, and "of which" lines are inside one.
   const isTotalRow = (tc: TypedClaim) => /^\W*total\b/i.test(tc.claim.quote);
   const isPartOfLine = (tc: TypedClaim) => {
-    if (SUB_LINE.test(tc.claim.quote)) return true;
-    const text = slideText(tc.claim.verification.page).replace(/\s+/g, ' ').toLowerCase();
-    const at = text.indexOf(tc.claim.quote.replace(/\s+/g, ' ').toLowerCase());
-    return at > 0 && SUB_LINE_BEFORE.test(text.slice(Math.max(0, at - 40), at));
+    const sub = SUB_LINE.exec(tc.claim.quote);
+    if (sub) {
+      // "Product 60% (including AI 20%)": the 60 is the whole line, only what follows the word is a part.
+      const figure = spotNumbers(0, tc.claim.quote).find((s) => tc.claim.value !== null && valuesClose(s.value, tc.claim.value));
+      return !figure || figure.start >= sub.index;
+    }
+    const lines = slideText(tc.claim.verification.page).replace(/[^\S\n]+/g, ' ').replace(/ ?\n\s*/g, '\n').toLowerCase();
+    const at = lines.replace(/\n/g, ' ').indexOf(tc.claim.quote.replace(/\s+/g, ' ').toLowerCase());
+    return at > 0 && SUB_LINE_BEFORE.test(lines.slice(Math.max(0, at - 40), at));
+  };
+  /** How far from the left the claim's slide line starts, where the slide's layout is known. */
+  const indent = (tc: TypedClaim) => {
+    const page = opts.pages?.find((p) => p.page === tc.claim.verification.page);
+    const at = page?.text.indexOf(tc.claim.quote) ?? -1;
+    if (!page?.runs || !page.runStarts || at < 0) return undefined;
+    const first = page.runStarts.indexOf(page.text.lastIndexOf('\n', at) + 1);
+    return first < 0 ? undefined : page.runs[first];
+  };
+  /** An indented line is a part of the one above, when leaving such lines out is what makes the total right. */
+  const withoutSubLines = (group: TypedClaim[], whole: number): TypedClaim[] => {
+    const lines = group.map((tc) => ({ tc, run: indent(tc) }));
+    const left = Math.min(...lines.flatMap((l) => (l.run ? [l.run.x] : [])));
+    const outer = lines.filter((l) => !l.run || l.run.x <= left + 0.8 * l.run.fontSize).map((l) => l.tc);
+    const sum = (list: TypedClaim[]) => list.reduce((a, tc) => a + tc.t.value, 0) / whole;
+    return outer.length >= 2 && Math.abs(sum(group) - 1) > 0.02 && Math.abs(sum(outer) - 1) <= 0.02 ? outer : group;
   };
   const allShares = pick.all('use_of_funds_share').filter((tc) => tc.t.unit === 'ratio');
   const shares = allShares.filter((tc) => !isTotalRow(tc) && !isPartOfLine(tc) && !(allShares.length > 2 && Math.abs(tc.t.value - 1) < 0.001));
   const shareSums: number[] = [];
-  for (const group of breakdowns(shares)) {
-    const r = shareSum({ label: 'Use of funds', parts: group.map((s) => s.t.value) });
+  for (const lines of breakdowns(shares)) {
+    const group = withoutSubLines(lines, 1);
+    const worded = group.some((s) => s.t.atLeast || s.t.atMost);
+    const r = shareSum({ label: 'Use of funds', parts: group.map((s) => s.t.value), ...(worded ? { partBounds: group.map((s) => (s.t.atLeast || s.t.atMost ? intervalOf(s.t) : [s.t.value, s.t.value] as const)) } : {}) });
     if (r.verdict === 'inconsistent') shareSums.push((r.result as { sum: number }).sum);
     runs.push({ ...run(r, group, 'share_sum'), subject: 'shares' });
   }
@@ -399,8 +633,9 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
   const allAmounts = pick.all('use_of_funds_amount').filter(isMoney);
   const amounts = allAmounts.filter((tc) => !isTotalRow(tc) && !isPartOfLine(tc) && !(allAmounts.length > 2 && isMoney(raise) && Math.abs(tc.t.value - raise!.t.value) <= 0.005 * raise!.t.value));
   if (isMoney(raise) && !raise!.t.range) {
-    for (const group of breakdowns(amounts)) {
-      if (!sameCurrency(raise, ...group)) continue;
+    for (const lines of breakdowns(amounts)) {
+      if (!sameCurrency(raise, ...lines)) continue;
+      const group = withoutSubLines(lines, raise!.t.value);
       const r = shareSum({ label: `Use-of-funds amounts against the ${fmtUsd(raise!.t.value)} raise`, parts: group.map((a) => a.t.value / raise!.t.value) });
       const amountsSum = (r.result as { sum?: number }).sum;
       // The same slide error seen twice (shares add to 105%, amounts add to 105% of the raise) is one finding.
@@ -440,6 +675,22 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     runs.push(run(projectionShape({ values, labels: years.map(String) }), used, 'projection_aggressive'));
   }
 
+  /** The money sign the figures behind a check are written with. */
+  const signOf = (r: ToolRun): string => {
+    const used = tcs.filter((tc) => r.claimIds.includes(tc.claim.id));
+    const text = used.length ? used.map((tc) => tc.claim.quote).join(' ') : r.pages.map(slideText).join(' ');
+    return moneySign(text, used.map((tc) => tc.t.unit));
+  };
+  for (const r of runs) {
+    // A figure code restated per month is not on the slide, so nothing is solved for from it.
+    if (usable.some((tc) => tc.converted && r.claimIds.includes(tc.claim.id))) {
+      const result = { ...r.result, implied: r.result.implied.map((i) => (i.key === 'implied_monthly_burn' ? { key: i.key, label: i.label, value: i.value, unit: i.unit } : i)) };
+      delete result.needed;
+      r.result = result;
+    }
+    r.result = inCurrency(r.result, signOf(r));
+  }
+
   const findings: Finding[] = [];
   const passed: ToolRun[] = [];
   for (const r of runs) {
@@ -448,7 +699,8 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
       findings.push({
         id: '',
         category: r.category,
-        severity: assignSeverity({ origin: 'rules', category: r.category, verdict: v, grounded: true }),
+        // An assumed input (a margin the deck never states) never makes a finding serious.
+        severity: r.result.assumed ? 'medium' : assignSeverity({ origin: 'rules', category: r.category, verdict: v, grounded: true }),
         origin: 'rules',
         verdict: v,
         title: r.title ?? titleFor(r.result),
@@ -467,9 +719,37 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     }
   }
 
+  // Sound sums, weak business: LTV:CAC under 3 or a payback over two years, said once and quietly.
+  if (!findings.some((f) => f.category === 'unit_economics')) {
+    for (const r of weak) {
+      const { ltvCac: ratio, paybackMonths: payback } = r.result.result;
+      const said = [
+        ...(ratio !== undefined && ratio < LTV_CAC_FLOOR ? [`an LTV:CAC of ${ratio.toFixed(1)}× (${LTV_CAC_FLOOR}× is the usual floor)`] : []),
+        ...(payback !== undefined && payback > PAYBACK_CEILING ? [`a CAC payback of ${payback.toFixed(1)} months (over ${PAYBACK_CEILING} is slow)`] : []),
+      ];
+      if (!said.length) continue;
+      findings.push({
+        id: '',
+        category: 'unit_economics',
+        severity: 'low',
+        origin: 'rules',
+        verdict: 'flag',
+        title: 'Weak unit economics',
+        explanation: `The slide's own figures give ${said.join(' and ')}.`,
+        claimIds: r.claimIds,
+        pages: r.pages,
+        tool: r.result.tool,
+        working: r.result.working,
+        implied: [],
+        grounded: true,
+      });
+      break;
+    }
+  }
+
   // Cross-slide conflicts.
   const byId = new Map(claims.map((c) => [c.id, c]));
-  for (const c of findConflicts(claims)) {
+  for (const c of findConflicts(claims, notCompared)) {
     findings.push({
       id: '',
       category: 'cross_slide_conflict',
@@ -508,7 +788,7 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     });
   }
 
-  return { findings, passed, ambiguous: [...pick.ambiguous], runs };
+  return { findings, passed, ambiguous: [...pick.ambiguous], runs, notCompared: [...new Set(notCompared)] };
 }
 
 /**

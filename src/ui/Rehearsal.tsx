@@ -19,6 +19,8 @@ export interface RehearsalSetup {
   note: string;
   /** Shown instead of `note` while recorded suggestions are on offer. */
   chipsNote?: string;
+  /** The visitor's tick (age, region, nothing confidential), needed before typed words go to a live model. Suggested answers need none. */
+  consent?: { agreed: boolean; set: (agreed: boolean) => void; privacy: string };
 }
 
 function figureLine(f: AnswerFigure): string {
@@ -110,10 +112,14 @@ export function Rehearsal({
   const abort = useRef<AbortController | null>(null);
   const done = turns.length >= INVESTOR_MAX_ANSWERS || turns.at(-1)?.outcome === 'holds';
   const chips = setup.suggestions(problem, turns.map((t) => t.answer));
+  const consent = setup.consent;
+  const blocked = consent !== undefined && !consent.agreed;
+  /** Once shown, the box stays on screen, so that ticking it does not make it vanish under the pointer. */
+  const [asked] = useState(blocked);
 
   const send = async (answer: string) => {
     const said = answer.trim();
-    if (!said || busy) return;
+    if (!said || busy || (blocked && !chips.includes(said))) return;
     setBusy(true);
     setError(undefined);
     abort.current = new AbortController();
@@ -178,8 +184,16 @@ export function Rehearsal({
               ))}
             </div>
           )}
+          {consent && (asked || blocked) && (
+            <label class="consent small">
+              <input type="checkbox" checked={consent.agreed} onChange={(e) => consent.set((e.target as HTMLInputElement).checked)} />
+              <span>
+                To send my own words: I am 18 or over and not in the EEA, Switzerland or the UK; my answer holds nothing confidential or personal; and I know it goes with these slides to Google’s Gemini, where human reviewers may read it. <a href={consent.privacy}>Privacy</a>
+              </span>
+            </label>
+          )}
           <div class="send">
-            <button type="submit" class="btn" disabled={busy || !text.trim()}>
+            <button type="submit" class="btn" disabled={busy || !text.trim() || blocked}>
               {busy ? 'The investor is checking…' : 'Answer the investor'}
             </button>
             {busy && (

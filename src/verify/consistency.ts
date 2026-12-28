@@ -1,7 +1,8 @@
 import type { VerifiedClaim } from '../schema/claim';
 import { CONSISTENCY_BAND, fmtNum, fmtPct } from '../tools/calculators';
 import { normaliseClaim, type Period, type TypedValue } from './normalise';
-import { DIFFERENT_THINGS, isCurrentAsk, isGrowthRate, isMilestone, isPastRaise, samePeriodAndScope } from './same-thing';
+import { burnMonths } from './units';
+import { DIFFERENT_THINGS, isCurrentAsk, isGrowthRate, isMilestone, isPastRaise, samePeriodAndScope, sameScope } from './same-thing';
 
 /**
  * Consistency check (deterministic): the same metric stated with different
@@ -143,6 +144,8 @@ function notComparable(a: { c: VerifiedClaim; t: TypedValue }, b: { c: VerifiedC
     if (x === 'share_of_volume' || y === 'share_of_volume' ? x !== y : x !== 'unnamed' && y !== 'unnamed' && x !== y) return true;
   }
   if (/use_of_funds/.test(metric)) return !sameLine(a.c, b.c);
+  // A quarter's burn is not a month's.
+  if (/burn/.test(metric) && burnMonths(a.c, a.t) !== burnMonths(b.c, b.t)) return true;
   // A quarter's revenue is not a year's.
   if (/revenue|gmv|bookings|sales/.test(metric) && !a.t.runRate && !b.t.runRate && a.t.cadence && b.t.cadence && a.t.cadence !== b.t.cadence) return true;
   return false;
@@ -153,6 +156,8 @@ function agrees(a: TypedValue, b: TypedValue): boolean {
   if (a.range || b.range) return Boolean(inRange(a, b.value) || inRange(b, a.value));
   if (a.atLeast && b.value >= a.value * (1 - CONSISTENCY_BAND)) return true;
   if (b.atLeast && a.value >= b.value * (1 - CONSISTENCY_BAND)) return true;
+  if (a.atMost && b.value <= a.value * (1 + CONSISTENCY_BAND)) return true;
+  if (b.atMost && a.value <= b.value * (1 + CONSISTENCY_BAND)) return true;
   const band = a.approx || b.approx ? APPROX_BAND : CONSISTENCY_BAND;
   const denom = Math.max(Math.abs(a.value), Math.abs(b.value));
   return denom === 0 || Math.abs(a.value - b.value) / denom <= band;
@@ -183,12 +188,16 @@ function sameFigure(a: Stated, b: Stated): boolean {
 
 /** Whether two claims speak of the same metric, in the same unit and period, so that their values can be compared. */
 function comparable(a: Stated, b: Stated): boolean {
+  return sameScope(a.c, b.c) && comparableButForScope(a, b);
+}
+
+function comparableButForScope(a: Stated, b: Stated): boolean {
   if (a.metric !== b.metric || a.t.unit !== b.t.unit) return false;
   if (isNotActual(a.c) !== isNotActual(b.c)) return false; // an actual figure against a target or benchmark
   if (!samePeriod(a.t.period, b.t.period)) return false;
   if (notComparable(a, b, a.metric)) return false;
   if (a.t.historic || b.t.historic) return false;
-  return mayDisagree(a, b);
+  return speakOfOneThing(a, b);
 }
 
 const UNITLESS_SHARE = new Set(['ratio', 'multiple']);
@@ -197,8 +206,12 @@ const farBeyond = (a: TypedValue, b: TypedValue) => {
   return !UNITLESS_SHARE.has(a.unit) && big > low * DIFFERENT_THINGS;
 };
 
-/** What the two figures' own words allow: no verdict across history and today, or across unstated periods. */
+/** What the two figures' own words allow: no verdict across history and today, or across unstated periods or scopes. */
 function mayDisagree(a: Stated, b: Stated): boolean {
+  return sameScope(a.c, b.c) && speakOfOneThing(a, b);
+}
+
+function speakOfOneThing(a: Stated, b: Stated): boolean {
   const raises = [a, b].filter((x) => x.metric === 'raise_amount');
   if (raises.length === 2) return isCurrentAsk(a.c) && isCurrentAsk(b.c);
   if (raises.some((x) => isPastRaise(x.c))) return false;
@@ -217,7 +230,8 @@ export function mayConflict(x: VerifiedClaim, y: VerifiedClaim): boolean {
   return !farBeyond(a.t, b.t) && mayDisagree(a, b);
 }
 
-export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
+/** `notCompared` collects the pairs that differ but may not be one figure, for "what was not checked". */
+export function findConflicts(claims: VerifiedClaim[], notCompared: string[] = []): Conflict[] {
   const typed = claims
     .filter((c) => c.verification.status !== 'rejected')
     .map((c) => ({ c, t: normaliseClaim(c), metric: claimMetric(c) }))
@@ -229,15 +243,29 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
 
   const conflicts: Conflict[] = [];
   const seen = new Set<string>();
+  const skipped = new Set<string>();
+  const skip = (a: Stated, b: Stated, why: string) => {
+    if (skipped.has(a.metric)) return;
+    skipped.add(a.metric);
+    notCompared.push(`${metricName(a.metric)} (slides ${a.c.verification.page} and ${b.c.verification.page}: ${why})`);
+  };
   for (let i = 0; i < typed.length; i++) {
     for (let j = i + 1; j < typed.length; j++) {
       const a = typed[i]!;
       const b = typed[j]!;
       if (a.c.verification.page === b.c.verification.page) continue; // one slide repeating itself is a layout matter
-      if (!comparable(a, b) || sameFigure(a, b) || farBeyond(a.t, b.t)) continue;
+      if (!comparableButForScope(a, b) || sameFigure(a, b) || farBeyond(a.t, b.t)) continue;
+      if (!sameScope(a.c, b.c)) {
+        skip(a, b, 'their words may mean different things');
+        continue;
+      }
       // A slide with several values has no single figure: nothing to set against the other slide.
       // (Any one of them agreeing clears it, and none agreeing proves nothing.)
-      if (severalValues(onItsSlide(a)) || severalValues(onItsSlide(b))) continue;
+      const [onA, onB] = [onItsSlide(a), onItsSlide(b)];
+      if (severalValues(onA) || severalValues(onB)) {
+        if (!onA.some((x) => onB.some((y) => sameFigure(x, y)))) skip(a, b, 'one slide gives several values');
+        continue;
+      }
       if (MARKET_SIZE.test(a.metric) && !(speaksOfMarket(a.c) && speaksOfMarket(b.c))) continue;
       if (a.t.unit === 'count' && marketAgainstOwn(a.c, b.c)) continue;
       const company = COMPANY_FIGURE.test(a.metric);
@@ -250,7 +278,8 @@ export function findConflicts(claims: VerifiedClaim[]): Conflict[] {
       seen.add(key);
       const denom = Math.max(Math.abs(a.t.value), Math.abs(b.t.value));
       const gap = Math.abs(a.t.value - b.t.value) / denom;
-      const show = (t: TypedValue) => (t.unit === 'ratio' ? fmtPct(t.value) : fmtNum(t.value));
+      const sign = /€/.test(a.c.quote) || a.t.unit === 'eur' ? '€' : /£/.test(a.c.quote) || a.t.unit === 'gbp' ? '£' : a.t.unit === 'usd' ? '$' : '';
+      const show = (t: TypedValue) => (t.unit === 'ratio' ? fmtPct(t.value) : `${sign}${fmtNum(t.value)}`);
       const name = metricName(a.metric).replace(/^./, (ch) => ch.toUpperCase());
       conflicts.push({
         metric: a.metric,

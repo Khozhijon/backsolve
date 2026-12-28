@@ -47,8 +47,33 @@ const SCALE: Record<string, number> = {
 };
 
 // One numeric token with optional prefix/suffix. Kept as one regex so offsets are exact.
-const NUMBER_RE =
-  /(?<approx>~\s?|≈\s?|\babout\s+|\bapprox\.?\s*|\baround\s+)?(?<sign>[-−])?(?<cur>[$€£])?\s?(?<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?<scale>\s?(?:thousand|million|billion|trillion)\b|(?:[KkMmBbTt]|MM|mm|bn|Bn|mn|tn)(?![A-Za-z]))?(?<plus>\+)?(?<suffix>\s?%|\s?(?:x|X)(?![A-Za-z])|\s?×)?/g;
+// Grouped forms first: "1,200,000", "1.200.000", then a decimal comma ("2,5B", "€4,8"), which is only read as
+// one where money or a scale says so ("packs of 4,8 or 12" stays two numbers).
+const NUM = [
+  String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?`,
+  String.raw`\d{1,3}(?:\.\d{3}){2,}(?:,\d{1,2})?`,
+  String.raw`\d{1,3}(?:\.\d{3})+,\d{1,2}(?!\d)`,
+  String.raw`(?<=[$€£]\s?)\d{1,3},\d{1,2}(?![\d,])`,
+  String.raw`\d{1,3},\d{1,2}(?=\s?(?:[€%]|(?:[KkMmBb]|MM|mm|bn|Bn|mn|tn)(?![A-Za-z])|(?:million|billion)\b))`,
+  String.raw`\d+(?:\.\d+)?`,
+].join('|');
+const NUMBER_RE = new RegExp(
+  [
+    String.raw`(?<approx>~\s?|≈\s?|\babout\s+|\bapprox\.?\s*|\baround\s+)?(?<sign>[-−])?(?<cur>[$€£])?\s?(?<num>${NUM})`,
+    // "$4 B", "$1.2 bn": a spaced abbreviation, which counts only beside a currency sign ("5 M&A deals" is not one).
+    String.raw`(?<scale>\s?(?:thousand|million|billion|trillion)\b|(?:[KkMmBbTt]|MM|mm|bn|Bn|mn|tn)(?![A-Za-z])|\s(?:BN|bn|Bn|mn|MM|tn|[BMK])(?![A-Za-z0-9&/-]))?`,
+    String.raw`(?<plus>\+)?(?<suffix>\s?%|\s?(?:x|X)(?![A-Za-z])\+?|\s?×\+?)?`,
+  ].join(''),
+  'g',
+);
+
+/** "1.200.000" → 1200000, "2,5" → 2.5, "1,200.50" → 1200.5. A lone "1.200" is thousands only for euros. */
+export function parseNumber(numStr: string, euros = false): number {
+  if (/^\d{1,3}(?:(?:\.\d{3}){2,}(?:,\d{1,2})?|(?:\.\d{3})+,\d{1,2})$/.test(numStr)) return Number(numStr.replace(/\./g, '').replace(',', '.'));
+  if (/^\d{1,3},\d{1,2}$/.test(numStr)) return Number(numStr.replace(',', '.'));
+  if (euros && /^\d{1,3}\.\d{3}$/.test(numStr)) return Number(numStr.replace('.', ''));
+  return Number(numStr.replace(/,/g, ''));
+}
 
 const PERIOD_RE = /\b(?:FY|CY)\s?'?(\d{2}|\d{4})\b|\b([QH])([1-4])\b/g;
 
@@ -97,15 +122,26 @@ export function spotNumbers(page: number, text: string): NumberSpan[] {
     const after = text[end];
     if (after && /[A-Za-z]/.test(after) && !g.scale && !g.suffix) continue;
 
-    const base = Number(numStr.replace(/,/g, ''));
-    const scaleKey = (g.scale ?? '').trim().toLowerCase();
-    const otherUnit = !g.cur && isOtherUnit((g.scale ?? '').trim(), text.slice(0, start), text.slice(end));
+    // "1.200.000 €" and "4,5 M€": the sign after the figure.
+    const trailing = !g.cur && !g.suffix && /^\s?€(?!\s?\d)/.exec(text.slice(end))?.[0];
+    if (trailing) end += trailing.length;
+    const currency = (g.cur ?? (trailing ? '€' : undefined)) as NumberSpan['currency'];
+
+    let scaleRaw = g.scale ?? '';
+    // Without a currency sign a letter after a space is a word of its own, not a scale.
+    if (!currency && /^\s(?!thousand|million|billion|trillion)/.test(scaleRaw)) {
+      end = numStart + numStr.length;
+      scaleRaw = '';
+    }
+    const scaleKey = scaleRaw.trim().toLowerCase();
+    const base = parseNumber(numStr, currency === '€' && !scaleKey);
+    const otherUnit = !currency && isOtherUnit(scaleRaw.trim(), text.slice(0, start), text.slice(end));
     const scale = scaleKey && !otherUnit ? (SCALE[scaleKey] ?? 1) : 1;
 
-    const suffix = (g.suffix ?? '').trim();
+    const suffix = (g.suffix ?? '').trim().replace(/\+$/, '');
 
     let kind: SpanKind;
-    if (g.cur) kind = 'currency';
+    if (currency) kind = 'currency';
     else if (suffix === '%') kind = 'percent';
     else if (suffix) kind = 'multiple';
     else if (!scaleKey && /^(19|20)\d{2}$/.test(numStr)) kind = 'year';
@@ -119,9 +155,9 @@ export function spotNumbers(page: number, text: string): NumberSpan[] {
       kind,
       value: (negative ? -1 : 1) * base * scale,
       approx: g.approx !== undefined,
-      plus: g.plus !== undefined,
+      plus: g.plus !== undefined || (g.suffix ?? '').endsWith('+'),
     };
-    if (g.cur) span.currency = g.cur as NonNullable<NumberSpan['currency']>;
+    if (currency) span.currency = currency;
     spans.push(span);
     taken.push([start, end]);
   }
@@ -169,9 +205,9 @@ function linkRanges(text: string, spans: NumberSpan[]): void {
     // The first end inherits what is written only once, after the second end.
     const aRaw = a.raw.replace(/[^\d.,]+$/, '');
     if (a.raw === aRaw || /\d$/.test(a.raw)) {
-      const aBase = Number(aRaw.replace(/^[^\d]+/, '').replace(/,/g, ''));
+      const aBase = parseNumber(aRaw.replace(/^[^\d]+/, ''));
       // "12-18m runway": an "m" that was read as months scales nothing.
-      const bScale = Math.abs(b.value) === Number(b.raw.replace(/[^\d.]/g, '')) ? 1 : scaleOf(b.raw);
+      const bScale = Math.abs(b.value) === parseNumber(b.raw.replace(/[^\d.,]/g, '').replace(/[.,]+$/, '')) ? 1 : scaleOf(b.raw);
       if (bScale !== 1 && scaleOf(a.raw) === 1) a.value = aBase * bScale * Math.sign(a.value || 1);
       if (a.kind === 'count' && b.kind !== 'count' && b.kind !== 'year') a.kind = b.kind;
       if (!a.currency && b.currency) a.currency = b.currency;
@@ -185,7 +221,7 @@ function linkRanges(text: string, spans: NumberSpan[]): void {
 }
 
 function scaleOf(raw: string): number {
-  const m = /(thousand|million|billion|trillion|MM|mm|bn|Bn|mn|tn|[KkMmBbTt])\+?\s?(?:%|x|X|×)?$/.exec(raw.trim());
+  const m = /(thousand|million|billion|trillion|MM|mm|bn|Bn|BN|mn|tn|[KkMmBbTt])\+?(?:\s?(?:%|x|X|×)\+?|\s?€)?$/.exec(raw.trim());
   if (!m) return 1;
   return SCALE[m[1]!.toLowerCase()] ?? 1;
 }

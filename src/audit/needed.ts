@@ -1,6 +1,7 @@
 import type { VerifiedClaim } from '../schema/claim';
 import type { Finding } from '../schema/finding';
 import type { NeededOption } from '../tools/calculators';
+import { isBounded } from '../verify/bounds';
 import { normaliseClaim } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
 import { spotNumbers } from '../verify/spotter';
@@ -13,7 +14,11 @@ import { spotNumbers } from '../verify/spotter';
 export function settleNeeded(f: Finding, claims: VerifiedClaim[]): Finding {
   if (!f.needed) return f;
   const cited = claims.filter((c) => f.claimIds.includes(c.id));
-  const loose = (c: VerifiedClaim) => c.verification.status === 'visual' || Boolean(normaliseClaim(c)?.range) || spotNumbers(0, c.quote).some((s) => s.approx || s.plus || s.rangeWith !== undefined);
+  const worded = (c: VerifiedClaim) => {
+    const t = normaliseClaim(c);
+    return Boolean(t && isBounded(t));
+  };
+  const loose = (c: VerifiedClaim) => c.verification.status === 'visual' || worded(c) || spotNumbers(0, c.quote).some((s) => s.approx || s.plus || s.rangeWith !== undefined);
   if (f.severity !== 'high' || !f.grounded || cited.some(loose)) {
     const rest = { ...f };
     delete rest.needed;

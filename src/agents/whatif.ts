@@ -1,7 +1,9 @@
 import type { VerifiedClaim } from '../schema/claim';
 import type { Finding } from '../schema/finding';
 import { fmtUsd, REL_TOLERANCE } from '../tools/calculators';
+import { normaliseClaim } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
+import { burnMonths, moneySign, monthsPerUnit } from '../verify/units';
 import type { AnswerFigure } from './figures';
 
 /**
@@ -20,12 +22,21 @@ interface Input {
   raw: string;
 }
 
-function inputsOf(finding: Finding, claims: VerifiedClaim[]): Array<Input & { metric: string }> {
+/** A quarterly burn counts a third a month; a runway of "2 years" is 24 months. */
+function perMonth(c: VerifiedClaim): number {
+  if ((c.metric !== 'burn_monthly' && c.metric !== 'runway_months') || !c.quote) return 1;
+  const t = normaliseClaim(c);
+  if (!t) return 1;
+  if (c.metric === 'burn_monthly') return 1 / (burnMonths(c, t) ?? 1);
+  return c.metric === 'runway_months' ? (monthsPerUnit(c, t.unit) ?? 1) : 1;
+}
+
+function inputsOf(finding: Finding, claims: VerifiedClaim[], money: (v: number) => string): Array<Input & { metric: string }> {
   return finding.claimIds.flatMap((id) => {
     const c = claims.find((x) => x.id === id);
     if (!c || c.value === null || !(c.value > 0) || c.verification?.scale === null) return [];
-    const value = c.value * (c.verification?.scale ?? 1); // a table cell at its true size
-    const raw = MONEY.has(c.unit) ? fmtUsd(value) : c.unit === 'percent' ? `${value}%` : value.toLocaleString('en-US');
+    const value = c.value * (c.verification?.scale ?? 1) * perMonth(c); // a table cell at its true size
+    const raw = MONEY.has(c.unit) ? money(value) : c.unit === 'percent' ? `${value}%` : value.toLocaleString('en-US');
     return [{ value, unit: c.unit, metric: c.metric, raw }];
   });
 }
@@ -49,7 +60,10 @@ const within = (a: number, b: number) => Math.abs(a - b) / Math.abs(b) <= REL_TO
 
 /** One sentence per new figure that code can run through the finding's own sum. */
 export function whatIf(finding: Finding, claims: VerifiedClaim[], figures: AnswerFigure[]): string[] {
-  const inputs = inputsOf(finding, claims);
+  const cited = claims.filter((c) => finding.claimIds.includes(c.id));
+  const sign = moneySign(cited.map((c) => c.quote ?? '').join(' '), cited.map((c) => c.unit));
+  const written = (v: number) => fmtUsd(v).replace('$', sign);
+  const inputs = inputsOf(finding, claims, written);
   const out: string[] = [];
   for (const f of figures) {
     if (f.status === 'on_slides' || !f.material || !(f.value > 0)) continue;
@@ -63,8 +77,8 @@ export function whatIf(finding: Finding, claims: VerifiedClaim[], figures: Answe
       const next = (product.value * f.value) / old.value;
       out.push(
         within(next, claimed)
-          ? `With ${f.raw} in place of ${old.raw}, the slide’s sum gives ${fmtUsd(next)}, which matches its ${fmtUsd(claimed)}.`
-          : `With ${f.raw} in place of ${old.raw}, the slide’s sum gives ${fmtUsd(next)}, still not its ${fmtUsd(claimed)}.`,
+          ? `With ${f.raw} in place of ${old.raw}, the slide’s sum gives ${written(next)}, which matches its ${written(claimed)}.`
+          : `With ${f.raw} in place of ${old.raw}, the slide’s sum gives ${written(next)}, still not its ${written(claimed)}.`,
       );
       continue;
     }

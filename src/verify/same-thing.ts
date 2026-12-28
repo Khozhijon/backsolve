@@ -100,3 +100,59 @@ export function rateSubject(c: VerifiedClaim): string | null {
   if (keyed && said && keyed !== said) return null;
   return keyed || said;
 }
+
+// ---- Whose figure it is: segment, tier, channel, region, today or a target ----
+
+const PLACES =
+  'europe|european|apac|asia|latam|latin america|africa|middle east|north america|india|china|japan|canada|germany|france|spain|italy|brazil|mexico|australia|indonesia|nigeria|kenya|vietnam|singapore|california|texas|new york|florida|illinois|massachusetts|washington|colorado|georgia|ohio|boston|london|berlin';
+/** Each entry narrows a figure to a part of the business. "Blended", "total" and "today" narrow nothing. */
+const NARROWING: Array<[tag: string, re: RegExp]> = [
+  // "US" in capitals only: "us" is a pronoun.
+  ['us', /\bUS\b|\bU\.S\.(?:A\.)?|\bUSA\b|\b[Uu]nited [Ss]tates\b|\bUS-(?:based|only)\b/],
+  ['uk', /\bUK\b|\b[Uu]nited [Kk]ingdom\b/],
+  ['eu', /\bEU\b/],
+  ['global', /\b(?:global(?:ly)?|worldwide|international(?:ly)?)\b/i],
+  ['enterprise', /\benterprise\b/i],
+  ['smb', /\b(?:smbs?|smes?|small[\s-](?:and[\s-]medium[\s-])?business(?:es)?)\b/i],
+  ['mid-market', /\bmid[\s-]?market\b/i],
+  ['consumer', /\b(?:consumers?|b2c|d2c|direct[\s-]to[\s-]consumer)\b/i],
+  ['b2b', /\bb2b\b/i],
+  ['hardware', /\bhardware\b/i],
+  ['software', /\b(?:software|saas)\b/i],
+  ['services', /\bservices?\b/i],
+  ['pilot', /\bpilots?\b/i],
+  ['starter', /\bstarter\b/i],
+  ['basic', /\bbasic (?:plan|tier)\b|\bBasic\b/],
+  ['pro', /\b[Pp]ro(?=\s*:| plan\b| tier\b)/],
+  ['premium', /\bpremium\b/i],
+  ['free', /\bfree (?:plan|tier|users?|accounts?)\b|\bfreemium\b/i],
+  ['organic', /\borganic\b/i],
+  ['paid', /\bpaid\b(?!\s+(?:customers?|users?|plans?|tiers?|seats?|subscri|pilots?|accounts?|members?))/i],
+  ['inbound', /\binbound\b/i],
+  ['outbound', /\boutbound\b/i],
+  ['referral', /\breferrals?\b/i],
+  ['reseller', /\bresellers?\b/i],
+  ['dealer', /\bdealers?\b/i],
+  ['online', /\bonline\b/i],
+  ['offline', /\boffline\b/i],
+  ['direct-sales', /\bdirect sales\b/i],
+  ['partner-channel', /\bpartner[\s-](?:channel|led|sourced)\b/i],
+  ['target', /\b(?:targets?|targeted|goals?|at scale|at maturity|steady[\s-]state|break[\s-]?even|post[\s-](?:raise|round|money)|after (?:the |this )?(?:raise|round|funding)|by (?:20\d\d|q[1-4]|year \d)|hir(?:e|ing)|grow(?:ing)? to|scale to|plan(?:ned|s)? (?:to|for)|projected|projections?|expected|will|next year|year [2-9]|forecast|milestones?|aim(?:s|ing)?)\b/i],
+];
+const PLACE = new RegExp(`\\b(?:${PLACES})\\b`, 'gi');
+
+/** The parts of the business a figure's own words narrow it to. */
+export function narrowedTo(c: VerifiedClaim): string[] {
+  // The quote only: the Reader's sentence adds words of its own.
+  const text = c.quote;
+  const tags = NARROWING.filter(([, re]) => re.test(text)).map(([tag]) => tag);
+  for (const m of text.matchAll(PLACE)) tags.push(m[0].toLowerCase().replace(/european|europe/, 'eu'));
+  return [...new Set(tags)].sort();
+}
+
+const GEOGRAPHY = new RegExp(`^(?:us|uk|eu|${PLACES})$`);
+/** The places a figure is narrowed to. "Global" narrows nothing. */
+export const placesOf = (c: VerifiedClaim): string[] => narrowedTo(c).filter((t) => GEOGRAPHY.test(t));
+
+/** Two figures speak of one scope only when their words narrow them the same way. */
+export const sameScope = (a: VerifiedClaim, b: VerifiedClaim): boolean => narrowedTo(a).join() === narrowedTo(b).join();

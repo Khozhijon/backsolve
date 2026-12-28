@@ -1,6 +1,9 @@
 import type { Report } from '../pipeline/pipeline';
 import type { Finding } from '../schema/finding';
-import { valuesClose } from '../verify/quote';
+import type { PageText } from '../ingest/types';
+import type { VerifiedClaim } from '../schema/claim';
+import { valueInText, valuesClose } from '../verify/quote';
+import { spotNumbers } from '../verify/spotter';
 
 /**
  * Memory across versions of one deck (code only, no model call): which earlier audit was this deck, and
@@ -63,10 +66,13 @@ export function previousVersion(report: Report, saved: Earlier[]): Earlier | und
 }
 
 export interface VersionDiff {
+  /** Absent now, and words or figures it rested on are no longer on the new slides. */
   fixed: Finding[];
   still: Finding[];
   added: Finding[];
-  /** Problems in the earlier audit that are absent now, but the new run did not finish, so they cannot be called fixed. */
+  /** Absent now, but everything it rested on is still on the slides (the model may just have missed it), so not called fixed. */
+  notFound: Finding[];
+  /** Absent now, but the new run did not finish or its slide text is not at hand, so nothing can be said. */
   unchecked: Finding[];
 }
 
@@ -75,10 +81,50 @@ export function runIncomplete(r: Pick<Report, 'notChecked'>): boolean {
   return (r.notChecked ?? []).some((n) => /could not be read|did not finish|cannot vouch|no figures|switched off|Reader failed/i.test(n));
 }
 
-export function compareVersions(before: Report, after: Report): VersionDiff {
+const plain = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
+
+const UNIT_OF = { money: 'usd', ratio: 'percent', months: 'months', multiple: 'multiple', count: 'count' } as const;
+
+/**
+ * True when words or a figure the finding rested on are gone from the new slides. A figure counts as still there
+ * if it is written anywhere in the new deck, so a doubtful case is never called fixed.
+ */
+function evidenceGone(f: Finding, before: Report, after: Report, pages: readonly PageText[]): boolean {
+  const texts = pages.map((p) => plain(p.text));
+  const said = (words: string) => texts.some((t) => t.includes(plain(words)));
+  const written = (value: number, unit: VerifiedClaim['unit']) => pages.some((p) => valueInText(value, unit, p.text));
+  const timesWritten = (value: number, unit: VerifiedClaim['unit']) => pages.flatMap((p) => spotNumbers(p.page, p.text)).filter((s) => valueInText(value, unit, s.raw)).length;
+
+  if (f.category === 'hidden_text') {
+    // The finding ends with the hidden words themselves, in quotes.
+    const words = /: "([\s\S]+)"$/.exec(f.explanation)?.[1];
+    return words !== undefined && !said(words);
+  }
+
+  const claims = (before.claims ?? []).filter((c) => f.claimIds.includes(c.id));
+  if (claims.length > 0) {
+    return claims.some((c) => {
+      // A figure read from a picture has no text to look for, so its absence proves nothing.
+      if (c.from === 'image' || said(c.quote)) return false;
+      // Two lines that stated the same figure (15% and 15%) need it written twice to both be standing.
+      const lines = new Set(claims.filter((o) => o.unit === c.unit && o.value === c.value).map((o) => plain(o.quote))).size;
+      if (c.value !== null && lines > 1 && timesWritten(c.value, c.unit) < lines) return true;
+      if (c.value === null) return true;
+      const scale = c.verification?.scale;
+      const asWritten = scale ? [c.value, c.value / scale] : [c.value];
+      const readAgain = (after.claims ?? []).some((a) => a.value !== null && a.unit === c.unit && valuesClose(a.value, c.value!));
+      return !readAgain && !asWritten.some((v) => written(v, c.unit));
+    });
+  }
+  // A sum read straight off a slide cites no claim: look for the figure the deck stated.
+  return f.implied.some((i) => i.deckValue !== undefined && !written(i.deckValue, UNIT_OF[i.unit]));
+}
+
+/** `pages` is the slide text of the newer deck; without it nothing can be called fixed. */
+export function compareVersions(before: Report, after: Report, pages?: readonly PageText[]): VersionDiff {
   const left = new Map<string, number>();
   for (const f of after.findings) left.set(fingerprint(f), (left.get(fingerprint(f)) ?? 0) + 1);
-  const fixed: Finding[] = [];
+  const absent: Finding[] = [];
   const matched = new Map<string, number>();
   for (const f of before.findings) {
     const key = fingerprint(f);
@@ -86,10 +132,16 @@ export function compareVersions(before: Report, after: Report): VersionDiff {
     if (n > 0) {
       left.set(key, n - 1);
       matched.set(key, (matched.get(key) ?? 0) + 1);
-    } else fixed.push(f);
+    } else absent.push(f);
   }
-  // A run that did not finish proves nothing about what is missing: do not call those problems fixed.
-  const unchecked = runIncomplete(after) ? fixed.splice(0, fixed.length) : [];
+  const fixed: Finding[] = [];
+  const notFound: Finding[] = [];
+  const unchecked: Finding[] = [];
+  // A run that did not finish proves nothing about what is missing, and neither does a report with no slide text.
+  for (const f of absent) {
+    if (runIncomplete(after) || !pages?.length) unchecked.push(f);
+    else (evidenceGone(f, before, after, pages) ? fixed : notFound).push(f);
+  }
   const still: Finding[] = [];
   const added: Finding[] = [];
   for (const f of after.findings) {
@@ -100,5 +152,5 @@ export function compareVersions(before: Report, after: Report): VersionDiff {
       still.push(f);
     } else added.push(f);
   }
-  return { fixed, still, added, unchecked };
+  return { fixed, still, added, notFound, unchecked };
 }
