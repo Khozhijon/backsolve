@@ -1,7 +1,7 @@
 {
  "deck": "platewren-v2",
  "model": "gemini-3.5-flash-lite",
- "pipelineVersion": "0.4.2",
+ "pipelineVersion": "0.4.3",
  "recordedAt": "2026-12-07T23:12:24.993Z",
  "recording": {
   "reader-3081fc547158161a": {

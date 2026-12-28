@@ -85,6 +85,32 @@ const UNIT_MAP: Record<Claim['unit'], TypedUnit> = {
   none: 'none',
 };
 
+/** "2 h 24 min", "1 year and 6 months": one duration in two parts. `ratio` is how many small units make a large one. */
+const COMPOUND = [
+  { re: /(\d+(?:\.\d+)?)\s?(?:h|hr|hrs|hours?)\s*(?:and\s+)?(\d+)\s?(?:m|min|mins|minutes?)\b/gi, ratio: 60, large: /hour|(?:^|_)hrs?(?:_|$)/, small: /(?:^|_)min(?:s|utes?)?(?:_|$)/ },
+  { re: /(\d+(?:\.\d+)?)\s?(?:y|yr|yrs|years?)\s*(?:and\s+)?(\d+)\s?(?:mo|mos|months?)\b/gi, ratio: 12, large: /year|(?:^|_)yrs?(?:_|$)/, small: /(?:^|_)mo(?:s|nths?)?(?:_|$)/ },
+];
+
+/**
+ * A figure that is one part of a compound duration stands for the whole of it: "2 h 24 min" is 2.4 hours, not 2.
+ * The unit is the claim's own (its unit or metric key), otherwise the larger one.
+ */
+function wholeDuration(claim: Claim, raw: number): number {
+  for (const { re, ratio, large, small } of COMPOUND) {
+    // The same number elsewhere in the quote ("3 crews, 3 h 30 min each") may be the one the claim means.
+    if (spotNumbers(0, claim.quote.replace(re, ' ')).some((s) => s.value === raw)) continue;
+    for (const m of claim.quote.matchAll(re)) {
+      const [major, minor] = [Number(m[1]), Number(m[2])];
+      if (raw !== major && raw !== minor) continue;
+      const total = major + minor / ratio;
+      const key = `${claim.metric} ${claim.unit}`.toLowerCase().replace(/ /g, '_');
+      const inSmall = small.test(key) && !large.test(claim.metric.toLowerCase());
+      return Number((inSmall ? total * ratio : total).toPrecision(12));
+    }
+  }
+  return raw;
+}
+
 /** Returns null for claims with no numeric value (they stay text-only, no calculations). */
 export function normaliseClaim(claim: Claim): TypedValue | null {
   if (claim.value === null || !Number.isFinite(claim.value)) return null;
@@ -103,6 +129,7 @@ export function normaliseClaim(claim: Claim): TypedValue | null {
     else if (Math.abs(raw) > 1) value = pct(raw);
   }
   const span = idx >= 0 ? spans[idx] : undefined;
+  if (unit === 'count' || unit === 'months' || unit === 'years' || unit === 'none') value = wholeDuration(claim, value);
 
   const typed: TypedValue = {
     value,

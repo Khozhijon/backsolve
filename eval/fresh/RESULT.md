@@ -30,3 +30,7 @@ The single prompt did better on these decks, at about a tenth of the calls.
 ## Why the pipeline was wrong
 
 Nearly all wrong findings are cross-slide "conflicts" between figures of different things that the Reader gave one label: rows of a cohort table read as the company's ARR, an industry's branch count against the company's own, a yearly loss read as the market size, "2 h 24 min" against "1 h 48 min" (before and after) read as 2 and 1, an annual figure labelled monthly. One more is a lifetime value the slide deliberately limits to six years.
+
+## After the result: version 0.4.3
+
+The causes above were fixed in code after these decks had been seen, so what follows is **not** a test on unseen decks and replaces nothing above. It replays the recorded Reader answers with the new checks (no model call; the Auditor and Skeptic are not measured): wrong serious or medium findings go from 12 to 0, real ones found by hand from 4 to 5 (by the script, 7 to 5, because two credits for unrelated findings are gone). Rule 2 of the pre-registration is about the figures above, which stay as they came out.

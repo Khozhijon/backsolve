@@ -20,6 +20,7 @@ import { claimMetric, findConflicts, metricName } from '../verify/consistency';
 import { parseWrittenProduct, writtenChainsOnPage, writtenEquationsOnPage } from '../verify/equation';
 import { normaliseClaim, type TypedValue } from '../verify/normalise';
 import { valuesClose } from '../verify/quote';
+import { spotNumbers } from '../verify/spotter';
 import { assignSeverity } from './severity';
 
 /**
@@ -125,6 +126,24 @@ function periodKey(t: TypedValue): number {
 export const NOT_RUNNING = /\b(?:contracted|committed|booked|signed|carr|letters? of intent|lois?|pipeline|not yet live)\b/i;
 /** An LTV cut off at some horizon. */
 const CAPPED_LTV = /\bcapp?ed\b|\bcap (?:of|at)\b|\b\d+[\s-]?(?:year|yr|month|mo)s?\b[^\n]{0,20}\bltv\b|\bltv\b[^\n]{0,30}\b(?:over|within|for) \d+ (?:years?|months?)\b|\bdiscounted\b/i;
+const SPELLED = '(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)';
+/** "a three-year life", "5-year lifetime value", "a life of 4 years": the slide says where its LTV stops. */
+const STATED_LIFE = new RegExp(`\\b${SPELLED}[\\s-](?:year|yr|month)s?[\\s-](?:customer\\s+)?(?:life(?:time)?|horizon|window)\\b|\\blife(?:time)? of ${SPELLED} (?:years?|months?)\\b`, 'i');
+/** A life as one factor of a written sum: "× 36 months". */
+const TIMES_A_PERIOD = /(?:[×*]|\s[xX]\s)\s*\d+(?:\.\d+)?[\s-]?(?:years?|yrs?|months?|mos?)\b/i;
+/** A bare factor ("× 6 =") is a life when the words around it speak of one. */
+const TIMES_A_NUMBER = /(?:[×*]|\s[xX]\s)\s*\d+(?:\.\d+)?\s*(?==|[×*]|\s[xX]\s)/;
+
+/** The slide writes its LTV out as its own multiplication with a life in it, so it is not the churn formula. */
+function multipliedOutWithALife(ltv: number, quote: string, slide: string, words: string): boolean {
+  return [quote, ...writtenEquationsOnPage(slide)].some((text) => {
+    const equals = text.lastIndexOf('=');
+    const result = equals < 0 ? undefined : spotNumbers(0, text.slice(equals + 1)).find((s) => s.kind === 'currency');
+    if (!result || !valuesClose(result.value, ltv)) return false;
+    return TIMES_A_PERIOD.test(text) || (TIMES_A_NUMBER.test(text) && /\b(?:life|lifetime)\b/i.test(words));
+  });
+}
+
 /** Runway words that count money still to be raised. */
 export const COUNTS_THE_RAISE = /\b(?:raise|raises|raised|raising|(?:this|the) (?:\S+ )?(?:seed )?round|seed round|pre-seed|series [a-d]|post[\s-](?:raise|round|money|funding)|after (?:the |this )?funding|with (?:this|the) (?:funding|investment))\b/i;
 /** A line that breaks down part of another one. */
@@ -242,7 +261,11 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     if (sameCurrency(revenue, cac, ltv)) {
       // A capped or N-year LTV is below the lifetime formula on purpose: then only its ratio to CAC is checked.
       const uncapped = (revenue.t.value * (gm?.t.value ?? 1)) / lost.t.value;
-      const capped = isMoney(ltv) && ltv!.t.value < uncapped && CAPPED_LTV.test(around(ltv!));
+      const limited = (tc: TypedClaim) => {
+        const words = around(tc);
+        return CAPPED_LTV.test(words) || STATED_LIFE.test(words) || multipliedOutWithALife(tc.t.value, tc.claim.quote, slideText(tc.claim.verification.page), words);
+      };
+      const capped = isMoney(ltv) && ltv!.t.value < uncapped && limited(ltv!);
       const r = unitEconomics({
         ...(monthly ? { arpuMonthly: revenue.t.value, churnMonthly: lost.t.value } : { revenueAnnual: revenue.t.value, churnAnnual: lost.t.value }),
         grossMargin: gm?.t.value ?? null,
@@ -418,7 +441,7 @@ export function runRules(claims: VerifiedClaim[], opts: RulesOptions = {}): Rule
     findings.push({
       id: '',
       category: 'cross_slide_conflict',
-      severity: 'high',
+      severity: c.serious ? 'high' : 'medium',
       origin: 'consistency',
       verdict: 'inconsistent',
       title: `Slides disagree on ${metricName(c.metric)}`,
