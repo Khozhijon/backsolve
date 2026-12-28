@@ -2,8 +2,8 @@
  * Firebase web app config for project backsolve-c01af (app backsolve-web).
  * These values identify the project to Google; they are not secrets. What
  * protects the Gemini key is that it never leaves Google's side and that App
- * Check (reCAPTCHA Enterprise) is meant to limit calls to this site; today it
- * is in monitoring mode with no site key, so only the shared free-tier quota
+ * Check (reCAPTCHA Enterprise) limits calls to this site once Google enforces
+ * it (21 Jan 2027); until then it only monitors, and the shared free-tier quota
  * limits use of the public key (see docs/ARCHITECTURE.md).
  */
 export const FIREBASE_CONFIG = {
@@ -16,8 +16,8 @@ export const FIREBASE_CONFIG = {
 } as const;
 
 /**
- * reCAPTCHA Enterprise site key for App Check. Empty until the key is created
- * and registered in the Firebase console; with no key the engine runs without
- * App Check (monitor mode on the server side only).
+ * reCAPTCHA Enterprise site key for App Check (public, score-based, allowed
+ * only on khozhijon.github.io; registered in the Firebase console). With an
+ * empty string the engine runs without App Check.
  */
-export const RECAPTCHA_ENTERPRISE_SITE_KEY: string = '';
+export const RECAPTCHA_ENTERPRISE_SITE_KEY: string = '6Lc7oVIuAAAAAMs5PMrzio7Uo214iPMcWDa7_ft0';

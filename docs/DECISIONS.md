@@ -28,7 +28,7 @@ Short records of the choices that shape Backsolve. Each says what was decided, w
 
 ## 4. Firebase AI Logic instead of a shipped API key
 
-**Decision.** The page calls Gemini through Firebase AI Logic. The Gemini key stays on Google's side, which is the place for App Check to limit calls to the real site. Today App Check is **not** set up in the app (no site key, so no attestation is sent) and Firebase only monitors the API, so it does not stop other callers. Enforcing it needs a reCAPTCHA Enterprise key and is the first step before real use. A localhost debug token is never committed.
+**Decision.** The page calls Gemini through Firebase AI Logic. The Gemini key stays on Google's side, which is the place for App Check to limit calls to the real site. Since 28 Dec 2026 the app sends an App Check token (reCAPTCHA Enterprise). Firebase still only monitors the API, so it does not stop other callers until Google enforces it on 21 Jan 2027. A localhost debug token is never committed.
 
 **Why.** A static site cannot hide a key. A proxy server would bring back everything decision 2 removes.
 
@@ -38,7 +38,7 @@ Short records of the choices that shape Backsolve. Each says what was decided, w
 
 **What the engine adds to the model's turns.** Gemini 3 attaches a `thoughtSignature` to each function call and wants it back with that call; it is carried through `FunctionCall` and the Auditor's history. Tool results go back in a `user` turn (the Gemini Developer API rejects role `function`). Errors are mapped to our kinds: a 429 that says the service is overloaded is `server` (so the fallback chain moves on; found 7 Dec, when a live audit lost 8 slides waiting on a full model), other 429 is `rate_limit`, a daily-quota 429 is `quota` (never retried), 5xx is `server`, 400 goes to the repair path, 401/403 is `auth`, a safety block is `safety`.
 
-**App Check state.** The setup wizard switched App Check to "Basic - Enforced" by itself, which refused every call with 401; it was set back to monitoring on 2 Dec. The code supports a reCAPTCHA Enterprise key (`RECAPTCHA_ENTERPRISE_SITE_KEY` in `src/engine/firebase-config.ts`); none is set, so the app runs without App Check. Google enforces it automatically on 21 Jan 2027 unless it is switched off or a key is added.
+**App Check state.** The setup wizard switched App Check to "Basic - Enforced" by itself, which refused every call with 401; it was set back to monitoring on 2 Dec. On 28 Dec a reCAPTCHA Enterprise key was created and registered (`RECAPTCHA_ENTERPRISE_SITE_KEY` in `src/engine/firebase-config.ts`). The API is still monitoring; Google enforces it automatically on 21 Jan 2027.
 
 ## 5. Precision over recall
 

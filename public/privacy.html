@@ -18,7 +18,7 @@
     <main>
       <p><a href="./">&larr; Back to Backsolve</a></p>
       <h1>Privacy</h1>
-      <p>Backsolve is a hackathon project. It has no accounts, no server of its own and no analytics. Last changed 27 December 2026.</p>
+      <p>Backsolve is a hackathon project. It has no accounts, no server of its own and no analytics. Last changed 28 December 2026.</p>
 
       <h2>The sample decks</h2>
       <p>The three samples are fictional companies. Their reports replay recorded model answers and send nothing to a model. A rehearsal answer you type yourself, on a sample or on your own deck, does go to the model.</p>
@@ -26,6 +26,7 @@
       <h2>What leaves your browser in a live audit</h2>
       <ul>
         <li>The text of your slides, pictures of slides that are mostly images, and your rehearsal answers are sent from your browser to Google's Gemini API, through Firebase AI Logic.</li>
+        <li>When a live call starts, Google reCAPTCHA (through Firebase App Check) checks that the request comes from this site. For that it sends Google information about your browser and device, under <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a> and <a href="https://policies.google.com/terms">Terms</a>. The samples replay without it.</li>
         <li>The PDF file itself is not uploaded anywhere.</li>
         <li>As with any website, Google and the site's host (GitHub Pages) receive your IP address and ordinary request details.</li>
       </ul>

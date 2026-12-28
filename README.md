@@ -43,7 +43,7 @@ Browser (static site)
  │                question; code checks your figures first and may overrule its verdict
  └─ Memory        code: which earlier audit this deck is, and what became of each problem (browser only)
           │
-          ▼  Firebase AI Logic (App Check is not set up yet)  →  Gemini
+          ▼  Firebase AI Logic (with an App Check token)  →  Gemini
 ```
 
 The orchestrator (`src/orchestrator/`) runs these steps as a graph. Hidden text and the Reader start in parallel. It also handles:
@@ -93,7 +93,7 @@ AI deck reviewers aimed at founders exist too; we have not tried them.
 
 - **First user:** a pre-seed or seed founder in the week before sending the deck, and the programmes that coach them (accelerators, university founder clubs) before a demo day.
 - **Possible business:** free for the founder's own drafts; a paid plan per cohort for programmes, running on the paid Gemini tier so that real decks are not used for training. On the held-out decks an audit took about 51,000 tokens on average, so the model cost per deck is small, but we have not set or tested a price.
-- **What is missing before that:** real users (none yet), a server-side key with App Check enforced, and a test on real published decks that finds something: see below.
+- **What is missing before that:** real users (none yet), App Check enforced (it is set up and only monitoring until Google enforces it on 21 January 2027), and a test on real published decks that finds something: see below.
 
 ## Evaluation
 
