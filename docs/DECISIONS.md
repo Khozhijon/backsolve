@@ -91,7 +91,7 @@ The Skeptic's questions must cite existing finding ids, or they are dropped.
 
 ## 8. The free tier is the binding constraint, so live answers are recorded once
 
-**Facts.** About 20 calls a day per model for the whole project (daily counter resets at midnight Pacific); one audit is 6 to 10 calls. A public visitor therefore gets only a few live audits a day.
+**Facts.** About 20 calls a day per model for the whole project (daily counter resets at midnight Pacific); one audit is about 7 to 15 calls. A public visitor therefore gets only a few live audits a day.
 
 **Decisions.**
 1. **Public app:** `FallbackEngine` moves to the next model when one model's daily quota is used up, and, since the first check of the deployed site (2 Dec), also when a model stays silent for 60 s or fails twice with a server error: there the main model was out of quota, the next one never answered, and every retry went back to it. The order is now by what answered reliably (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.6-flash`); `gemini-4-hydrogen` is dropped. The sample decks are also meant to open from recorded answers (`RecordingEngine` in strict replay), so a judge always sees a real run without spending quota. The README says plainly that live audits are limited.

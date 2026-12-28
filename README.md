@@ -8,9 +8,9 @@
 
 ![A Backsolve report: the verdict, the list of problems, and one problem with its slide, a close-up of the numbers, what the deck's own math gives and the question an investor will ask](docs/images/report.png)
 
-> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.4 adds later fixes (from the sample decks and from reviews) and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
+> **On decks it had never seen**, pipeline 0.2.5 found 12 of 19 planted issues and raised 1 false flag (23 clean items), on a lite model. The current 0.4.5 adds later fixes (from the sample decks and from reviews) and the Skeptic's challenges, and has not been re-measured on that set. Details in [Evaluation](#evaluation).
 
-> **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is 6 to 10 requests. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. Each rehearsal answer you type is 1 to 4 more requests. The three sample decks, the Platewren second draft and the suggested rehearsal answers replay recordings of real model answers, so they use no quota and make no live call.
+> **Live audits are limited.** The app runs on the Gemini free tier: about 20 requests a day per model for the whole project, and one audit is about 7 to 15 requests, by deck length. When a model's daily quota is used up the app tries the next model, and when all are used up it says so. Each rehearsal answer you type is 1 to 4 more requests. The three sample decks, the Platewren second draft and the suggested rehearsal answers replay recordings of real model answers, so they use no quota and make no live call.
 
 ## What it does
 
@@ -21,7 +21,7 @@
 - **Remembers your drafts.** A later PDF of the same deck (at least half its figures reappear) is compared with the last audit: fixed, still there, new. No model call is involved. Your earlier answer comes back on a problem you did not fix.
 - **Traces each number it uses.** The Reader agent returns each figure with the verbatim quote it came from. It does not catch every figure on a slide: the report says how many it read. Code checks the quote is on that slide or the one next to it (a figure the model assigns to the wrong neighbouring slide is still accepted; the page is not re-checked) and the number is in the quote. Anything else is rejected and shown as rejected, never used.
 - **Checks slides against each other.** The same metric stated twice, for the same period, more than 2 % apart, is a conflict.
-- **Catches text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
+- **Catches common forms of text aimed at AI.** Code (no model involved) flags lines that are tiny or off the page, and lines with instruction-like wording. Deck text always goes to the model as delimited data, never as instructions.
 - **Investor or founder view.** Each finding comes with an investor question and a founder fix. Copy the whole list in one click, or download the report as Markdown.
 - **Takes "that is not a mistake".** Set a finding aside with your reason; the counts update, the reason stays with the deck across drafts, and one click puts it back.
 - **Says what it did not check.** The report lists unread slides, a coverage line ("read 24 of 168 numbers") and rejected quotes. It shows a clean card only when the read actually worked. A market size is recomputed exactly only when the slide writes the sum out ("214,000 × $2,220 = $575M"); otherwise only a gap of 3× or more is reported.
@@ -83,7 +83,9 @@ Checking the numbers in a deck is not new. [Macabacus Deck Check AIR](https://ma
 - Startup math (LTV and CAC, runway, bottom-up market, growth claims), recomputed by code, with what the deck's own numbers imply.
 - It does not stop at the list: it asks the investor's question and pushes back on your answer.
 
-A general chatbot can also review a deck, and on our one comparison it did better: on three new fictional decks, one plain prompt to the same model found 9 of 19 planted problems by hand count against 6 for pipeline 0.4.2, with 7 wrong serious or medium findings against 12, at 3 model calls against 28 ([eval/fresh/RESULT.md](eval/fresh/RESULT.md)). So we claim no better recall than a single prompt. What differs is checkable in the code: every number used is traced to words on a slide, the arithmetic is done by code, and a model cannot raise a severity.
+A general chatbot can also review a deck, and on our one comparison it did better: on three new fictional decks, one plain prompt to the same model found 9 of 19 planted problems against 6 (counted by our AI assistant reading every finding, not by an independent person) for pipeline 0.4.2, with 7 wrong serious or medium findings against 12, at 3 model calls against 28 ([eval/fresh/RESULT.md](eval/fresh/RESULT.md)). So we claim no better recall than a single prompt. What differs is checkable in the code: every number used is traced to words on a slide, the arithmetic is done by code, and a model cannot raise a severity.
+
+AI deck reviewers aimed at founders exist too; we have not tried them.
 
 **Related work, as support for the design and not as proof of our results.** A 2026 benchmark of a different task, checking whether public companies' financial statements are numerically consistent, reports that under a guided-checklist prompt nine of fourteen complete LLM runs gave 95-100% false positives on clean statements ([FinVerBench, arXiv 2605.29586](https://arxiv.org/abs/2605.29586)). That is the failure we try to avoid by letting code do the arithmetic and by counting false flags on clean items; it says nothing about how Backsolve would score on that benchmark.
 
@@ -106,11 +108,11 @@ Both ran once, on 28 Dec 2026, with the live lite model, and both went badly for
 - **Against one prompt** (three new fictional decks, plan written first): the single prompt did better, figures above. Details and the script's figures: [eval/fresh/RESULT.md](eval/fresh/RESULT.md).
 - **Three real public decks** (pipeline 0.4.3, no answer key, every finding read against the slide): neither side found a real error; the pipeline raised 11 false serious or medium findings and one prompt raised 4: [eval/REAL-DECKS.md](eval/REAL-DECKS.md).
 
-The causes of both sets of false alarms were then fixed in code (0.4.3 and 0.4.4). Replaying the recorded answers, those false alarms are gone, but the decks had been seen by then, so this is **not** evidence about decks the code has not seen. No unseen figure exists for the current version.
+The causes of both sets of false alarms were then fixed in code (0.4.3 to 0.4.5). Replaying the recorded answers, those false alarms are gone, but the decks had been seen by then, so this is **not** evidence about decks the code has not seen. No unseen figure exists for the current version.
 
 ### Held-out results
 
-These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0, 0.4.0 (which also lets the Skeptic argue down model-judged findings) and 0.4.1 to 0.4.4; the held-out set was not opened or run again for them, so none of them has a held-out figure (decisions 14 and 18).
+These figures describe pipeline 0.2.5. Faults found later on the sample decks are fixed in 0.3.0, 0.4.0 (which also lets the Skeptic argue down model-judged findings) and 0.4.1 to 0.4.5; the held-out set was not opened or run again for them, so none of them has a held-out figure (decisions 14 and 18).
 
 Run once on **4 Dec 2026** (03:18 to 03:23 ET), at commit `167d706`, pipeline **0.2.5**, model **`gemini-3.5-flash-lite`**. This is a **lite** model. All three decks went through in one pass: 23 live calls, no retries, no fallback. Nothing was tuned after seeing them.
 
@@ -133,7 +135,7 @@ How to read this:
 - Matching is by script (same page, same category family), which is lenient, so recall may be generous. The findings have not been re-read by hand and **no manual calls** were made.
 - It is one run on 19 planted issues, so one issue is about 5 points. On the dev decks, which the pipeline was tuned on, 0.4.0 found 11 of 13 with no clean item flagged; one miss, an acreage conflict only the model can pair, it found in an earlier run.
 - Replayed rows reuse the recorded answers, so their calls and tokens are real but they have no latency of their own.
-- **What the agents add.** Most of the recall comes from the Reader plus checks in code. The Auditor added one of the 12 for more than twice the calls, and on the three sample decks code turned down every finding it proposed (repeats, or sums that check out). The Skeptic writes the questions; in the recorded runs it has argued nothing down. Both stay inside limits code sets (the Auditor’s judgement calls are MEDIUM at most; the Skeptic can only argue down what code did not prove), but their value is the weakest part of this measurement.
+- **What the agents add.** Most of the recall comes from the Reader plus checks in code. The Auditor added one of the 12 for more than twice the calls, and on the three sample decks code turned down every finding it proposed (repeats, or sums that check out). The Skeptic writes the questions; it has set aside one finding in one run on a new deck and nothing on the sample decks. Both stay inside limits code sets (the Auditor’s judgement calls are MEDIUM at most; the Skeptic can only argue down what code did not prove), but their value is the weakest part of this measurement.
 
 Counts and ids, as the script prints them: [eval/results/heldout/run1-score.json](eval/results/heldout/run1-score.json). Exported reports and recorded answers: [eval/results/heldout/run1/](eval/results/heldout/run1/).
 

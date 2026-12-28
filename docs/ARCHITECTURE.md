@@ -75,7 +75,7 @@ One interface (`src/engine/types.ts`), four implementations:
 ## Quotas
 
 The free Gemini tier allows about 20 requests a day per model and 5 a minute, for the whole project. One audit is
-6 to 10 requests, and one rehearsal answer 1 to 4 more. See decisions 7 and 8.
+about 7 to 15 requests, and one rehearsal answer 1 to 4 more. See decisions 7 and 8.
 
 ## Security and privacy
 
