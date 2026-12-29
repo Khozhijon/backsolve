@@ -209,3 +209,14 @@ A second review built ordinary, correct slides that the code called "serious", a
 **Recordings.** No prompt, schema or tool declaration changed, so the recorded model answers for the sample decks still match their requests; only their version stamp moved. The sample reports have the same findings and severities as before; the advice lines changed.
 
 **Cost.** Each guard is also a way to miss a real error: an ARR stated for the wrong month, a "capped" LTV that is wrong, a runway that leans on a raise that will not come. None of this is measured: the held-out set was not opened or run.
+
+## 19. Say less when two figures may not be the same thing (27 and 28 Dec, pipeline 0.4.2 to 0.4.5)
+
+Two comparison runs (`eval/fresh/RESULT.md`, `eval/REAL-DECKS.md`) and one more review showed confident findings that were wrong.
+
+**What changed.**
+- 0.4.2: fewer false "serious" findings, stricter quote checks, advice never changes actuals, and each finding says what would have to be true.
+- 0.4.3 and 0.4.4: two figures are compared only when code can show they are the same thing. A table header scales its cells, growth rates and projections need one series, and a conflict across slides needs the same period and scope.
+- 0.4.5: a bound such as "18+ months" or "5x+" is read as a bound, quarterly and yearly figures are converted or left alone, an assumed input never makes a finding serious, the report lists what it did not compare, and a problem counts as fixed only when the old words or figures are gone.
+
+**Cost.** As in decision 18, each guard is also a way to miss a real error. The fixes were made after seeing the decks that exposed the faults, so no unseen deck has measured them.
